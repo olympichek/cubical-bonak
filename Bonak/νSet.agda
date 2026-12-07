@@ -323,6 +323,23 @@ coh-painting n p (k +1) e ((D ∷ E₁) ∷ E₂) E (q +1) Hq (r +1) Hr
 fullframe : {n : ℕ} (D : Pre n) → HSet₀
 fullframe {n} D = frame n n 0 (eqN-refl n) D
 
+-- The prefix with every filler at its own dimension: the filler at
+-- level n eats a point of the full frame at dimension n only. `PreAt`
+-- is a nested Σ, which has eta, and `toPre` goes through projections,
+-- so the image of a variable is in constructor form and the members
+-- of the block reduce on it: `PreAt n` at a numeral n normalizes to
+-- the types of the n fillers over their unfolded frames.
+PreAt : ℕ → Set₁
+toPre : (n : ℕ) → PreAt n → Pre n
+
+PreAt zero    = Unit*
+PreAt (suc n) = Σ (PreAt n) (λ D → Dom (fullframe (toPre n D)) → HSet₀)
+
+toPre zero    _ = tt*
+toPre (suc n) D = toPre n (D .fst) ∷
+  (λ m f d → D .snd (cast m n
+    (λ m' g → Dom (frame m' n 0 g (toPre n (D .fst)))) f d))
+
 record νSet→ (n : ℕ) (D : Pre n) : Set₁ where
   coinductive
   constructor _∷ν_

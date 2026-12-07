@@ -79,3 +79,13 @@ EqN (suc n) (suc m) = EqN n m
 eqN-refl : (n : ℕ) → EqN n n
 eqN-refl zero    = tt
 eqN-refl (suc n) = eqN-refl n
+
+-- A family over the numbers equal to n is determined by its member
+-- at n itself: `cast` moves a member at m there. It is the identity
+-- as soon as m and n are numerals.
+cast : {ℓ : _} (m n : ℕ) (P : (m' : ℕ) → .(EqN m' n) → Set ℓ)
+       .(f : EqN m n) → P m f → P n (eqN-refl n)
+cast zero    zero    P f x = x
+cast zero    (suc n) P ()
+cast (suc m) zero    P ()
+cast (suc m) (suc n) P f x = cast m n (λ m' g → P (suc m') g) f x
