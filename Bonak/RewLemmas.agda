@@ -4,7 +4,7 @@
 -- Bonak.νSet states its coherences as dependent paths over the frame
 -- coherence, so the whole kit is: the transport filler, dependent-path
 -- composition, and square filling in an HSet, combined into the one
--- layer-coherence lemma cohLayer-squareP.
+-- layer-coherence lemma cohLayerP.
 ------------------------------------------------------------------------
 
 module Bonak.RewLemmas where
@@ -54,7 +54,7 @@ isSet→Square sA a₀₋ a₁₋ a₋₀ a₋₁ =
 -- a PathP over K and the 2-dimensional frame coherence as a Square
 -- (free in an HSet of frames).
 
-cohLayer-squareP :
+cohLayerP :
   {ℓt ℓx ℓp ℓs : Level}
   {T1 : Set ℓt} {T2 T3 : Set ℓs} {X : Set ℓx} {P : X → Set ℓp}
   {S2 : T2 → Set ℓp} {S3 : T3 → Set ℓp}
@@ -74,7 +74,7 @@ cohLayer-squareP :
   → PathP (λ i → P (rf0 (E1 i)))
       (subst P C1 (F m2 (subst S2 C2 aL)))
       (subst P D1 (G n2 (subst S3 D2 aR)))
-cohLayer-squareP {P = P} {S2 = S2} {S3 = S3} {rf0 = rf0} {rfF = rfF}
+cohLayerP {P = P} {S2 = S2} {S3 = S3} {rf0 = rf0} {rfF = rfF}
   {rfG = rfG} {F = F} {G = G} {E1 = E1} {m1 = m1} {m2 = m2} {C2 = C2}
   {n1 = n1} {n2 = n2} {D2 = D2} {C1 = C1} {D1 = D1} {K = K}
   {aL = aL} {aR = aR} HCP sq i =

@@ -40,7 +40,7 @@
 -- function into PathPs), the r = 0 painting coherence is the filler of
 -- restr-layer's transport, and the layer coherence is closed by one
 -- square filling in the HSet of frames (Bonak.RewLemmas'
--- cohLayer-squareP). restr-layer still transports values along the
+-- cohLayerP). restr-layer still transports values along the
 -- r = 0 frame coherence — the transport moves to the term level, where
 -- fillers connect it to the untransported side.
 --
@@ -264,7 +264,7 @@ coh-frame n (p +1) k e D q Hq r Hr ε ω (d , l) = λ i →
 
 -- The layer coherence. Layers are Π and a PathP of functions is a
 -- function into PathPs, so the θ-component is taken definitionally;
--- each component is one cohLayer-squareP: the two restr-layer
+-- each component is one cohLayerP: the two restr-layer
 -- transport chains connected along the frame coherence, with the
 -- painting coherence as the connecting PathP and the 2-dimensional
 -- frame coherence a free Square (frames are HSets).
@@ -278,7 +278,7 @@ coh-layer (n +1) p k e (((D ∷ E₁) ∷ E₂) ∷ E₃) q Hq r Hr ε ω d l = 
     H₂ = le-trans r q k Hr Hq
     b = restr-frame (n +2) p (k +2) e P₃ 0 tt θ d
   in
-  cohLayer-squareP
+  cohLayerP
     {P = λ x → Dom (painting n p k e D E₁ x)}
     {rf0 = restr-frame n p k e P₁ 0 tt θ}
     {F = restr-painting n p k e P₁ E₂ q Hq ε}
