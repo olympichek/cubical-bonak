@@ -187,44 +187,6 @@ module ∙Πapp {ℓa ℓt ℓx ℓp : Level} {A : Set ℓa} {T : Set ℓt}
                               α β j i t })
       (α i t)
 
--- The non-Π form of the same connection: an application under a map h
--- of a composite against the composite of the applications, together
--- with the fiber square carrying a dependent composite between the two
--- base spellings.
-module ∙congF {ℓa ℓx ℓp : Level} {A : Set ℓa}
-  {X : Set ℓx} {P : X → Set ℓp} (h : A → X)
-  {x y z : A} (p : x ≡ y) (q : y ≡ z)
-  where
-
-  fill : (j m i : I) → X
-  fill j m i =
-    hfill (λ j' → λ { (i = i0) → h x
-                    ; (i = i1) → h (q j')
-                    ; (m = i1) → h (compPath-filler p q j' i) })
-          (inS (h (p i))) j
-
-  csq : Square ((λ i → h (p i)) ∙ (λ i → h (q i)))
-          (λ i → h ((p ∙ q) i))
-          (λ _ → h x) (λ _ → h z)
-  csq m i = fill i1 m i
-
-  module _ {u : P (h x)} {v : P (h y)} {w : P (h z)}
-    (α : PathP (λ i → P (h (p i))) u v)
-    (β : PathP (λ i → P (h (q i))) v w)
-    where
-
-   csqP : SquareP (λ m i → P (csq m i))
-       (compPathP {P = P} α β)
-       (compPathP {P = λ a → P (h a)} α β)
-       (λ _ → u) (λ _ → w)
-   csqP m i =
-     comp′ (λ j → P (fill j m i))
-       (λ j → λ { (i = i0) → u
-                ; (i = i1) → β j
-                ; (m = i1) → compPathP-filler
-                               {P = λ a → P (h a)} α β j i })
-       (α i)
-
 ------------------------------------------------------------------------
 -- The decomposition lemmas for squares of pairs: a square in a Σ-type
 -- whose two composite faces are compositions of pairings,
@@ -321,11 +283,10 @@ module Σ≡hex {ℓa ℓb : Level} {A : Set ℓa} {B : A → Set ℓb}
             (Csq i j) )
 
 ------------------------------------------------------------------------
--- The pasting kit for the layer 2-coherence: vertical composition of
--- squares and of dependent squares over them, the functoriality filler
--- of a two-argument application over a composite, and pointwise
--- composition of connection squares. All are Kan fillings — no
--- truncation.
+-- The pasting kit for the layer 2-coherence: vertical and pointwise
+-- composition of squares and of dependent squares over them, change of
+-- their side edges, and the cell reassociating a mapped composite. All
+-- are Kan fillings — no truncation.
 ------------------------------------------------------------------------
 
 -- Vertical composition (in the first square direction), with
@@ -375,26 +336,6 @@ module _ {ℓ ℓ' : Level} {X : Set ℓ} {P : X → Set ℓ'}
                ; (j = i0) → compPathP-filler {P = P} γ₁ γ₂ o m
                ; (j = i1) → compPathP-filler {P = P} δ₁ δ₂ o m })
       (σ₁ m j)
-
--- Functoriality of a two-argument application over a composite: the
--- application along the composed pair against the composite of the
--- applications, as a square with degenerate side edges.
-cong²Funct : {ℓx ℓs ℓw : Level} {X : Set ℓx} {S : X → Set ℓs}
-  {W : X → Set ℓw} (h : (x : X) → S x → W x)
-  {x y z : X} {p : x ≡ y} {q : y ≡ z}
-  {u : S x} {v : S y} {w' : S z}
-  (sp : PathP (λ i → S (p i)) u v) (sq : PathP (λ i → S (q i)) v w')
-  → SquareP (λ m i → W ((p ∙ q) i))
-      (λ i → h ((p ∙ q) i) (compPathP {P = S} sp sq i))
-      (compPathP {P = W} (λ i → h (p i) (sp i)) (λ i → h (q i) (sq i)))
-      (λ _ → h x u) (λ _ → h z w')
-cong²Funct {S = S} {W = W} h {x = x} {p = p} {q = q} {u = u} sp sq m i =
-  comp′ (λ j' → W (compPath-filler p q j' i))
-    (λ j' → λ { (i = i0) → h x u
-              ; (i = i1) → h (q j') (sq j')
-              ; (m = i0) → h (compPath-filler p q j' i)
-                             (compPathP-filler {P = S} sp sq j' i) })
-    (h (p i) (sp i))
 
 -- Pointwise composition of two connection squares: at each stage m the
 -- compPathP of the two slices, over the pointwise composite of the base
@@ -469,79 +410,6 @@ compPathP-filler' {P = P} {p = p} {q = q} α β j i =
              ; (i = i1) → β k
              ; (j = i0) → β (i ∧ k) })
     (α (i ∨ ~ j))
-
--- The associativity cell, base and dependent, with degenerate side
--- edges.
-module _ {ℓ' : Level} {A : Set ℓ'} {w x y z : A}
-  (p : w ≡ x) (q : x ≡ y) (r : y ≡ z)
-  where
-
-  assocSq-fill : (k m i : I) → A
-  assocSq-fill k m i =
-    hfill (λ k' → λ { (i = i0) → w
-                    ; (i = i1) → compPath-filler' q r m k' })
-          (inS (compPath-filler p q (~ m) i)) k
-
-  assocSq : Square ((p ∙ q) ∙ r) (p ∙ (q ∙ r)) (λ _ → w) (λ _ → z)
-  assocSq m i = assocSq-fill i1 m i
-
-module _ {ℓ' ℓ'' : Level} {A : Set ℓ'} {P : A → Set ℓ''}
-  {w x y z : A} {p : w ≡ x} {q : x ≡ y} {r : y ≡ z}
-  {fw : P w} {fx : P x} {fy : P y} {fz : P z}
-  (a : PathP (λ i → P (p i)) fw fx) (b : PathP (λ i → P (q i)) fx fy)
-  (c : PathP (λ i → P (r i)) fy fz)
-  where
-
-  assocP : SquareP (λ m i → P (assocSq p q r m i))
-      (compPathP {P = P} (compPathP {P = P} a b) c)
-      (compPathP {P = P} a (compPathP {P = P} b c))
-      (λ _ → fw) (λ _ → fz)
-  assocP m i =
-    comp′ (λ k → P (assocSq-fill p q r k m i))
-      (λ k → λ { (i = i0) → fw
-               ; (i = i1) → compPathP-filler' {P = P} b c m k })
-      (compPathP-filler {P = P} a b (~ m) i)
-
--- Vertical composition of cells with degenerate side edges, keeping
--- them degenerate (unlike ∙v, whose side edges compose).
-module _ {ℓ' : Level} {X : Set ℓ'} {x₀ x₁ : X}
-  {r₁ r₂ r₃ : x₀ ≡ x₁}
-  (BC₁ : Square r₁ r₂ (λ _ → x₀) (λ _ → x₁))
-  (BC₂ : Square r₂ r₃ (λ _ → x₀) (λ _ → x₁))
-  where
-
-  ∙r-fill : (o' o m : I) → X
-  ∙r-fill o' o m =
-    hfill (λ o'' → λ { (o = i0) → r₁ m
-                     ; (o = i1) → BC₂ o'' m
-                     ; (m = i0) → x₀
-                     ; (m = i1) → x₁ })
-          (inS (BC₁ o m)) o'
-
-  ∙r : Square r₁ r₃ (λ _ → x₀) (λ _ → x₁)
-  ∙r o m = ∙r-fill i1 o m
-
-module _ {ℓ' ℓ'' : Level} {X : Set ℓ'} {P : X → Set ℓ''}
-  {x₀ x₁ : X} {r₁ r₂ r₃ : x₀ ≡ x₁}
-  {BC₁ : Square r₁ r₂ (λ _ → x₀) (λ _ → x₁)}
-  {BC₂ : Square r₂ r₃ (λ _ → x₀) (λ _ → x₁)}
-  {f₀ : P x₀} {f₁ : P x₁}
-  {ρ₁ : PathP (λ m → P (r₁ m)) f₀ f₁}
-  {ρ₂ : PathP (λ m → P (r₂ m)) f₀ f₁}
-  {ρ₃ : PathP (λ m → P (r₃ m)) f₀ f₁}
-  (C₁ : SquareP (λ o m → P (BC₁ o m)) ρ₁ ρ₂ (λ _ → f₀) (λ _ → f₁))
-  (C₂ : SquareP (λ o m → P (BC₂ o m)) ρ₂ ρ₃ (λ _ → f₀) (λ _ → f₁))
-  where
-
-  ∙rP : SquareP (λ o m → P (∙r BC₁ BC₂ o m)) ρ₁ ρ₃
-          (λ _ → f₀) (λ _ → f₁)
-  ∙rP o m =
-    comp′ (λ o' → P (∙r-fill BC₁ BC₂ o' o m))
-      (λ o' → λ { (o = i0) → ρ₁ m
-                ; (o = i1) → C₂ o' m
-                ; (m = i0) → f₀
-                ; (m = i1) → f₁ })
-      (C₁ o m)
 
 -- Padding a dependent square's two side edges by cells with degenerate
 -- side edges, keeping the two end faces.
