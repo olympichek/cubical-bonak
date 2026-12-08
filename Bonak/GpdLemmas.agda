@@ -3,12 +3,22 @@
 -- 2-dimensional coherences.
 --
 -- The νGpd tower states its coh2 coherences as dependent squares over
--- the 2-dimensional frame coherence, so the kit is: dependent squares
--- (SquareP), the comp′ filler (fill′, what hfill is to hcomp′), the
--- filler form of the layer-coherence square (layerSquare — the
--- interior of Bonak.RewLemmas' cohLayerP, which the painting
--- 2-coherence's s = 0 clause is), and cube filling in a groupoid
--- (isGroupoid→Cube — the storey's single truncation principle).
+-- the 2-dimensional frame coherence. The kit provides dependent squares
+-- (SquareP), the hexagon of dependent paths that these statements are
+-- (HexagonP), and their pasting: stacking and composing squares,
+-- changing their side edges, and the cells connecting a composite with
+-- its image under pairing, under a map, or under application at an
+-- argument. Over these it builds the layer square (layerSquare, the
+-- interior of Bonak.RewLemmas' cohLayerP), the lateral cells of the
+-- layer 2-coherence, and the layer 2-coherence itself
+-- (coh2LayerP), whose cube is filled in a groupoid (isGroupoid→Cube —
+-- the storey's single truncation principle).
+--
+-- A cell `foo` in a base type has its dependent version `fooP` over
+-- it; `foo-fill` is the filler whose end face `foo` is. The two
+-- compositions of squares have infix forms: `_∙v_` and `_∙vP_` for
+-- squareStack and squareStackP, `_∙h_` and `_∙hP_` for squareCompose
+-- and squareComposeP.
 ------------------------------------------------------------------------
 
 module Bonak.GpdLemmas where
@@ -338,33 +348,8 @@ module _ {ℓ : Level} {X : Set ℓ}
   squareStack : Square top bot (c₁ ∙ c₂) (d₁ ∙ d₂)
   squareStack m j = squareStack-fill i1 m j
 
-module _ {ℓ ℓ' : Level} {X : Set ℓ} {P : X → Set ℓ'}
-  {x₀₀ x₀₁ x₁₀ x₁₁ x₂₀ x₂₁ : X}
-  {top : x₀₀ ≡ x₀₁} {mid : x₁₀ ≡ x₁₁} {bot : x₂₀ ≡ x₂₁}
-  {c₁ : x₀₀ ≡ x₁₀} {d₁ : x₀₁ ≡ x₁₁} {c₂ : x₁₀ ≡ x₂₀} {d₂ : x₁₁ ≡ x₂₁}
-  {B₁ : Square top mid c₁ d₁} {B₂ : Square mid bot c₂ d₂}
-  {ftop₀ : P x₀₀} {ftop₁ : P x₀₁} {fmid₀ : P x₁₀} {fmid₁ : P x₁₁}
-  {fbot₀ : P x₂₀} {fbot₁ : P x₂₁}
-  {ftop : PathP (λ j → P (top j)) ftop₀ ftop₁}
-  {fmid : PathP (λ j → P (mid j)) fmid₀ fmid₁}
-  {fbot : PathP (λ j → P (bot j)) fbot₀ fbot₁}
-  {γ₁ : PathP (λ m → P (c₁ m)) ftop₀ fmid₀}
-  {δ₁ : PathP (λ m → P (d₁ m)) ftop₁ fmid₁}
-  {γ₂ : PathP (λ m → P (c₂ m)) fmid₀ fbot₀}
-  {δ₂ : PathP (λ m → P (d₂ m)) fmid₁ fbot₁}
-  (σ₁ : SquareP (λ m j → P (B₁ m j)) ftop fmid γ₁ δ₁)
-  (σ₂ : SquareP (λ m j → P (B₂ m j)) fmid fbot γ₂ δ₂)
-  where
-
-  squareStackP : SquareP (λ m j → P (squareStack B₁ B₂ m j)) ftop fbot
-          (compPathP {P = P} γ₁ γ₂) (compPathP {P = P} δ₁ δ₂)
-  squareStackP m j =
-    comp′ (λ o → P (squareStack-fill B₁ B₂ o m j))
-      (λ o → λ { (m = i0) → ftop j
-               ; (m = i1) → σ₂ o j
-               ; (j = i0) → compPathP-filler {P = P} γ₁ γ₂ o m
-               ; (j = i1) → compPathP-filler {P = P} δ₁ δ₂ o m })
-      (σ₁ m j)
+  infixr 30 _∙v_
+  _∙v_ = squareStack
 
 -- Pointwise composition of two connection squares: at each stage m the
 -- compPathP of the two slices, over the pointwise composite of the base
@@ -381,33 +366,74 @@ module _ {ℓ : Level} {X : Set ℓ}
   squareCompose : Square (U₀ ∙ V₀) (U₁ ∙ V₁) γS γE
   squareCompose m i = ((λ i' → U m i') ∙ (λ i' → V m i')) i
 
-module _ {ℓ ℓ' : Level} {X : Set ℓ} {P : X → Set ℓ'}
-  {xu₀ xu₁ xm₀ xm₁ xv₀ xv₁ : X}
-  {U₀ : xu₀ ≡ xm₀} {U₁ : xu₁ ≡ xm₁}
-  {V₀ : xm₀ ≡ xv₀} {V₁ : xm₁ ≡ xv₁}
-  {γS : xu₀ ≡ xu₁} {γM : xm₀ ≡ xm₁} {γE : xv₀ ≡ xv₁}
-  {U : Square U₀ U₁ γS γM} {V : Square V₀ V₁ γM γE}
-  {fu₀ : P xu₀} {fu₁ : P xu₁} {fm₀ : P xm₀} {fm₁ : P xm₁}
-  {fv₀ : P xv₀} {fv₁ : P xv₁}
-  {α₀ : PathP (λ i → P (U₀ i)) fu₀ fm₀}
-  {α₁ : PathP (λ i → P (U₁ i)) fu₁ fm₁}
-  {β₀ : PathP (λ i → P (V₀ i)) fm₀ fv₀}
-  {β₁ : PathP (λ i → P (V₁ i)) fm₁ fv₁}
-  {gS : PathP (λ m → P (γS m)) fu₀ fu₁}
-  {gM : PathP (λ m → P (γM m)) fm₀ fm₁}
-  {gE : PathP (λ m → P (γE m)) fv₀ fv₁}
-  (σ : SquareP (λ m i → P (U m i)) α₀ α₁ gS gM)
-  (τ : SquareP (λ m i → P (V m i)) β₀ β₁ gM gE)
-  where
+  infixr 30 _∙h_
+  _∙h_ = squareCompose
 
-  squareComposeP : SquareP (λ m i → P (squareCompose U V m i))
-      (compPathP {P = P} α₀ β₀) (compPathP {P = P} α₁ β₁) gS gE
-  squareComposeP m i =
-    comp′ (λ j' → P (compPath-filler (λ i' → U m i')
-                       (λ i' → V m i') j' i))
-      (λ j' → λ { (i = i0) → gS m ; (i = i1) → τ m j' })
-      (σ m i)
+-- The dependent versions of the two compositions, over a family P
+-- given explicitly: an infix use cannot name the family, and opening
+-- `Over P` fixes it.
+module Over {ℓ ℓ' : Level} {X : Set ℓ} (P : X → Set ℓ') where
 
+  module _
+    {x₀₀ x₀₁ x₁₀ x₁₁ x₂₀ x₂₁ : X}
+    {top : x₀₀ ≡ x₀₁} {mid : x₁₀ ≡ x₁₁} {bot : x₂₀ ≡ x₂₁}
+    {c₁ : x₀₀ ≡ x₁₀} {d₁ : x₀₁ ≡ x₁₁} {c₂ : x₁₀ ≡ x₂₀} {d₂ : x₁₁ ≡ x₂₁}
+    {B₁ : Square top mid c₁ d₁} {B₂ : Square mid bot c₂ d₂}
+    {ftop₀ : P x₀₀} {ftop₁ : P x₀₁} {fmid₀ : P x₁₀} {fmid₁ : P x₁₁}
+    {fbot₀ : P x₂₀} {fbot₁ : P x₂₁}
+    {ftop : PathP (λ j → P (top j)) ftop₀ ftop₁}
+    {fmid : PathP (λ j → P (mid j)) fmid₀ fmid₁}
+    {fbot : PathP (λ j → P (bot j)) fbot₀ fbot₁}
+    {γ₁ : PathP (λ m → P (c₁ m)) ftop₀ fmid₀}
+    {δ₁ : PathP (λ m → P (d₁ m)) ftop₁ fmid₁}
+    {γ₂ : PathP (λ m → P (c₂ m)) fmid₀ fbot₀}
+    {δ₂ : PathP (λ m → P (d₂ m)) fmid₁ fbot₁}
+    (σ₁ : SquareP (λ m j → P (B₁ m j)) ftop fmid γ₁ δ₁)
+    (σ₂ : SquareP (λ m j → P (B₂ m j)) fmid fbot γ₂ δ₂)
+    where
+
+    squareStackP : SquareP (λ m j → P (squareStack B₁ B₂ m j)) ftop fbot
+            (compPathP {P = P} γ₁ γ₂) (compPathP {P = P} δ₁ δ₂)
+    squareStackP m j =
+      comp′ (λ o → P (squareStack-fill B₁ B₂ o m j))
+        (λ o → λ { (m = i0) → ftop j
+                 ; (m = i1) → σ₂ o j
+                 ; (j = i0) → compPathP-filler {P = P} γ₁ γ₂ o m
+                 ; (j = i1) → compPathP-filler {P = P} δ₁ δ₂ o m })
+        (σ₁ m j)
+
+    infixr 30 _∙vP_
+    _∙vP_ = squareStackP
+
+  module _
+    {xu₀ xu₁ xm₀ xm₁ xv₀ xv₁ : X}
+    {U₀ : xu₀ ≡ xm₀} {U₁ : xu₁ ≡ xm₁}
+    {V₀ : xm₀ ≡ xv₀} {V₁ : xm₁ ≡ xv₁}
+    {γS : xu₀ ≡ xu₁} {γM : xm₀ ≡ xm₁} {γE : xv₀ ≡ xv₁}
+    {U : Square U₀ U₁ γS γM} {V : Square V₀ V₁ γM γE}
+    {fu₀ : P xu₀} {fu₁ : P xu₁} {fm₀ : P xm₀} {fm₁ : P xm₁}
+    {fv₀ : P xv₀} {fv₁ : P xv₁}
+    {α₀ : PathP (λ i → P (U₀ i)) fu₀ fm₀}
+    {α₁ : PathP (λ i → P (U₁ i)) fu₁ fm₁}
+    {β₀ : PathP (λ i → P (V₀ i)) fm₀ fv₀}
+    {β₁ : PathP (λ i → P (V₁ i)) fm₁ fv₁}
+    {gS : PathP (λ m → P (γS m)) fu₀ fu₁}
+    {gM : PathP (λ m → P (γM m)) fm₀ fm₁}
+    {gE : PathP (λ m → P (γE m)) fv₀ fv₁}
+    (σ : SquareP (λ m i → P (U m i)) α₀ α₁ gS gM)
+    (τ : SquareP (λ m i → P (V m i)) β₀ β₁ gM gE)
+    where
+
+    squareComposeP : SquareP (λ m i → P (squareCompose U V m i))
+        (compPathP {P = P} α₀ β₀) (compPathP {P = P} α₁ β₁) gS gE
+    squareComposeP m i =
+      comp′ (λ j' → P (compPath-filler (λ i' → U m i')
+                         (λ i' → V m i') j' i))
+        (λ j' → λ { (i = i0) → gS m ; (i = i1) → τ m j' })
+        (σ m i)
+
+    infixr 30 _∙hP_
+    _∙hP_ = squareComposeP
 
 -- The left composition filler, and its dependent version.
 compPath-filler' : {ℓ' : Level} {A : Set ℓ'} {x y z : A}
@@ -440,7 +466,7 @@ compPathP-filler' {P = P} {p = p} {q = q} α β j i =
              ; (j = i0) → β (i ∧ k) })
     (α (i ∨ ~ j))
 
--- Padding a dependent square's two side edges by cells with degenerate
+-- Changing the two side edges of a square along cells with degenerate
 -- side edges, keeping the two end faces.
 module _ {ℓ' : Level} {X : Set ℓ'}
   {b₀₀ b₀₁ b₁₀ b₁₁ : X}
@@ -521,11 +547,11 @@ module _ {ℓ' ℓ'' : Level} {X : Set ℓ'} {P : X → Set ℓ''}
                ; (m = i1) → A₁ i })
       (G' m i)
 
--- A dependent square in a Π-family of restrictions, at a fixed argument:
--- side faces that are applications of composites, from side faces that
--- are composites of the applications. `base` is the base square with
--- pointwise composite side edges; `close` carries a square over it to
--- the given base.
+-- A dependent square in a Π-family of restrictions, at a fixed
+-- argument: side faces that are applications of composites, from side
+-- faces that are composites of the applications. `base` is the base
+-- square with pointwise composite side edges; `closeP` carries a
+-- square over it to the given base.
 module ΠappSquare {ℓa ℓt ℓx ℓp : Level} {A : Set ℓa} {T : Set ℓt}
   {X : Set ℓx} {P : X → Set ℓp} (R : A → T → X) (t : T)
   {xC yC zC : A} {pC : xC ≡ yC} {qC : yC ≡ zC}
@@ -562,9 +588,8 @@ module ΠappSquare {ℓa ℓt ℓx ℓp : Level} {A : Set ℓa} {T : Set ℓt}
   closeP G' =
     squareRevertSidesP {P = P} (λ o i → C.csqP (~ o) i) (λ o i → D.csqP (~ o) i) G'
 
--- The junction cell of the layer 2-coherence's lateral pasting: the
--- composite edge "apply h to the composite, then the transport" carried
--- to the reassociated composite of the applications, as one filler.
+-- A map applied to a composite and followed by a path, against the
+-- reassociated composite of the applications, as one filler.
 -- The interior at fill stage k = i0 is rf of the (reversed) compPath
 -- filler of p and q, whose o-edges are rf ((p ∙ q) m) and rf (p m);
 -- the m = i1 wall is compPath-filler' (cong rf q) r, whose o-edges
@@ -572,8 +597,7 @@ module ΠappSquare {ℓa ℓt ℓx ℓp : Level} {A : Set ℓa} {T : Set ℓt}
 -- o = i0 face literally (cong rf (p ∙ q)) ∙ r and the o = i1 face
 -- literally cong rf p ∙ (cong rf q ∙ r), definitionally (hfill at i1
 -- is hcomp; compPath-filler' at j = i0 / j = i1 is r / cong rf q ∙ r).
--- mapComposeTailP is the same composition one fiber up; six instances
--- close the six junctions of the cube's two pasted laterals.
+-- mapComposeTailP is the same composition one fiber up.
 module _ {ℓa ℓx ℓp : Level} {A : Set ℓa}
   {X : Set ℓx} {P : X → Set ℓp}
   (rf : A → X)
@@ -698,8 +722,7 @@ layerSquare :
   {K : rfF m1 ≡ rfG n1}
   {aL : S2 m1} {aR : S3 n1}
   (HCP : PathP (λ i → P (K i)) (F m1 aL) (G n1 aR))
-  (sq : Square K (cong rf0 E1)
-          (cong rfF C2 ∙ C1) (cong rfG D2 ∙ D1))
+  (sq : Hexagon rfF rf0 rfG C2 E1 D2 C1 K D1)
   → SquareP (λ j i → P (sq j i))
       HCP
       (cohLayerP {P = P} {rf0 = rf0} {F = F} {G = G} HCP sq)
@@ -725,12 +748,192 @@ layerSquare {P = P} {S2 = S2} {S3 = S3} {F = F} {G = G}
     (inS (HCP i)) j
 
 ------------------------------------------------------------------------
--- The fused assembly lemma for the layer 2-coherence, stated over
--- abstract families.
+-- The lateral cells of the layer 2-coherence. The two basic kinds each
+-- stack a naturality square, obtained by λ-abstraction, with a layer
+-- square; the third composes one of each kind.
+------------------------------------------------------------------------
+
+-- A layer square extended along a path κ in the source of its painting
+-- coherence: the coherence family along κ, stacked on the layer square
+-- at the far end of κ.
+module _ {ℓz ℓx : Level} {Z : Set ℓz} {X : Set ℓx}
+  {a b : Z → X} (K : (z : Z) → a z ≡ b z)
+  {z₀ z₁ : Z} (κ : z₀ ≡ z₁)
+  {x₀ x₁ : X} {bot : x₀ ≡ x₁} {c : a z₁ ≡ x₀} {d : b z₁ ≡ x₁}
+  (sq : Square (K z₁) bot c d)
+  where
+
+  layerSquareNat : Square (K z₀) bot (cong a κ ∙ c) (cong b κ ∙ d)
+  layerSquareNat = (λ m j → K (κ m) j) ∙v sq
+
+module _ {ℓz ℓc ℓt ℓx ℓp ℓs : Level}
+  {Z : Set ℓz} {C : Z → Set ℓc}
+  {T1 : Set ℓt} {T2 T3 : Set ℓs} {X : Set ℓx} {P : X → Set ℓp}
+  {S2 : T2 → Set ℓp} {S3 : T3 → Set ℓp}
+  {rf0 : T1 → X} {rfF : T2 → X} {rfG : T3 → X}
+  (F : (m : T2) → S2 m → P (rfF m))
+  (G : (n : T3) → S3 n → P (rfG n))
+  {u : Z → T2} {v : Z → T3}
+  {U : (z : Z) → C z → S2 (u z)} {V : (z : Z) → C z → S3 (v z)}
+  {K : (z : Z) → rfF (u z) ≡ rfG (v z)}
+  (H : (z : Z) (c : C z)
+       → PathP (λ i → P (K z i)) (F (u z) (U z c)) (G (v z) (V z c)))
+  {z₀ z₁ : Z} (κ : z₀ ≡ z₁) (c : C z₀)
+  {d1 d2 : T1} {E1 : d1 ≡ d2}
+  {m2 : T2} {C2 : u z₁ ≡ m2} {n2 : T3} {D2 : v z₁ ≡ n2}
+  {C1 : rfF m2 ≡ rf0 d1} {D1 : rfG n2 ≡ rf0 d2}
+  (sq : Hexagon rfF rf0 rfG C2 E1 D2 C1 (K z₁) D1)
+  where
+
+  private
+    open Over P
+    ĉ = subst-filler C κ c
+    fill = layerSquare {P = P} {rf0 = rf0} {F = F} {G = G}
+             (H z₁ (subst C κ c)) sq
+
+  layerSquareNatP : SquareP (λ m j → P (layerSquareNat K κ sq m j))
+      (H z₀ c)
+      (cohLayerP {P = P} {rf0 = rf0} {F = F} {G = G} (H z₁ (subst C κ c)) sq)
+      (compPathP {P = P} (λ m → H (κ m) (ĉ m) i0) (λ m → fill m i0))
+      (compPathP {P = P} (λ m → H (κ m) (ĉ m) i1) (λ m → fill m i1))
+  layerSquareNatP = (λ m j → H (κ m) (ĉ m) j) ∙vP fill
+
+-- A layer square one storey up, mapped by a painting restriction F and
+-- stacked on the transport of its far side along the family κ.
+module _ {ℓz ℓy ℓx : Level} {Z : Set ℓz} {Y : Set ℓy} {X : Set ℓx}
+  (rf : Y → X) {w⁺ : Z → Y} {g : Z → X}
+  (κ : (z : Z) → rf (w⁺ z) ≡ g z)
+  {d1 d2 : Z} {E1 : d1 ≡ d2}
+  {y₀ y₁ : Y} {top : y₀ ≡ y₁} {c : y₀ ≡ w⁺ d1} {d : y₁ ≡ w⁺ d2}
+  (sq : Square top (cong w⁺ E1) c d)
+  where
+
+  layerSquareMap : Hexagon rf g rf c E1 d (κ d1) (cong rf top) (κ d2)
+  layerSquareMap = (λ m j → rf (sq m j)) ∙v (λ m j → κ (E1 j) m)
+
+module _ {ℓz ℓy ℓx ℓp ℓs : Level}
+  {Z : Set ℓz} {Y : Set ℓy} {X : Set ℓx} {T2 T3 : Set ℓs}
+  {P : X → Set ℓp} {S : Y → Set ℓp}
+  {S2 : T2 → Set ℓp} {S3 : T3 → Set ℓp}
+  {rf : Y → X} (F : (y : Y) → S y → P (rf y))
+  {w⁺ : Z → Y} {g : Z → X}
+  (κ : (z : Z) → rf (w⁺ z) ≡ g z)
+  {rfF : T2 → Y} {rfG : T3 → Y}
+  (F' : (m : T2) → S2 m → S (rfF m))
+  (G' : (n : T3) → S3 n → S (rfG n))
+  {d1 d2 : Z} {E1 : d1 ≡ d2}
+  {m1 m2 : T2} {C2 : m1 ≡ m2} {n1 n2 : T3} {D2 : n1 ≡ n2}
+  {C1 : rfF m2 ≡ w⁺ d1} {D1 : rfG n2 ≡ w⁺ d2} {K : rfF m1 ≡ rfG n1}
+  {aL : S2 m1} {aR : S3 n1}
+  (HCP : PathP (λ i → S (K i)) (F' m1 aL) (G' n1 aR))
+  (sq : Hexagon rfF w⁺ rfG C2 E1 D2 C1 K D1)
+  where
+
+  private
+    open Over P
+    fill = layerSquare {P = S} {rf0 = w⁺} {F = F'} {G = G'} HCP sq
+    a : (j : I) → P (rf (w⁺ (E1 j)))
+    a j = F (w⁺ (E1 j)) (fill i1 j)
+
+  layerSquareMapP : SquareP (λ m j → P (layerSquareMap rf κ sq m j))
+      (λ j → F (K j) (HCP j))
+      (λ j → subst P (κ (E1 j)) (a j))
+      (compPathP {P = P} (λ m → F (sq m i0) (fill m i0))
+         (λ m → subst-filler P (κ (E1 i0)) (a i0) m))
+      (compPathP {P = P} (λ m → F (sq m i1) (fill m i1))
+         (λ m → subst-filler P (κ (E1 i1)) (a i1) m))
+  layerSquareMapP =
+    (λ m j → F (sq m j) (fill m j))
+    ∙vP (λ m j → subst-filler P (κ (E1 j)) (a j) m)
+
+-- The composite lateral cell: a layerSquareMapP composed with the
+-- layerSquareNatP that starts where it ends. Three mapComposeTailP
+-- cells reassociate the junction edge and the two side faces: the left
+-- side into the split form a layerSquareNatP has, the right side into
+-- the mapped form a layerSquareMapP has.
+module _ {ℓx ℓy ℓz ℓp : Level}
+  {X : Set ℓx} {P : X → Set ℓp}
+  {Y : Set ℓy} {S : Y → Set ℓp}
+  {Z : Set ℓz} {C : Z → Set ℓp}
+  (w : Y → X) {rfA rfB : Y → X}
+  (FA : (y : Y) → S y → P (rfA y))
+  (FB : (y : Y) → S y → P (rfB y))
+  {w⁺ r̂a r̂s r̂b r̂ss : Z → Y}
+  (F̂a : (z : Z) → C z → S (r̂a z))
+  (Ĝs : (z : Z) → C z → S (r̂s z))
+  (F̂b : (z : Z) → C z → S (r̂b z))
+  (κA : (z : Z) → rfA (w⁺ z) ≡ w (r̂b z))
+  (κB : (z : Z) → rfB (w⁺ z) ≡ w (r̂ss z))
+  {K : (z : Z) → rfA (r̂s z) ≡ rfB (r̂b z)}
+  (H : (z : Z) (c : C z)
+       → PathP (λ i → P (K z i)) (FA (r̂s z) (Ĝs z c)) (FB (r̂b z) (F̂b z c)))
+  {m₀ b₀ : Z} (κ₀ : m₀ ≡ b₀) (c₀ : C m₀)
+  {n₀ b₁ : Z} (κ₁ : n₀ ≡ b₁) (c₁ : C n₀)
+  {d₀ d₁ d₂ : Z} {e : d₀ ≡ d₁} {q : r̂b d₁ ≡ r̂ss d₂}
+  {C2 : r̂a b₀ ≡ w⁺ d₀} {sC : r̂s b₁ ≡ w⁺ d₁} {D2 : r̂b b₁ ≡ w⁺ d₂}
+  {K⁺ : r̂a m₀ ≡ r̂s n₀}
+  (HCP : PathP (λ i → S (K⁺ i)) (F̂a m₀ c₀) (Ĝs n₀ c₁))
+  (sq⁺ : Hexagon r̂a w⁺ r̂s κ₀ e κ₁ C2 K⁺ sC)
+  (sq : Hexagon rfA w rfB sC q D2 (κA d₁) (K b₁) (κB d₂))
+  where
+
+  private
+    open Over P
+    ĉ₀ = subst-filler C κ₀ c₀
+    ĉ₁ = subst-filler C κ₁ c₁
+    a₀ = F̂a b₀ (subst C κ₀ c₀)
+    a₁ = Ĝs b₁ (subst C κ₁ c₁)
+    a₂ = F̂b b₁ (subst C κ₁ c₁)
+    aA : (i : I) → P (rfA (w⁺ (e i)))
+    aA i = FA (w⁺ (e i))
+      (cohLayerP {P = S} {rf0 = w⁺} {F = F̂a} {G = Ĝs} HCP sq⁺ i)
+    tA₀ = subst-filler P (κA d₀) (aA i0)
+    tA₁ = subst-filler P (κA d₁) (aA i1)
+    tB = subst-filler P (κB d₂) (FB (w⁺ d₂) (subst S D2 a₂))
+    mapb = layerSquareMap rfA κA sq⁺
+    mapP = layerSquareMapP {P = P} FA κA F̂a Ĝs HCP sq⁺
+
+  layerSquareMapNat =
+    squareChangeSides
+      (squareChangeSides mapb (λ o m → mapb m i0)
+         (mapComposeTail {P = P} rfA (cong r̂s κ₁) sC (κA d₁))
+       ∙h layerSquareNat K κ₁ sq)
+      (mapComposeTail {P = P} rfA (cong r̂a κ₀) C2 (κA d₀))
+      (λ o m → mapComposeTail {P = P} rfB (cong r̂b κ₁) D2 (κB d₂) (~ o) m)
+
+  layerSquareMapNatP : SquareP (λ m i → P (layerSquareMapNat m i))
+      (compPathP {P = P} (λ i → FA (K⁺ i) (HCP i)) (H n₀ c₁))
+      (compPathP {P = P} (λ i → subst P (κA (e i)) (aA i))
+        (cohLayerP {P = P} {rf0 = w} {F = FA} {G = FB}
+          (H b₁ (subst C κ₁ c₁)) sq))
+      (compPathP {P = P} (λ m → FA (r̂a (κ₀ m)) (F̂a (κ₀ m) (ĉ₀ m)))
+        (compPathP {P = P} (λ m → FA (C2 m) (subst-filler S C2 a₀ m)) tA₀))
+      (compPathP {P = P}
+        (λ i → FB ((cong r̂b κ₁ ∙ D2) i)
+                 (compPathP {P = S} (λ m → F̂b (κ₁ m) (ĉ₁ m))
+                    (subst-filler S D2 a₂) i))
+        tB)
+  layerSquareMapNatP =
+    squareChangeSidesP {P = P}
+      (squareChangeSidesP {P = P} mapP (λ o m → mapP m i0)
+         (mapComposeTailP {P = P} rfA (cong r̂s κ₁) sC (κA d₁) FA
+            (λ m → Ĝs (κ₁ m) (ĉ₁ m)) (subst-filler S sC a₁) tA₁)
+       ∙hP layerSquareNatP {P = P} {rf0 = w} FA FB H κ₁ c₁ sq)
+      (mapComposeTailP {P = P} rfA (cong r̂a κ₀) C2 (κA d₀) FA
+         (λ m → F̂a (κ₀ m) (ĉ₀ m)) (subst-filler S C2 a₀) tA₀)
+      (λ o m → mapComposeTailP {P = P} rfB (cong r̂b κ₁) D2 (κB d₂) FB
+                 (λ m' → F̂b (κ₁ m') (ĉ₁ m')) (subst-filler S D2 a₂) tB
+                 (~ o) m)
+
+------------------------------------------------------------------------
+-- The layer 2-coherence at one arity point, stated over abstract
+-- families.
 --
--- The layer 2-coherence's proof pastes conjugation squares, canonical
--- fillers and junction cells into the four lateral faces of a cube and
--- transports the painting 2-coherence across its isGroupoid interior.
+-- The proof takes four lateral cells as the lateral faces of a cube
+-- and transports the painting 2-coherence across its isGroupoid
+-- interior. Each single-cell face is a basic lateral cell,
+-- layerSquareNatP at i = i0 and layerSquareMapP at i = i1; each
+-- composite face is a layerSquareMapNatP.
 -- Checked at the tower's types, every Kan operation in the mid-level
 -- fibers computes componentwise (the fibers are literal Σ/Π types
 -- there), so each face-compatibility check of the pasting
@@ -748,19 +951,15 @@ layerSquare {P = P} {S2 = S2} {S3 = S3} {F = F} {G = G}
 -- storey up. The κ-families are the arity-point conjugators (the
 -- q/r/s-face coherences against the 0-face), the K/H-families the
 -- face-commutation coherences and painting coherences between two
--- faces. The six layer squares are built from their base squares and
--- painting coherences; all junction seams below are between stated
--- faces. The exposed lemma is coh2LayerP: the pasting over a base with
--- pointwise composite side edges.
+-- faces. The six base squares are those of the six layer squares the
+-- lateral cells contain; HCPC2, HCPD2 and HCPE1 are the painting
+-- coherences of the three upper ones. The result has pointwise
+-- composite side faces, over a base B₁ with pointwise composite side
+-- edges.
 --
--- The telescope is staged across three nested anonymous modules: the
--- data through the six base squares first, then the four layer squares
--- the laterals consume, then the other two and the premises. Anonymous
--- nesting leaves the lifted parameter order of coh2LayerP
--- unchanged. Every definition in a section is processed over its whole
--- telescope, so each private binding lives in the innermost module whose
--- parameters it mentions and avoids the later, large filler and premise
--- types.
+-- The premise and B₁ are bound in a nested anonymous module: every
+-- definition in a section is processed over its whole telescope, so
+-- the private bindings stay outside it.
 ------------------------------------------------------------------------
 module _
   {ℓx ℓy ℓz ℓa ℓp : Level}
@@ -771,7 +970,7 @@ module _
   (gX : isGroupoid X)
   (R : Y → T → X) (t : T)
   -- Y-to-X restrictions and paintings
-  (rfq rfr rfs : Y → X)
+  {rfq rfr rfs : Y → X}
   (Fq : (y : Y) → S y → P (rfq y))
   (Fr : (y : Y) → S y → P (rfr y))
   (Fs : (y : Y) → S y → P (rfs y))
@@ -814,215 +1013,70 @@ module _
   {E1K : r̂fsq dRK ≡ r̂fsr dEK}
   {qCb : r̂fsq dRC ≡ r̂ss dEC} {qDb : r̂fsr dRD ≡ r̂ss dED}
   -- the mid-level painting-coherence premises of the upper fillers
-  (HCPC2 : PathP (λ i → S (KC2 i)) (F̂r mSb cS̃) (Ĝs nRb c̃C))
-  (HCPD2 : PathP (λ i → S (KD2 i)) (F̂sq mSb cS̃) (Ĝs nEb c̃E))
-  (HCPE1 : PathP (λ i → S (KE1 i)) (F̂sq nRb c̃C) (F̂sr nEb c̃E))
+  {HCPC2 : PathP (λ i → S (KC2 i)) (F̂r mSb cS̃) (Ĝs nRb c̃C)}
+  {HCPD2 : PathP (λ i → S (KD2 i)) (F̂sq mSb cS̃) (Ĝs nEb c̃E)}
+  {HCPE1 : PathP (λ i → S (KE1 i)) (F̂sq nRb c̃C) (F̂sr nEb c̃E)}
   -- the six base squares
-  (sqK : Square (Kqr bK) (cong (λ y → R y t) E1K)
-           (cong rfq C2K ∙ κqf dRK) (cong rfr D2K ∙ κrf dEK))
-  (sqE1 : Square KE1 (cong w⁺ E1f)
-            (cong r̂fsq κ'C ∙ D2C) (cong r̂fsr κ'E ∙ D1E1))
-  (sqC2' : Square KC2 (cong w⁺ C2f')
-             (cong r̂fr κ' ∙ C2K) (cong r̂fs κ'C ∙ sC))
-  (sqD2' : Square KD2 (cong w⁺ D2f')
-             (cong r̂fsq κ' ∙ D2K) (cong r̂fs κ'E ∙ sD))
-  (sqC : Square (Kqs bC) (cong (λ y → R y t) qCb)
-           (cong rfq sC ∙ κqf dRC) (cong rfs D2C ∙ κsf dEC))
-  (sqD : Square (Krs bD) (cong (λ y → R y t) qDb)
-           (cong rfr sD ∙ κrf dRD) (cong rfs D1E1 ∙ κsf dED))
+  (sqK : Hexagon rfq (λ y → R y t) rfr C2K E1K D2K (κqf dRK) (Kqr bK) (κrf dEK))
+  (sqE1 : Hexagon r̂fsq w⁺ r̂fsr κ'C E1f κ'E D2C KE1 D1E1)
+  (sqC2' : Hexagon r̂fr w⁺ r̂fs κ' C2f' κ'C C2K KC2 sC)
+  (sqD2' : Hexagon r̂fsq w⁺ r̂fs κ' D2f' κ'E D2K KD2 sD)
+  (sqC : Hexagon rfq (λ y → R y t) rfs sC qCb D2C (κqf dRC) (Kqs bC) (κsf dEC))
+  (sqD : Hexagon rfr (λ y → R y t) rfs sD qDb D1E1 (κrf dRD) (Krs bD) (κsf dED))
   where
   private
 
     w : Y → X
     w y = R y t
 
-    -- transported slice elements
-    aSK = subst T̃ κ' cS̃
-    ŝf  = subst-filler T̃ κ' cS̃
-    ŝfC = subst-filler T̃ κ'C c̃C
-    ŝfE = subst-filler T̃ κ'E c̃E
-    lRC = subst T̃ κ'C c̃C
-    lED = subst T̃ κ'E c̃E
-    aLK = F̂r bK aSK
-    aRK = F̂sq bK aSK
-    XC  = Ĝs bC lRC
-    aRC = F̂sq bC lRC
-    XD  = Ĝs bD lED
-    aRD = F̂sr bD lED
-    jbK = mapComposeTail {P = P} rfq (cong r̂fr κ') C2K (κqf dRK)
-    jbMC = mapComposeTail {P = P} rfq (cong r̂fs κ'C) sC (κqf dRC)
-    jbE = mapComposeTail {P = P} rfs (cong r̂fsq κ'C) D2C (κsf dEC)
-    jb0D = mapComposeTail {P = P} rfr (cong r̂fsq κ') D2K (κrf dEK)
-    jbMD = mapComposeTail {P = P} rfr (cong r̂fs κ'E) sD (κrf dRD)
-    jb1D = mapComposeTail {P = P} rfs (cong r̂fsr κ'E) D1E1 (κsf dED)
-    κE1 : (jj : I) → rfs (w⁺ (E1f jj)) ≡ R (r̂ss (E1f jj)) t
-    κE1 = λ jj → κsf (E1f jj)
-    κC : (ii : I) → rfq (w⁺ (C2f' ii)) ≡ R (r̂fsq (C2f' ii)) t
-    κC = λ ii → κqf (C2f' ii)
-    κD : (ii : I) → rfr (w⁺ (D2f' ii)) ≡ R (r̂fsr (D2f' ii)) t
-    κD = λ ii → κrf (D2f' ii)
-    -- the lateral base squares, named so the cube's face families are
-    -- single definitions
-    L₀b = squareStack (λ m jj → Kqr (κ' m) jj) sqK
-    L₁b = squareStack (λ m jj → rfs (sqE1 m jj)) (λ m jj → κE1 jj m)
-    σub = squareStack (λ m ii → rfq (sqC2' m ii)) (λ m ii → κC ii m)
-    σvb = squareStack (λ m ii → Kqs (κ'C m) ii) sqC
-    σu'b = squareChangeSides σub (λ o m → σub m i0) jbMC
-    LCb = squareChangeSides (squareCompose σu'b σvb) jbK
-            (λ o m → jbE (~ o) m)
-    σdb = squareStack (λ m ii → rfr (sqD2' m ii)) (λ m ii → κD ii m)
-    σeb = squareStack (λ m ii → Krs (κ'E m) ii) sqD
-    σd'b = squareChangeSides σdb (λ o m → σdb m i0) jbMD
-    LDb = squareChangeSides (squareCompose σd'b σeb) jb0D
-            (λ o m → jb1D (~ o) m)
+    -- the upper layer coherences mapped down: the far ends of the
+    -- three map cells
+    aE1 : (jj : I) → P (rfs (w⁺ (E1f jj)))
+    aE1 = λ jj → Fs (w⁺ (E1f jj))
+      (cohLayerP {P = S} {rf0 = w⁺} {F = F̂sq} {G = F̂sr} HCPE1 sqE1 jj)
+    aC : (ii : I) → P (rfq (w⁺ (C2f' ii)))
+    aC = λ ii → Fq (w⁺ (C2f' ii))
+      (cohLayerP {P = S} {rf0 = w⁺} {F = F̂r} {G = Ĝs} HCPC2 sqC2' ii)
+    aD : (ii : I) → P (rfr (w⁺ (D2f' ii)))
+    aD = λ ii → Fr (w⁺ (D2f' ii))
+      (cohLayerP {P = S} {rf0 = w⁺} {F = F̂sq} {G = Ĝs} HCPD2 sqD2' ii)
 
-  module _ where
-    private
+    -- the four laterals, at i = i0, i = i1, j = i0 and j = i1
+    L₀ = layerSquareNatP {P = P} {rf0 = w} Fq Fr Hqr κ' cS̃ sqK
+    L₁ = layerSquareMapP {P = P} Fs κsf F̂sq F̂sr HCPE1 sqE1
+    LC = layerSquareMapNatP {P = P} w Fq Fs F̂r Ĝs F̂sq κqf κsf Hqs
+           κ' cS̃ κ'C c̃C HCPC2 sqC2' sqC
+    LD = layerSquareMapNatP {P = P} w Fr Fs F̂sq Ĝs F̂sr κrf κsf Hrs
+           κ' cS̃ κ'E c̃E HCPD2 sqD2' sqD
 
-      -- the four fillers the laterals consume
-      fillK = layerSquare {P = P} {rf0 = λ y → R y t} {F = Fq} {G = Fr}
-                (Hqr bK aSK) sqK
-      fillPE1 = layerSquare {P = S} {rf0 = w⁺} {F = F̂sq} {G = F̂sr}
-                  HCPE1 sqE1
-      fillC2 = layerSquare {P = S} {rf0 = w⁺} {F = F̂r} {G = Ĝs}
-                 HCPC2 sqC2'
-      fillD2 = layerSquare {P = S} {rf0 = w⁺} {F = F̂sq} {G = Ĝs}
-                 HCPD2 sqD2'
+    -- the output faces
+    F0c = cohLayerP {P = P} {rf0 = w} {F = Fq} {G = Fr}
+          (Hqr bK (subst T̃ κ' cS̃)) sqK
+    F1c : PathP (λ jj → P (R (r̂ss (E1f jj)) t))
+        (subst P (κsf dEC) (aE1 i0)) (subst P (κsf dED) (aE1 i1))
+    F1c = λ jj → subst P (κsf (E1f jj)) (aE1 jj)
+    FCc = compPathP {P = P} (λ ii → subst P (κqf (C2f' ii)) (aC ii))
+          (cohLayerP {P = P} {rf0 = w} {F = Fq} {G = Fs}
+            (Hqs bC (subst T̃ κ'C c̃C)) sqC)
+    FDc = compPathP {P = P} (λ ii → subst P (κrf (D2f' ii)) (aD ii))
+          (cohLayerP {P = P} {rf0 = w} {F = Fr} {G = Fs}
+            (Hrs bD (subst T̃ κ'E c̃E)) sqD)
 
-      aE1 : (jj : I) → P (rfs (w⁺ (E1f jj)))
-      aE1 = λ jj → Fs (w⁺ (E1f jj)) (fillPE1 i1 jj)
-      aC : (ii : I) → P (rfq (w⁺ (C2f' ii)))
-      aC = λ ii → Fq (w⁺ (C2f' ii)) (fillC2 i1 ii)
-      aD : (ii : I) → P (rfr (w⁺ (D2f' ii)))
-      aD = λ ii → Fr (w⁺ (D2f' ii)) (fillD2 i1 ii)
+  module _
+    -- the premise: the painting 2-coherence at the arity-point-restricted
+    -- point
+    {B₀ : Hexagon rfq rfs rfr KC2 KE1 KD2 (Kqs nRb) (Kqr mSb) (Krs nEb)}
+    (σp : HexagonP P Fq Fs Fr B₀ HCPC2 HCPE1 HCPD2
+            (Hqs nRb c̃C) (Hqr mSb cS̃) (Hrs nEb c̃E))
+    -- the goal base square, its side edges the laterals' pointwise
+    -- composites
+    (B₁ : Square (cong (λ y → R y t) E1K)
+            (λ jj → R (r̂ss (E1f jj)) t)
+            ((λ ii → R (r̂fsq (C2f' ii)) t) ∙ (λ ii → R (qCb ii) t))
+            ((λ ii → R (r̂fsr (D2f' ii)) t) ∙ (λ ii → R (qDb ii) t)))
+    where
 
-      -- the i = i0 lateral: the K-side conjugation composed with fillK
-      L₀ : SquareP (λ m jj → P (L₀b m jj))
-        (Hqr mSb cS̃)
-        (cohLayerP {P = P} {rf0 = w} {F = Fq} {G = Fr}
-          (Hqr bK aSK) sqK)
-        (compPathP {P = P} (λ m → Hqr (κ' m) (ŝf m) i0)
-           (λ m → fillK m i0))
-        (compPathP {P = P} (λ m → Hqr (κ' m) (ŝf m) i1)
-           (λ m → fillK m i1))
-      L₀ = squareStackP {P = P} (λ m jj → Hqr (κ' m) (ŝf m) jj) fillK
-
-      -- the i = i1 lateral: the s-side application of fillPE1 composed
-      -- with the arity-point transport
-      L₁ : SquareP (λ m jj → P (L₁b m jj))
-        (λ jj → Fs (KE1 jj) (HCPE1 jj))
-        (λ jj → subst P (κE1 jj) (aE1 jj))
-        (compPathP {P = P} (λ m → Fs (sqE1 m i0) (fillPE1 m i0))
-           (λ m → subst-filler P (κE1 i0) (aE1 i0) m))
-        (compPathP {P = P} (λ m → Fs (sqE1 m i1) (fillPE1 m i1))
-           (λ m → subst-filler P (κE1 i1) (aE1 i1) m))
-      L₁ = squareStackP {P = P}
-        (λ m jj → Fs (sqE1 m jj) (fillPE1 m jj))
-        (λ m jj → subst-filler P (κE1 jj) (aE1 jj) m)
-
-      -- the j = i0 lateral (the C face)
-      σu = squareStackP {P = P}
-        (λ m ii → Fq (sqC2' m ii) (fillC2 m ii))
-        (λ m ii → subst-filler P (κC ii) (aC ii) m)
-      ccK = mapComposeTailP {P = P} rfq (cong r̂fr κ') C2K (κqf dRK) Fq
-        (λ m → F̂r (κ' m) (ŝf m)) (subst-filler S C2K aLK)
-        (subst-filler P (κqf dRK) (aC i0))
-      ccMC = mapComposeTailP {P = P} rfq (cong r̂fs κ'C) sC (κqf dRC) Fq
-        (λ m → Ĝs (κ'C m) (ŝfC m)) (subst-filler S sC XC)
-        (subst-filler P (κqf dRC) (aC i1))
-      ccE = mapComposeTailP {P = P} rfs (cong r̂fsq κ'C) D2C (κsf dEC) Fs
-        (λ m → F̂sq (κ'C m) (ŝfC m)) (subst-filler S D2C aRC)
-        (subst-filler P (κsf dEC) (aE1 i0))
-      σu' = squareChangeSidesP {P = P} σu (λ o m → σu m i0) ccMC
-      -- the j = i1 lateral (the D face)
-      σd = squareStackP {P = P}
-        (λ m ii → Fr (sqD2' m ii) (fillD2 m ii))
-        (λ m ii → subst-filler P (κD ii) (aD ii) m)
-      cc0D = mapComposeTailP {P = P} rfr (cong r̂fsq κ') D2K (κrf dEK) Fr
-        (λ m → F̂sq (κ' m) (ŝf m)) (subst-filler S D2K aRK)
-        (subst-filler P (κrf dEK) (aD i0))
-      ccMD = mapComposeTailP {P = P} rfr (cong r̂fs κ'E) sD (κrf dRD) Fr
-        (λ m → Ĝs (κ'E m) (ŝfE m)) (subst-filler S sD XD)
-        (subst-filler P (κrf dRD) (aD i1))
-      cc1D = mapComposeTailP {P = P} rfs (cong r̂fsr κ'E) D1E1 (κsf dED) Fs
-        (λ m → F̂sr (κ'E m) (ŝfE m)) (subst-filler S D1E1 aRD)
-        (subst-filler P (κsf dED) (aE1 i1))
-      σd' = squareChangeSidesP {P = P} σd (λ o m → σd m i0) ccMD
-
-      -- the cube's stated output faces, named
-      F0c = cohLayerP {P = P} {rf0 = w} {F = Fq} {G = Fr}
-            (Hqr bK aSK) sqK
-      F1c : PathP (λ jj → P (R (r̂ss (E1f jj)) t))
-          (subst P (κE1 i0) (aE1 i0)) (subst P (κE1 i1) (aE1 i1))
-      F1c = λ jj → subst P (κE1 jj) (aE1 jj)
-      FCc : PathP (λ ii → P (((λ i' → R (r̂fsq (C2f' i')) t)
-                              ∙ (λ i' → R (qCb i') t)) ii))
-          (subst P (κqf dRK) (aC i0))
-          (subst P (κsf dEC) (Fs (w⁺ dEC) (subst S D2C aRC)))
-      FCc = compPathP {P = P} (λ ii → subst P (κC ii) (aC ii))
-            (cohLayerP {P = P} {rf0 = w} {F = Fq} {G = Fs}
-              (Hqs bC lRC) sqC)
-      FDc : PathP (λ ii → P (((λ i' → R (r̂fsr (D2f' i')) t)
-                              ∙ (λ i' → R (qDb i') t)) ii))
-          (subst P (κrf dEK) (aD i0))
-          (subst P (κsf dED) (Fs (w⁺ dED) (subst S D1E1 aRD)))
-      FDc = compPathP {P = P} (λ ii → subst P (κD ii) (aD ii))
-            (cohLayerP {P = P} {rf0 = w} {F = Fr} {G = Fs}
-              (Hrs bD lED) sqD)
-
-    module _
-      -- the premise: the painting 2-coherence at the arity-point-restricted
-      -- point, with the faces spelled as the laterals' premise-side faces
-      {B₀ : Square (Kqr mSb) (cong rfs KE1)
-              (cong rfq KC2 ∙ Kqs nRb) (cong rfr KD2 ∙ Krs nEb)}
-      (σp : SquareP (λ i j → P (B₀ i j))
-              (Hqr mSb cS̃)
-              (λ jj → Fs (KE1 jj) (HCPE1 jj))
-              (compPathP {P = P} (λ ii → Fq (KC2 ii) (HCPC2 ii)) (Hqs nRb c̃C))
-              (compPathP {P = P} (λ ii → Fr (KD2 ii) (HCPD2 ii)) (Hrs nEb c̃E)))
-      -- the goal base square, its side edges the laterals' pointwise
-      -- composites
-      (B₁ : Square (cong (λ y → R y t) E1K)
-              (λ jj → R (r̂ss (E1f jj)) t)
-              ((λ ii → R (r̂fsq (C2f' ii)) t) ∙ (λ ii → R (qCb ii) t))
-              ((λ ii → R (r̂fsr (D2f' ii)) t) ∙ (λ ii → R (qDb ii) t)))
-      where
-      private
-        -- the two lower fillers
-        fillC = layerSquare {P = P} {rf0 = λ y → R y t} {F = Fq} {G = Fs}
-                  (Hqs bC lRC) sqC
-        fillD = layerSquare {P = P} {rf0 = λ y → R y t} {F = Fr} {G = Fs}
-                  (Hrs bD lED) sqD
-
-
-        LC : SquareP (λ m ii → P (LCb m ii))
-          (compPathP {P = P} (λ ii → Fq (KC2 ii) (HCPC2 ii)) (Hqs nRb c̃C))
-          (compPathP {P = P} (λ ii → subst P (κC ii) (aC ii))
-            (cohLayerP {P = P} {rf0 = w} {F = Fq} {G = Fs}
-              (Hqs bC lRC) sqC))
-          (compPathP {P = P} (λ m → Hqr (κ' m) (ŝf m) i0)
-             (λ m → fillK m i0))
-          (compPathP {P = P} (λ m → Fs (sqE1 m i0) (fillPE1 m i0))
-             (λ m → subst-filler P (κE1 i0) (aE1 i0) m))
-        LC = squareChangeSidesP {P = P}
-          (squareComposeP {P = P} σu'
-            (squareStackP {P = P} (λ m ii → Hqs (κ'C m) (ŝfC m) ii) fillC))
-          ccK (λ o m → ccE (~ o) m)
-        LD : SquareP (λ m ii → P (LDb m ii))
-          (compPathP {P = P} (λ ii → Fr (KD2 ii) (HCPD2 ii)) (Hrs nEb c̃E))
-          (compPathP {P = P} (λ ii → subst P (κD ii) (aD ii))
-            (cohLayerP {P = P} {rf0 = w} {F = Fr} {G = Fs}
-              (Hrs bD lED) sqD))
-          (compPathP {P = P} (λ m → Hqr (κ' m) (ŝf m) i1) (λ m → fillK m i1))
-          (compPathP {P = P} (λ m → Fs (sqE1 m i1) (fillPE1 m i1))
-             (λ m → subst-filler P (κE1 i1) (aE1 i1) m))
-        LD = squareChangeSidesP {P = P}
-          (squareComposeP {P = P} σd'
-            (squareStackP {P = P} (λ m ii → Hrs (κ'E m) (ŝfE m) ii) fillD))
-          cc0D (λ o m → cc1D (~ o) m)
-
-      -- the layer 2-coherence at one arity point, with pointwise composite
-      -- side faces: the painting 2-coherence premise transported across the
-      -- isGroupoid interior along the four laterals
-      coh2LayerP : SquareP (λ i j → P (B₁ i j)) F0c F1c FCc FDc
-      coh2LayerP = squareCubeP {P = P} gX B₀ B₁ L₀ L₁ LC LD σp
+    -- the premise transported across the isGroupoid interior along the
+    -- four laterals
+    coh2LayerP : SquareP (λ i j → P (B₁ i j)) F0c F1c FCc FDc
+    coh2LayerP = squareCubeP {P = P} gX B₀ B₁ L₀ L₁ LC LD σp

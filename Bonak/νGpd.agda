@@ -358,73 +358,45 @@ coh2-layer (n +1) p k e ((((D ∷ E₁) ∷ E₂) ∷ E₃) ∷ E₄) q Hq r Hr 
     H₂ = le-trans r q k Hr Hq
     HsHr = le-trans s r q Hs Hr
     HsB = le-trans s r k Hs H₂
-    HsS = le-up s (k +1) (le-up s k HsB)
-    -- families and restriction maps
+    Hs↑ = le-up s q HsHr
+    -- the painting family and the lower painting restrictions
     P' : GDom (frame n p k e D) → Set
     P' = λ x → GDom (painting n p k e D E₁ x)
-    S' : GDom (frame (n +1) p (k +1) e P₁) → Set
-    S' = λ y → GDom (painting (n +1) p (k +1) e P₁ E₂ y)
-    w = restr-frame n p k e P₁ 0 tt θ'
-    rfq = restr-frame n p k e P₁ q Hq ε
-    rfr = restr-frame n p k e P₁ r H₂ ω
-    rfs = restr-frame n p k e P₁ s HsB θ
     Fq = restr-painting n p k e P₁ E₂ q Hq ε
     Fr = restr-painting n p k e P₁ E₂ r H₂ ω
     Fs = restr-painting n p k e P₁ E₂ s HsB θ
-    w⁺ = restr-frame (n +1) p (k +1) e P₂ 0 tt θ'
-    -- the K face: pack, filler, conjugation
-    dSf = restr-frame (n +3) p (k +3) e P₄ (s +1) HsS θ d
-    sqK = coh2-frame n p k e P₃ q Hq r Hr 0 tt ε ω θ' dSf
-    -- the E1 face: conjugation and transport filler
-    dRf' = restr-frame (n +3) p (k +3) e P₄ (r +2) H₁ ω d
-    dEf' = restr-frame (n +3) p (k +3) e P₄ (q +3) Hq ε d
-    dRl' = restr-layer (n +3) p (k +2) e P₄ (r +1) H₁ ω d l
-    dEl' = restr-layer (n +3) p (k +2) e P₄ (q +2) Hq ε d l
-    HCPE1 = coh-painting (n +1) p (k +1) e P₃ E₄ (q +1) Hq (r +1) Hr ε ω _ (l θ')
+    -- the frame 2-coherences of the six layer squares
+    sqK = coh2-frame n p k e P₃ q Hq r Hr 0 tt ε ω θ' _
     sqE1 = coh2-frame (n +1) p (k +1) e P₄ (q +1) Hq (r +1) Hr 0 tt ε ω θ' d
-    -- shared (suc n)-level maps and values
-    F̂r = restr-painting (n +1) p (k +1) e P₂ E₃ r H₁ ω
-    Ĝs = restr-painting (n +1) p (k +1) e P₂ E₃ s (le-trans s r (k +1) Hs H₁) θ
-    F̂sq = restr-painting (n +1) p (k +1) e P₂ E₃ (q +1) Hq ε
-    F̂sr = restr-painting (n +1) p (k +1) e P₂ E₃ (r +1) H₂ ω
-    -- the C face
-    HCPC2 = coh-painting (n +1) p (k +1) e P₃ E₄ r H₁ s Hs ω θ _ (l θ')
     sqC2' = coh2-frame (n +1) p (k +1) e P₄ r H₁ s Hs 0 tt ω θ θ' d
-    sqC = coh2-frame n p k e P₃ q Hq s HsHr 0 tt ε θ θ' dRf'
-    -- the D face
-    Hs↑ = le-up s q HsHr
-    HCPD2 = coh-painting (n +1) p (k +1) e P₃ E₄ (q +1) Hq s Hs↑ ε θ _ (l θ')
     sqD2' = coh2-frame (n +1) p (k +1) e P₄ (q +1) Hq s Hs↑ 0 tt ε θ θ' d
-    sqD = coh2-frame n p k e P₃ r H₂ s Hs 0 tt ω θ θ' dEf'
+    sqC = coh2-frame n p k e P₃ q Hq s HsHr 0 tt ε θ θ' _
+    sqD = coh2-frame n p k e P₃ r H₂ s Hs 0 tt ω θ θ' _
     -- the Π-valued factors of the goal's two composite faces, and the
     -- goal base
     Rθ = λ y t → restr-frame n p k e P₁ 0 tt t y
     module Π = ΠappSquare {P = P'} Rθ θ'
       (λ ii → restr-layer (n +1) p k e P₂ q Hq ε _
                 (coh-layer (n +2) p (k +1) e P₄ r H₁ s Hs ω θ d l ii))
-      (coh-layer (n +1) p k e P₃ q Hq s HsHr ε θ dRf' dRl')
+      (coh-layer (n +1) p k e P₃ q Hq s HsHr ε θ _ _)
       (λ ii → restr-layer (n +1) p k e P₂ r H₂ ω _
                 (coh-layer (n +2) p (k +1) e P₄ (q +1) Hq s
                    Hs↑ ε θ d l ii))
-      (coh-layer (n +1) p k e P₃ r H₂ s Hs ω θ dEf' dEl')
-      (λ ii jj → w (coh2-frame (n +1) p (k +1) e P₄ (q +1) Hq (r +1) Hr
-                       (s +1) Hs ε ω θ d ii jj))
+      (coh-layer (n +1) p k e P₃ r H₂ s Hs ω θ _ _)
+      (λ ii jj → Rθ (coh2-frame (n +1) p (k +1) e P₄ (q +1) Hq (r +1) Hr
+                        (s +1) Hs ε ω θ d ii jj) θ')
+    pointwise = coh2LayerP {P = P'} (isGroupoidDom (frame n p k e D))
+      Rθ θ' Fq Fr Fs
+      (coh-frame n p k e P₂ q Hq 0 tt ε θ')
+      (coh-frame n p k e P₂ r H₂ 0 tt ω θ')
+      (coh-frame n p k e P₂ s HsB 0 tt θ θ')
+      (coh-painting n p k e P₂ E₃ q Hq r Hr ε ω)
+      (coh-painting n p k e P₂ E₃ q Hq s HsHr ε θ)
+      (coh-painting n p k e P₂ E₃ r H₂ s Hs ω θ)
+      sqK sqE1 sqC2' sqD2' sqC sqD
+      (coh2-painting n p k e P₃ E₄ q Hq r Hr s Hs ε ω θ _ (l θ')) Π.base
   in
-  Π.closeP (coh2LayerP
-    {P = P'}
-    (isGroupoidDom (frame n p k e D))
-    Rθ θ' rfq rfr rfs Fq Fr Fs
-    {w⁺ = w⁺} {F̂r = F̂r} {Ĝs = Ĝs} {F̂sq = F̂sq} {F̂sr = F̂sr}
-    (coh-frame n p k e P₂ q Hq 0 tt ε θ')
-    (coh-frame n p k e P₂ r H₂ 0 tt ω θ')
-    (coh-frame n p k e P₂ s HsB 0 tt θ θ')
-    (coh-painting n p k e P₂ E₃ q Hq r Hr ε ω)
-    (coh-painting n p k e P₂ E₃ q Hq s HsHr ε θ)
-    (coh-painting n p k e P₂ E₃ r H₂ s Hs ω θ)
-    HCPC2 HCPD2 HCPE1
-    sqK sqE1 sqC2' sqD2' sqC sqD
-    (coh2-painting n p k e P₃ E₄ q Hq r Hr s Hs ε ω θ _ (l θ'))
-    Π.base) i j
+  Π.closeP pointwise i j
 
 -- The painting 2-coherence. The s = 0 case is the filler of the layer
 -- coherence's square composition; the s, r, q ≥ 1 case at suc k pairs
