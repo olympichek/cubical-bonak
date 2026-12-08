@@ -369,18 +369,14 @@ coh2-frame n (p +1) k e D q Hq r Hr s Hs ε ω θ (d , l) = λ i j →
 -- The layer 2-coherence: the four-face permutahedron. Pointwise in
 -- θ', the goal square is the coh2-painting premise at the
 -- θ'-restricted point, transported over the isGroupoid→Cube interior
--- (the storey's one truncation site) along four lateral squares:
--- each is the vertical composite of a conjugation square — the
--- premise's face carried along the r = 0 frame coherence κ by
--- application — with the canonical filler of the corresponding goal
--- face (layerSquare for the coherence faces, subst-filler for the
--- transport face), the composite faces joined pointwise by squareComposeP
--- and their junction edges aligned by cong²Funct + assocP cells.
+-- (the storey's one truncation site) along four lateral squares.
+-- coh2LayerP assembles them from the frame 2-coherences and painting
+-- coherences of six layer squares.
 -- The goal's composite faces are Π-valued composites applied at θ',
 -- and comp in a Π-type evaluates through the function direction, so
--- the cube is built with the pointwise composites as faces and
--- coh2Layer-cubeP carries it — base and fiber together — along the
--- ΠappCompose cells to the goal's applied composites.
+-- coh2LayerP has the pointwise composites as side faces, over the base
+-- Π.base, and Π.closeP carries it — base and fiber together — to the
+-- goal's applied composites.
 coh2-layer zero    p k ()
 coh2-layer (n +1) p k e ((((D ∷ E₁) ∷ E₂) ∷ E₃) ∷ E₄) q Hq r Hr s Hs
            ε ω θ d l = λ i j θ' →
@@ -431,20 +427,21 @@ coh2-layer (n +1) p k e ((((D ∷ E₁) ∷ E₂) ∷ E₃) ∷ E₄) q Hq r Hr 
     HCPD2 = coh-painting (n +1) p (k +1) e P₃ E₄ (q +1) Hq s Hs↑ ε θ _ (l θ')
     sqD2' = coh2-frame (n +1) p (k +1) e P₄ (q +1) Hq s Hs↑ 0 tt ε θ θ' d
     sqD = coh2-frame n p k e P₃ r H₂ s Hs 0 tt ω θ θ' dEf'
-    -- the goal's composite-face factors, their pointwise composites
-    -- (the cube's j-faces), and the ΠappCompose correction cells
+    -- the Π-valued factors of the goal's two composite faces, and the
+    -- goal base
     Rθ = λ y t → restr-frame n p k e P₁ 0 tt t y
-    module ΠC = ΠappCompose {P = P'} Rθ
+    module Π = ΠappSquare {P = P'} Rθ θ'
       (λ ii → restr-layer (n +1) p k e P₂ q Hq ε _
                 (coh-layer (n +2) p (k +1) e P₄ r H₁ s Hs ω θ d l ii))
-      (coh-layer (n +1) p k e P₃ q Hq s HsHr ε θ dRf' dRl') θ'
-    module ΠD = ΠappCompose {P = P'} Rθ
+      (coh-layer (n +1) p k e P₃ q Hq s HsHr ε θ dRf' dRl')
       (λ ii → restr-layer (n +1) p k e P₂ r H₂ ω _
                 (coh-layer (n +2) p (k +1) e P₄ (q +1) Hq s
                    Hs↑ ε θ d l ii))
-      (coh-layer (n +1) p k e P₃ r H₂ s Hs ω θ dEf' dEl') θ'
+      (coh-layer (n +1) p k e P₃ r H₂ s Hs ω θ dEf' dEl')
+      (λ ii jj → w (coh2-frame (n +1) p (k +1) e P₄ (q +1) Hq (r +1) Hr
+                       (s +1) Hs ε ω θ d ii jj))
   in
-  coh2Layer-cubeP
+  Π.closeP (coh2LayerP
     {P = P'}
     (isGroupoidDom (frame n p k e D))
     Rθ θ' rfq rfr rfs Fq Fr Fs
@@ -458,10 +455,7 @@ coh2-layer (n +1) p k e ((((D ∷ E₁) ∷ E₂) ∷ E₃) ∷ E₄) q Hq r Hr 
     HCPC2 HCPD2 HCPE1
     sqK sqE1 sqC2' sqD2' sqC sqD
     (coh2-painting n p k e P₃ E₄ q Hq r Hr s Hs ε ω θ _ (l θ'))
-    (λ ii jj → w (coh2-frame (n +1) p (k +1) e P₄ (q +1) Hq (r +1) Hr
-                     (s +1) Hs ε ω θ d ii jj))
-    (λ o ii → ΠC.csqP (~ o) ii)
-    (λ o ii → ΠD.csqP (~ o) ii) i j
+    Π.base) i j
 
 -- The painting 2-coherence. The s = 0 case is the filler of the layer
 -- coherence's square composition; the s, r, q ≥ 1 case at suc k pairs

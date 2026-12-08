@@ -16,7 +16,7 @@ The motivation specific to this port is to investigate whether Cubical Agda lets
 
 The νSet tower (`Bonak/νSet.agda`) uses **fillers-only storage** with relative `(p , k)` indexing — only the fillers are stored, and every other notion is a function in one mutual block — and **PathP-shaped coherences**, stated as dependent paths over the frame coherence.
 
-The **νGpd tower** (`Bonak/νGpd.agda`) sits on the same base: HGpd-valued frames/layers/paintings, the 2-coherences (coh2), and one truncation site (`isGroupoid→Cube`). Its pasting kit is `Bonak/GpdLemmas.agda`, whose fused closing lemma `coh2Layer-cubeP` checks the layer 2-coherence once over abstract families.
+The **νGpd tower** (`Bonak/νGpd.agda`) sits on the same base: HGpd-valued frames/layers/paintings, the 2-coherences (coh2), and one truncation site (`isGroupoid→Cube`). Its pasting kit is `Bonak/GpdLemmas.agda`, whose lemma `coh2LayerP` checks the layer 2-coherence once over abstract families.
 
 ### The recursive structure of the coherences
 
@@ -29,9 +29,9 @@ The coherences of the Bonak construction decompose recursively, in the same way 
 | coh-layer | `rew_cohLayer33` | `cohLayerP` (`Bonak/RewLemmas.agda`) |
 | coh2-frame | `eq_existT_curried_hex` | `Σ≡hex.hex` (`Bonak/GpdLemmas.agda`) |
 | coh2-painting | `eq_existT_curried_dep_hex` | `Σ≡hex.Dep.hexP` (`Bonak/GpdLemmas.agda`) |
-| coh2-layer | `rew_coh2Layer` | `coh2Layer-cubeP` (`Bonak/GpdLemmas.agda`) |
+| coh2-layer | `rew_coh2Layer` | `coh2LayerP` (`Bonak/GpdLemmas.agda`) |
 
-At level 2 the single-cell faces and the interior still pair definitionally; the hex lemmas assemble squares whose composite faces are compositions of pairings, and exist because `pairΣCompose` (Rocq's `eq_trans_eq_existT_curried`) is the one Σ≡-composition law that is propositional rather than definitional in Cubical Agda. The layer closings are where the truncation enters: `cohLayerP` fills the level-1 square in the HSet of frames, and `coh2Layer-cubeP` fills the level-2 cube through `isGroupoid→Cube`, the cubical forms of the Rocq implementation's UIP and GUIP discharges.
+At level 2 the single-cell faces and the interior still pair definitionally; the hex lemmas assemble squares whose composite faces are compositions of pairings, and exist because `pairΣCompose` (Rocq's `eq_trans_eq_existT_curried`) is the one Σ≡-composition law that is propositional rather than definitional in Cubical Agda. The layer closings are where the truncation enters: `cohLayerP` fills the level-1 square in the HSet of frames, and `coh2LayerP` fills the level-2 cube through `isGroupoid→Cube`, the cubical forms of the Rocq implementation's UIP and GUIP discharges.
 
 Self-contained: everything is built from the builtin cubical primitives collected in `Bonak/Prelude.agda`.
 

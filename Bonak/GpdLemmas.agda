@@ -463,6 +463,77 @@ module _ {ℓ' ℓ'' : Level} {X : Set ℓ'} {P : X → Set ℓ''}
                ; (m = i1) → A₁ i })
       (G m i)
 
+-- The inverse of squareChangeSidesP: a dependent square over the
+-- changed base carried back along the same cells.
+module _ {ℓ' ℓ'' : Level} {X : Set ℓ'} {P : X → Set ℓ''}
+  {b₀₀ b₀₁ b₁₀ b₁₁ : X}
+  {bA₀ : b₀₀ ≡ b₀₁} {bA₁ : b₁₀ ≡ b₁₁}
+  {bL bL' : b₀₀ ≡ b₁₀} {bR bR' : b₀₁ ≡ b₁₁}
+  {BG : Square bA₀ bA₁ bL bR}
+  {BCL : Square bL bL' (λ _ → b₀₀) (λ _ → b₁₀)}
+  {BCR : Square bR bR' (λ _ → b₀₁) (λ _ → b₁₁)}
+  {f₀₀ : P b₀₀} {f₀₁ : P b₀₁} {f₁₀ : P b₁₀} {f₁₁ : P b₁₁}
+  {A₀ : PathP (λ i → P (bA₀ i)) f₀₀ f₀₁}
+  {A₁ : PathP (λ i → P (bA₁ i)) f₁₀ f₁₁}
+  {gL : PathP (λ m → P (bL m)) f₀₀ f₁₀}
+  {gL' : PathP (λ m → P (bL' m)) f₀₀ f₁₀}
+  {gR : PathP (λ m → P (bR m)) f₀₁ f₁₁}
+  {gR' : PathP (λ m → P (bR' m)) f₀₁ f₁₁}
+  (CL : SquareP (λ o m → P (BCL o m)) gL gL' (λ _ → f₀₀) (λ _ → f₁₀))
+  (CR : SquareP (λ o m → P (BCR o m)) gR gR' (λ _ → f₀₁) (λ _ → f₁₁))
+  (G' : SquareP (λ m i → P (squareChangeSides BG BCL BCR m i)) A₀ A₁ gL' gR')
+  where
+
+  squareRevertSidesP : SquareP (λ m i → P (BG m i)) A₀ A₁ gL gR
+  squareRevertSidesP m i =
+    comp′ (λ o → P (squareChangeSides-fill BG BCL BCR (~ o) m i))
+      (λ o → λ { (i = i0) → CL (~ o) m
+               ; (i = i1) → CR (~ o) m
+               ; (m = i0) → A₀ i
+               ; (m = i1) → A₁ i })
+      (G' m i)
+
+-- A dependent square in a Π-family of restrictions, at a fixed argument:
+-- side faces that are applications of composites, from side faces that
+-- are composites of the applications. `base` is the base square with
+-- pointwise composite side edges; `close` carries a square over it to
+-- the given base.
+module ΠappSquare {ℓa ℓt ℓx ℓp : Level} {A : Set ℓa} {T : Set ℓt}
+  {X : Set ℓx} {P : X → Set ℓp} (R : A → T → X) (t : T)
+  {xC yC zC : A} {pC : xC ≡ yC} {qC : yC ≡ zC}
+  {uC : (t' : T) → P (R xC t')} {vC : (t' : T) → P (R yC t')}
+  {wC : (t' : T) → P (R zC t')}
+  (αC : PathP (λ i → (t' : T) → P (R (pC i) t')) uC vC)
+  (βC : PathP (λ i → (t' : T) → P (R (qC i) t')) vC wC)
+  {xD yD zD : A} {pD : xD ≡ yD} {qD : yD ≡ zD}
+  {uD : (t' : T) → P (R xD t')} {vD : (t' : T) → P (R yD t')}
+  {wD : (t' : T) → P (R zD t')}
+  (αD : PathP (λ i → (t' : T) → P (R (pD i) t')) uD vD)
+  (βD : PathP (λ i → (t' : T) → P (R (qD i) t')) vD wD)
+  {a₀ : R xC t ≡ R xD t} {a₁ : R zC t ≡ R zD t}
+  (BG : Square a₀ a₁ (λ i → R ((pC ∙ qC) i) t) (λ i → R ((pD ∙ qD) i) t))
+  where
+
+  private
+    module C = ΠappCompose {P = P} R αC βC t
+    module D = ΠappCompose {P = P} R αD βD t
+
+  base : Square a₀ a₁
+           ((λ i → R (pC i) t) ∙ (λ i → R (qC i) t))
+           ((λ i → R (pD i) t) ∙ (λ i → R (qD i) t))
+  base = squareChangeSides BG (λ o i → C.csq (~ o) i) (λ o i → D.csq (~ o) i)
+
+  closeP : {F₀ : PathP (λ j → P (a₀ j)) (uC t) (uD t)}
+          {F₁ : PathP (λ j → P (a₁ j)) (wC t) (wD t)}
+        → SquareP (λ i j → P (base i j)) F₀ F₁
+            (compPathP {P = P} (λ i → αC i t) (λ i → βC i t))
+            (compPathP {P = P} (λ i → αD i t) (λ i → βD i t))
+        → SquareP (λ i j → P (BG i j)) F₀ F₁
+            (λ i → compPathP {P = λ a → (t' : T) → P (R a t')} αC βC i t)
+            (λ i → compPathP {P = λ a → (t' : T) → P (R a t')} αD βD i t)
+  closeP G' =
+    squareRevertSidesP {P = P} (λ o i → C.csqP (~ o) i) (λ o i → D.csqP (~ o) i) G'
+
 -- The junction cell of the layer 2-coherence's lateral pasting: the
 -- composite edge "apply h to the composite, then the transport" carried
 -- to the reassociated composite of the applications, as one filler.
@@ -651,14 +722,13 @@ layerSquare {P = P} {S2 = S2} {S3 = S3} {F = F} {G = G}
 -- face-commutation coherences and painting coherences between two
 -- faces. The six layer squares are built from their base squares and
 -- painting coherences; all junction seams below are between stated
--- faces. The exposed lemma is coh2Layer-cubeP, the closing
--- form at the goal base: the pasting over the padded base (the private
--- cube) carried back across the base pad along the given side cells.
+-- faces. The exposed lemma is coh2LayerP: the pasting over a base with
+-- pointwise composite side edges.
 --
 -- The telescope is staged across three nested anonymous modules: the
 -- data through the six base squares first, then the four layer squares
 -- the laterals consume, then the other two and the premises. Anonymous
--- nesting leaves the lifted parameter order of coh2Layer-cubeP
+-- nesting leaves the lifted parameter order of coh2LayerP
 -- unchanged. Every definition in a section is processed over its whole
 -- telescope, so each private binding lives in the innermost module whose
 -- parameters it mentions and avoids the later, large filler and premise
@@ -882,18 +952,12 @@ module _
               (λ jj → Fs (KE1 jj) (HCPE1 jj))
               (compPathP {P = P} (λ ii → Fq (KC2 ii) (HCPC2 ii)) (Hqs nRb c̃C))
               (compPathP {P = P} (λ ii → Fr (KD2 ii) (HCPD2 ii)) (Hrs nEb c̃E)))
-      -- the goal base square and the base cells padding its side edges
-      -- from the applied composites to the laterals' pointwise composites
-      (BG : Square (cong (λ y → R y t) E1K)
+      -- the goal base square, its side edges the laterals' pointwise
+      -- composites
+      (B₁ : Square (cong (λ y → R y t) E1K)
               (λ jj → R (r̂ss (E1f jj)) t)
-              (λ ii → R ((cong r̂fsq C2f' ∙ qCb) ii) t)
-              (λ ii → R ((cong r̂fsr D2f' ∙ qDb) ii) t))
-      {BCL : Square (λ ii → R ((cong r̂fsq C2f' ∙ qCb) ii) t)
-               ((λ ii → R (r̂fsq (C2f' ii)) t) ∙ (λ ii → R (qCb ii) t))
-               (λ _ → R (r̂fsq dRK) t) (λ _ → R (r̂ss dEC) t)}
-      {BCR : Square (λ ii → R ((cong r̂fsr D2f' ∙ qDb) ii) t)
-               ((λ ii → R (r̂fsr (D2f' ii)) t) ∙ (λ ii → R (qDb ii) t))
-               (λ _ → R (r̂fsr dEK) t) (λ _ → R (r̂ss dED) t)}
+              ((λ ii → R (r̂fsq (C2f' ii)) t) ∙ (λ ii → R (qCb ii) t))
+              ((λ ii → R (r̂fsr (D2f' ii)) t) ∙ (λ ii → R (qDb ii) t)))
       where
       private
         -- the two lower fillers
@@ -929,32 +993,8 @@ module _
             (squareStackP {P = P} (λ m ii → Hrs (κ'E m) (ŝfE m) ii) fillD))
           cc0D (λ o m → cc1D (~ o) m)
 
-        -- the cube: the painting 2-coherence premise transported across the
-        -- isGroupoid interior along the four laterals
-        cube = squareCubeP {P = P} gX B₀ (squareChangeSides BG BCL BCR) L₀ L₁ LC LD σp
-
-      -- the closing lemma: the cube carried back across the base pad, its
-      -- side faces bridged by the given cells. The layer 2-coherence's
-      -- clause is one application of coh2Layer-cubeP, as the layer coherence's is
-      -- one of cohLayerP.
-      coh2Layer-cubeP :
-        {gC : PathP (λ ii → P (R ((cong r̂fsq C2f' ∙ qCb) ii) t))
-            (subst P (κqf dRK) (aC i0))
-            (subst P (κsf dEC) (Fs (w⁺ dEC) (subst S D2C aRC)))}
-        {gD : PathP (λ ii → P (R ((cong r̂fsr D2f' ∙ qDb) ii) t))
-            (subst P (κrf dEK) (aD i0))
-            (subst P (κsf dED) (Fs (w⁺ dED) (subst S D1E1 aRD)))}
-        (CL : SquareP (λ o ii → P (BCL o ii)) gC FCc
-            (λ _ → subst P (κqf dRK) (aC i0))
-            (λ _ → subst P (κsf dEC) (Fs (w⁺ dEC) (subst S D2C aRC))))
-        (CR : SquareP (λ o ii → P (BCR o ii)) gD FDc
-            (λ _ → subst P (κrf dEK) (aD i0))
-            (λ _ → subst P (κsf dED) (Fs (w⁺ dED) (subst S D1E1 aRD))))
-        → SquareP (λ i j → P (BG i j)) F0c F1c gC gD
-      coh2Layer-cubeP CL CR i j =
-        comp′ (λ m → P (squareChangeSides-fill BG BCL BCR (~ m) i j))
-          (λ m → λ { (i = i0) → F0c j
-                   ; (i = i1) → F1c j
-                   ; (j = i0) → CL (~ m) i
-                   ; (j = i1) → CR (~ m) i })
-          (cube i j)
+      -- the layer 2-coherence at one arity point, with pointwise composite
+      -- side faces: the painting 2-coherence premise transported across the
+      -- isGroupoid interior along the four laterals
+      coh2LayerP : SquareP (λ i j → P (B₁ i j)) F0c F1c FCc FDc
+      coh2LayerP = squareCubeP {P = P} gX B₀ B₁ L₀ L₁ LC LD σp
