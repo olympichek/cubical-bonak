@@ -26,12 +26,29 @@ The coherences of the Bonak construction decompose recursively, in the same way 
 |---|---|---|
 | coh-frame | `eq_existT_curried` | definitional pairing |
 | coh-painting | `eq_existT_curried_dep` | definitional pairing |
-| coh-layer | `rew_cohLayer33` | `cohLayerP` (`Bonak/RewLemmas.agda`) |
+| coh-layer | `rew_cohLayer_hex` | `cohLayerP` (`Bonak/RewLemmas.agda`) |
 | coh2-frame | `eq_existT_curried_hex` | `Σ≡hex.hex` (`Bonak/GpdLemmas.agda`) |
-| coh2-painting | `eq_existT_curried_dep_hex` | `Σ≡hex.Dep.hexP` (`Bonak/GpdLemmas.agda`) |
-| coh2-layer | `rew_coh2Layer` | `coh2LayerP` (`Bonak/GpdLemmas.agda`) |
+| coh2-painting | `eq_existT_curried_hex_dep` | `Σ≡hex.Dep.hexP` (`Bonak/GpdLemmas.agda`) |
+| coh2-layer | `rew_coh2Layer_perm4` | `coh2LayerP` (`Bonak/GpdLemmas.agda`) |
 
 At level 2 the single-cell faces and the interior still pair definitionally; the hex lemmas assemble squares whose composite faces are compositions of pairings, and exist because `pairΣCompose` (Rocq's `eq_trans_eq_existT_curried`) is the one Σ≡-composition law that is propositional rather than definitional in Cubical Agda. The layer closings are where the truncation enters: `cohLayerP` fills the level-1 square in the HSet of frames, and `coh2LayerP` fills the level-2 cube through `isGroupoid→Cube`, the cubical forms of the Rocq implementation's UIP and GUIP discharges.
+
+The layer 2-coherence is a pasting of squares, and the cells of the pasting kit correspond to those of the Rocq implementation. A dependent version `fooP` corresponds to `foo_dep`.
+
+| this port | Rocq |
+|---|---|
+| `Hexagon`, `HexagonP` | `hexagonal_coherence`, `hexagonal_coherence_dep` |
+| `squareStack` (infix `∙v`), `squareCompose` (infix `∙h`) | `square_stack`, `square_compose` |
+| `squareChangeSides` | `square_change_sides` |
+| `mapComposeTail` | `map_compose_tail` |
+| `ΠappCompose` | `nth_dpath_trans` |
+| `squareCubeP` | `square_cube_map_dep` |
+| `layerSquare` | `layer_square` |
+| `layerSquareMapP`, `layerSquareNatP` | `layer_square_map_dep`, `layer_square_nat_dep` |
+| `layerSquareMapNatP` | `square_compose_map_dep` of one of each |
+| `ΠappSquare` around `coh2LayerP` | `lmap2_hex_rew_eq` around `rew_coh2Layer_perm4` |
+
+The naturality square of a homotopy (`square_coherence_fill` and its dependent version), the action of a map on a path or on a square (`sigT_map_eq`, `square_map`) and the extensionality of layers (`ext`, `ext2`) are λ-abstractions in Cubical Agda and need no lemma.
 
 Self-contained: everything is built from the builtin cubical primitives collected in `Bonak/Prelude.agda`.
 
