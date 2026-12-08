@@ -649,15 +649,15 @@ layerSquare {P = P} {S2 = S2} {S3 = S3} {F = F} {G = G}
 -- storey up. The κ-families are the arity-point conjugators (the
 -- q/r/s-face coherences against the 0-face), the K/H-families the
 -- face-commutation coherences and painting coherences between two
--- faces. The six fillers enter as opaque dependent squares typed by
--- layerSquare's stated output; all junction seams below are between
--- stated faces. The exposed lemma is coh2Layer-cubeP, the closing
+-- faces. The six layer squares are built from their base squares and
+-- painting coherences; all junction seams below are between stated
+-- faces. The exposed lemma is coh2Layer-cubeP, the closing
 -- form at the goal base: the pasting over the padded base (the private
 -- cube) carried back across the base pad along the given side cells.
 --
 -- The telescope is staged across three nested anonymous modules: the
--- data through the six base squares first, then the four fillers the
--- laterals consume, then fillC/fillD and the premises. Anonymous
+-- data through the six base squares first, then the four layer squares
+-- the laterals consume, then the other two and the premises. Anonymous
 -- nesting leaves the lifted parameter order of coh2Layer-cubeP
 -- unchanged. Every definition in a section is processed over its whole
 -- telescope, so each private binding lives in the innermost module whose
@@ -716,22 +716,22 @@ module _
   {E1K : r̂fsq dRK ≡ r̂fsr dEK}
   {qCb : r̂fsq dRC ≡ r̂ss dEC} {qDb : r̂fsr dRD ≡ r̂ss dED}
   -- the mid-level painting-coherence premises of the upper fillers
-  {HCPC2 : PathP (λ i → S (KC2 i)) (F̂r mSb cS̃) (Ĝs nRb c̃C)}
-  {HCPD2 : PathP (λ i → S (KD2 i)) (F̂sq mSb cS̃) (Ĝs nEb c̃E)}
-  {HCPE1 : PathP (λ i → S (KE1 i)) (F̂sq nRb c̃C) (F̂sr nEb c̃E)}
+  (HCPC2 : PathP (λ i → S (KC2 i)) (F̂r mSb cS̃) (Ĝs nRb c̃C))
+  (HCPD2 : PathP (λ i → S (KD2 i)) (F̂sq mSb cS̃) (Ĝs nEb c̃E))
+  (HCPE1 : PathP (λ i → S (KE1 i)) (F̂sq nRb c̃C) (F̂sr nEb c̃E))
   -- the six base squares
-  {sqK : Square (Kqr bK) (cong (λ y → R y t) E1K)
-           (cong rfq C2K ∙ κqf dRK) (cong rfr D2K ∙ κrf dEK)}
-  {sqE1 : Square KE1 (cong w⁺ E1f)
-            (cong r̂fsq κ'C ∙ D2C) (cong r̂fsr κ'E ∙ D1E1)}
-  {sqC2' : Square KC2 (cong w⁺ C2f')
-             (cong r̂fr κ' ∙ C2K) (cong r̂fs κ'C ∙ sC)}
-  {sqD2' : Square KD2 (cong w⁺ D2f')
-             (cong r̂fsq κ' ∙ D2K) (cong r̂fs κ'E ∙ sD)}
-  {sqC : Square (Kqs bC) (cong (λ y → R y t) qCb)
-           (cong rfq sC ∙ κqf dRC) (cong rfs D2C ∙ κsf dEC)}
-  {sqD : Square (Krs bD) (cong (λ y → R y t) qDb)
-           (cong rfr sD ∙ κrf dRD) (cong rfs D1E1 ∙ κsf dED)}
+  (sqK : Square (Kqr bK) (cong (λ y → R y t) E1K)
+           (cong rfq C2K ∙ κqf dRK) (cong rfr D2K ∙ κrf dEK))
+  (sqE1 : Square KE1 (cong w⁺ E1f)
+            (cong r̂fsq κ'C ∙ D2C) (cong r̂fsr κ'E ∙ D1E1))
+  (sqC2' : Square KC2 (cong w⁺ C2f')
+             (cong r̂fr κ' ∙ C2K) (cong r̂fs κ'C ∙ sC))
+  (sqD2' : Square KD2 (cong w⁺ D2f')
+             (cong r̂fsq κ' ∙ D2K) (cong r̂fs κ'E ∙ sD))
+  (sqC : Square (Kqs bC) (cong (λ y → R y t) qCb)
+           (cong rfq sC ∙ κqf dRC) (cong rfs D2C ∙ κsf dEC))
+  (sqD : Square (Krs bD) (cong (λ y → R y t) qDb)
+           (cong rfr sD ∙ κrf dRD) (cong rfs D1E1 ∙ κsf dED))
   where
   private
 
@@ -778,50 +778,18 @@ module _
     LDb = squareChangeSides (squareCompose σd'b σeb) jb0D
             (λ o m → jb1D (~ o) m)
 
-  module _
-    -- the six fillers, at layerSquare's stated output types
-    (fillK : SquareP (λ j i → P (sqK j i))
-        (Hqr bK aSK)
-        (cohLayerP {P = P} {rf0 = λ y → R y t} {F = Fq} {G = Fr}
-          (Hqr bK aSK) sqK)
-        (compPathP {P = P}
-          (λ j → Fq (C2K j) (subst-filler S C2K aLK j))
-          (subst-filler P (κqf dRK) (Fq (w⁺ dRK) (subst S C2K aLK))))
-        (compPathP {P = P}
-          (λ j → Fr (D2K j) (subst-filler S D2K aRK j))
-          (subst-filler P (κrf dEK) (Fr (w⁺ dEK) (subst S D2K aRK)))))
-    (fillPE1 : SquareP (λ j i → S (sqE1 j i))
-        HCPE1
-        (cohLayerP {P = S} {rf0 = w⁺} {F = F̂sq} {G = F̂sr}
-          HCPE1 sqE1)
-        (compPathP {P = S}
-          (λ j → F̂sq (κ'C j) (subst-filler T̃ κ'C c̃C j))
-          (subst-filler S D2C aRC))
-        (compPathP {P = S}
-          (λ j → F̂sr (κ'E j) (subst-filler T̃ κ'E c̃E j))
-          (subst-filler S D1E1 aRD)))
-    (fillC2 : SquareP (λ j i → S (sqC2' j i))
-        HCPC2
-        (cohLayerP {P = S} {rf0 = w⁺} {F = F̂r} {G = Ĝs}
-          HCPC2 sqC2')
-        (compPathP {P = S}
-          (λ j → F̂r (κ' j) (subst-filler T̃ κ' cS̃ j))
-          (subst-filler S C2K aLK))
-        (compPathP {P = S}
-          (λ j → Ĝs (κ'C j) (subst-filler T̃ κ'C c̃C j))
-          (subst-filler S sC XC)))
-    (fillD2 : SquareP (λ j i → S (sqD2' j i))
-        HCPD2
-        (cohLayerP {P = S} {rf0 = w⁺} {F = F̂sq} {G = Ĝs}
-          HCPD2 sqD2')
-        (compPathP {P = S}
-          (λ j → F̂sq (κ' j) (subst-filler T̃ κ' cS̃ j))
-          (subst-filler S D2K aRK))
-        (compPathP {P = S}
-          (λ j → Ĝs (κ'E j) (subst-filler T̃ κ'E c̃E j))
-          (subst-filler S sD XD)))
-    where
+  module _ where
     private
+
+      -- the four fillers the laterals consume
+      fillK = layerSquare {P = P} {rf0 = λ y → R y t} {F = Fq} {G = Fr}
+                (Hqr bK aSK) sqK
+      fillPE1 = layerSquare {P = S} {rf0 = w⁺} {F = F̂sq} {G = F̂sr}
+                  HCPE1 sqE1
+      fillC2 = layerSquare {P = S} {rf0 = w⁺} {F = F̂r} {G = Ĝs}
+                 HCPC2 sqC2'
+      fillD2 = layerSquare {P = S} {rf0 = w⁺} {F = F̂sq} {G = Ĝs}
+                 HCPD2 sqD2'
 
       aE1 : (jj : I) → P (rfs (w⁺ (E1f jj)))
       aE1 = λ jj → Fs (w⁺ (E1f jj)) (fillPE1 i1 jj)
@@ -905,30 +873,6 @@ module _
               (Hrs bD lED) sqD)
 
     module _
-      (fillC : SquareP (λ j i → P (sqC j i))
-          (Hqs bC lRC)
-          (cohLayerP {P = P} {rf0 = λ y → R y t} {F = Fq} {G = Fs}
-            (Hqs bC lRC) sqC)
-          (compPathP {P = P}
-            (λ j → Fq (sC j) (subst-filler S sC XC j))
-            (subst-filler P (κqf dRC)
-              (Fq (w⁺ dRC) (subst S sC XC))))
-          (compPathP {P = P}
-            (λ j → Fs (D2C j) (subst-filler S D2C aRC j))
-            (subst-filler P (κsf dEC)
-              (Fs (w⁺ dEC) (subst S D2C aRC)))))
-      (fillD : SquareP (λ j i → P (sqD j i))
-          (Hrs bD lED)
-          (cohLayerP {P = P} {rf0 = λ y → R y t} {F = Fr} {G = Fs}
-            (Hrs bD lED) sqD)
-          (compPathP {P = P}
-            (λ j → Fr (sD j) (subst-filler S sD XD j))
-            (subst-filler P (κrf dRD)
-              (Fr (w⁺ dRD) (subst S sD XD))))
-          (compPathP {P = P}
-            (λ j → Fs (D1E1 j) (subst-filler S D1E1 aRD j))
-            (subst-filler P (κsf dED)
-              (Fs (w⁺ dED) (subst S D1E1 aRD)))))
       -- the premise: the painting 2-coherence at the arity-point-restricted
       -- point, with the faces spelled as the laterals' premise-side faces
       {B₀ : Square (Kqr mSb) (cong rfs KE1)
@@ -952,6 +896,12 @@ module _
                (λ _ → R (r̂fsr dEK) t) (λ _ → R (r̂ss dED) t)}
       where
       private
+        -- the two lower fillers
+        fillC = layerSquare {P = P} {rf0 = λ y → R y t} {F = Fq} {G = Fs}
+                  (Hqs bC lRC) sqC
+        fillD = layerSquare {P = P} {rf0 = λ y → R y t} {F = Fr} {G = Fs}
+                  (Hrs bD lED) sqD
+
 
         LC : SquareP (λ m ii → P (LCb m ii))
           (compPathP {P = P} (λ ii → Fq (KC2 ii) (HCPC2 ii)) (Hqs nRb c̃C))

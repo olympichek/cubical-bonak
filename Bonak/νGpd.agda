@@ -409,44 +409,28 @@ coh2-layer (n +1) p k e ((((D ∷ E₁) ∷ E₂) ∷ E₃) ∷ E₄) q Hq r Hr 
     w⁺ = restr-frame (n +1) p (k +1) e P₂ 0 tt θ'
     -- the K face: pack, filler, conjugation
     dSf = restr-frame (n +3) p (k +3) e P₄ (s +1) HsS θ d
-    dSl = restr-layer (n +3) p (k +2) e P₄ s HsS θ d l
-    fillK = layerSquare {P = P'} {rf0 = w}
-      {F = Fq} {G = Fr}
-      (coh-painting n p k e P₂ E₃ q Hq r Hr ε ω _ (dSl θ'))
-      (coh2-frame n p k e P₃ q Hq r Hr 0 tt ε ω θ' dSf)
+    sqK = coh2-frame n p k e P₃ q Hq r Hr 0 tt ε ω θ' dSf
     -- the E1 face: conjugation and transport filler
     dRf' = restr-frame (n +3) p (k +3) e P₄ (r +2) H₁ ω d
     dEf' = restr-frame (n +3) p (k +3) e P₄ (q +3) Hq ε d
     dRl' = restr-layer (n +3) p (k +2) e P₄ (r +1) H₁ ω d l
     dEl' = restr-layer (n +3) p (k +2) e P₄ (q +2) Hq ε d l
-    fillPE1 = layerSquare {P = S'} {rf0 = w⁺}
-      {F = restr-painting (n +1) p (k +1) e P₂ E₃ (q +1) Hq ε}
-      {G = restr-painting (n +1) p (k +1) e P₂ E₃ (r +1) H₂ ω}
-      (coh-painting (n +1) p (k +1) e P₃ E₄ (q +1) Hq (r +1) Hr ε ω _ (l θ'))
-      (coh2-frame (n +1) p (k +1) e P₄ (q +1) Hq (r +1) Hr 0 tt ε ω θ' d)
+    HCPE1 = coh-painting (n +1) p (k +1) e P₃ E₄ (q +1) Hq (r +1) Hr ε ω _ (l θ')
+    sqE1 = coh2-frame (n +1) p (k +1) e P₄ (q +1) Hq (r +1) Hr 0 tt ε ω θ' d
     -- shared (suc n)-level maps and values
     F̂r = restr-painting (n +1) p (k +1) e P₂ E₃ r H₁ ω
     Ĝs = restr-painting (n +1) p (k +1) e P₂ E₃ s (le-trans s r (k +1) Hs H₁) θ
     F̂sq = restr-painting (n +1) p (k +1) e P₂ E₃ (q +1) Hq ε
+    F̂sr = restr-painting (n +1) p (k +1) e P₂ E₃ (r +1) H₂ ω
     -- the C face
-    fillPC2s' = layerSquare {P = S'} {rf0 = w⁺}
-      {F = F̂r} {G = Ĝs}
-      (coh-painting (n +1) p (k +1) e P₃ E₄ r H₁ s Hs ω θ _ (l θ'))
-      (coh2-frame (n +1) p (k +1) e P₄ r H₁ s Hs 0 tt ω θ θ' d)
-    fillC = layerSquare {P = P'} {rf0 = w}
-      {F = Fq} {G = Fs}
-      (coh-painting n p k e P₂ E₃ q Hq s HsHr ε θ _ (dRl' θ'))
-      (coh2-frame n p k e P₃ q Hq s HsHr 0 tt ε θ θ' dRf')
+    HCPC2 = coh-painting (n +1) p (k +1) e P₃ E₄ r H₁ s Hs ω θ _ (l θ')
+    sqC2' = coh2-frame (n +1) p (k +1) e P₄ r H₁ s Hs 0 tt ω θ θ' d
+    sqC = coh2-frame n p k e P₃ q Hq s HsHr 0 tt ε θ θ' dRf'
     -- the D face
     Hs↑ = le-up s q HsHr
-    fillPD2s' = layerSquare {P = S'} {rf0 = w⁺}
-      {F = F̂sq} {G = Ĝs}
-      (coh-painting (n +1) p (k +1) e P₃ E₄ (q +1) Hq s Hs↑ ε θ _ (l θ'))
-      (coh2-frame (n +1) p (k +1) e P₄ (q +1) Hq s Hs↑ 0 tt ε θ θ' d)
-    fillD = layerSquare {P = P'} {rf0 = w}
-      {F = Fr} {G = Fs}
-      (coh-painting n p k e P₂ E₃ r H₂ s Hs ω θ _ (dEl' θ'))
-      (coh2-frame n p k e P₃ r H₂ s Hs 0 tt ω θ θ' dEf')
+    HCPD2 = coh-painting (n +1) p (k +1) e P₃ E₄ (q +1) Hq s Hs↑ ε θ _ (l θ')
+    sqD2' = coh2-frame (n +1) p (k +1) e P₄ (q +1) Hq s Hs↑ 0 tt ε θ θ' d
+    sqD = coh2-frame n p k e P₃ r H₂ s Hs 0 tt ω θ θ' dEf'
     -- the goal's composite-face factors, their pointwise composites
     -- (the cube's j-faces), and the ΠappCompose correction cells
     Rθ = λ y t → restr-frame n p k e P₁ 0 tt t y
@@ -464,13 +448,15 @@ coh2-layer (n +1) p k e ((((D ∷ E₁) ∷ E₂) ∷ E₃) ∷ E₄) q Hq r Hr 
     {P = P'}
     (isGroupoidDom (frame n p k e D))
     Rθ θ' rfq rfr rfs Fq Fr Fs
+    {w⁺ = w⁺} {F̂r = F̂r} {Ĝs = Ĝs} {F̂sq = F̂sq} {F̂sr = F̂sr}
     (coh-frame n p k e P₂ q Hq 0 tt ε θ')
     (coh-frame n p k e P₂ r H₂ 0 tt ω θ')
     (coh-frame n p k e P₂ s HsB 0 tt θ θ')
     (coh-painting n p k e P₂ E₃ q Hq r Hr ε ω)
     (coh-painting n p k e P₂ E₃ q Hq s HsHr ε θ)
     (coh-painting n p k e P₂ E₃ r H₂ s Hs ω θ)
-    fillK fillPE1 fillPC2s' fillPD2s' fillC fillD
+    HCPC2 HCPD2 HCPE1
+    sqK sqE1 sqC2' sqD2' sqC sqD
     (coh2-painting n p k e P₃ E₄ q Hq r Hr s Hs ε ω θ _ (l θ'))
     (λ ii jj → w (coh2-frame (n +1) p (k +1) e P₄ (q +1) Hq (r +1) Hr
                      (s +1) Hs ε ω θ d ii jj))
