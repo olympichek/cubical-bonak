@@ -40,6 +40,34 @@ SquareP : (A : I → I → Set ℓ)
 SquareP A a₀₋ a₁₋ a₋₀ a₋₁ =
   PathP (λ i → PathP (λ j → A i j) (a₋₀ i) (a₋₁ i)) a₀₋ a₁₋
 
+-- A hexagon of dependent paths over a base hexagon H: q1, q2, q3 lie
+-- over the mapped paths and k1, k2, k3 over the connecting paths; the
+-- dependent maps F1, F2, F3 act on the former.
+HexagonP : {ℓ1 ℓ2 ℓ3 ℓb ℓp ℓq : Level}
+  {A1 : Set ℓ1} {A2 : Set ℓ2} {A3 : Set ℓ3} {B : Set ℓb}
+  {P1 : A1 → Set ℓp} {P2 : A2 → Set ℓp} {P3 : A3 → Set ℓp}
+  (Q : B → Set ℓq)
+  {f1 : A1 → B} {f2 : A2 → B} {f3 : A3 → B}
+  (F1 : (x : A1) → P1 x → Q (f1 x))
+  (F2 : (x : A2) → P2 x → Q (f2 x))
+  (F3 : (x : A3) → P3 x → Q (f3 x))
+  {x0 x1 : A1} {x2 x3 : A2} {x4 x5 : A3}
+  {p1 : x0 ≡ x1} {p2 : x2 ≡ x3} {p3 : x4 ≡ x5}
+  {h1 : f1 x1 ≡ f2 x2} {h2 : f1 x0 ≡ f3 x4} {h3 : f3 x5 ≡ f2 x3}
+  (H : Hexagon f1 f2 f3 p1 p2 p3 h1 h2 h3)
+  {u0 : P1 x0} {u1 : P1 x1} {u2 : P2 x2} {u3 : P2 x3}
+  {u4 : P3 x4} {u5 : P3 x5}
+  (q1 : PathP (λ i → P1 (p1 i)) u0 u1)
+  (q2 : PathP (λ i → P2 (p2 i)) u2 u3)
+  (q3 : PathP (λ i → P3 (p3 i)) u4 u5)
+  (k1 : PathP (λ i → Q (h1 i)) (F1 x1 u1) (F2 x2 u2))
+  (k2 : PathP (λ i → Q (h2 i)) (F1 x0 u0) (F3 x4 u4))
+  (k3 : PathP (λ i → Q (h3 i)) (F3 x5 u5) (F2 x3 u3)) → Set ℓq
+HexagonP Q F1 F2 F3 {p1 = p1} {p2} {p3} H q1 q2 q3 k1 k2 k3 =
+  SquareP (λ i j → Q (H i j)) k2 (λ i → F2 (p2 i) (q2 i))
+    (compPathP {P = Q} (λ i → F1 (p1 i) (q1 i)) k1)
+    (compPathP {P = Q} (λ i → F3 (p3 i) (q3 i)) k3)
+
 -- The filler of RewLemmas' compPathP, in its composition direction.
 compPathP-filler : {ℓ ℓ' : Level} {A : Set ℓ} {P : A → Set ℓ'}
   {x y z : A} {p : x ≡ y} {q : y ≡ z}

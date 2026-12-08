@@ -49,6 +49,18 @@ isSet→Square : isSet A → {a₀₀ a₀₁ a₁₀ a₁₁ : A}
 isSet→Square sA a₀₋ a₁₋ a₋₀ a₋₁ =
   isProp→PathP (λ i → sA (a₋₀ i) (a₋₁ i)) a₀₋ a₁₋
 
+-- A hexagon in Square form: three mapped paths p1, p2, p3 alternate
+-- with three connecting paths h1, h2, h3. The routes through f1 and
+-- through f3 are the two side edges.
+Hexagon : {ℓ1 ℓ2 ℓ3 ℓb : Level}
+  {A1 : Set ℓ1} {A2 : Set ℓ2} {A3 : Set ℓ3} {B : Set ℓb}
+  (f1 : A1 → B) (f2 : A2 → B) (f3 : A3 → B)
+  {x0 x1 : A1} {x2 x3 : A2} {x4 x5 : A3}
+  (p1 : x0 ≡ x1) (p2 : x2 ≡ x3) (p3 : x4 ≡ x5)
+  (h1 : f1 x1 ≡ f2 x2) (h2 : f1 x0 ≡ f3 x4) (h3 : f3 x5 ≡ f2 x3) → Set ℓb
+Hexagon f1 f2 f3 p1 p2 p3 h1 h2 h3 =
+  Square h2 (cong f2 p2) (cong f1 p1 ∙ h1) (cong f3 p3 ∙ h3)
+
 -- The layer-coherence square: connect the two restr-layer transport
 -- chains by a dependent path along E1, given the painting coherence as
 -- a PathP over K and the 2-dimensional frame coherence as a Square
@@ -69,8 +81,7 @@ cohLayerP :
   {K : rfF m1 ≡ rfG n1}
   {aL : S2 m1} {aR : S3 n1}
   → PathP (λ i → P (K i)) (F m1 aL) (G n1 aR)
-  → Square K (cong rf0 E1)
-      (cong rfF C2 ∙ C1) (cong rfG D2 ∙ D1)
+  → Hexagon rfF rf0 rfG C2 E1 D2 C1 K D1
   → PathP (λ i → P (rf0 (E1 i)))
       (subst P C1 (F m2 (subst S2 C2 aL)))
       (subst P D1 (G n2 (subst S3 D2 aR)))
