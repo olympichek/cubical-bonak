@@ -249,13 +249,12 @@ module Σ≡hex {ℓa ℓb : Level} {A : Set ℓa} {B : A → Set ℓb}
   -- the two single-cell faces (a₀₋ and a₁₋)
   {kA : xc ≡ xd} {kB : PathP (λ j → B (kA j)) uc ud}
   {e1A : zc ≡ zd} {e1B : PathP (λ j → B (e1A j)) wc wd}
-  -- the square of first components and the square over it
   where
 
   module _
-    (X : Square kA e1A (a₁ ∙ a₂) (a₁' ∙ a₂'))
-    (Lsq : SquareP (λ i j → B (X i j)) kB e1B
-             (compPathP {P = B} b₁ b₂) (compPathP {P = B} b₁' b₂'))
+    (X : Hexagon (λ x → x) (λ x → x) (λ x → x) a₁ e1A a₁' a₂ kA a₂')
+    (Lsq : HexagonP B {f1 = λ x → x} {λ x → x} {λ x → x}
+             (λ _ b → b) (λ _ b → b) (λ _ b → b) X b₁ e1B b₁' b₂ kB b₂')
     where
 
     fill : (m i j : I) → Σ A B
@@ -266,9 +265,9 @@ module Σ≡hex {ℓa ℓb : Level} {A : Set ℓa} {B : A → Set ℓb}
                       ; (j = i1) → pairΣCompose a₁' a₂' b₁' b₂' (~ m') i })
             (inS (X i j , Lsq i j)) m
 
-    hex : Square (λ j → (kA j , kB j)) (λ j → (e1A j , e1B j))
-            ((λ i → (a₁ i , b₁ i)) ∙ (λ i → (a₂ i , b₂ i)))
-            ((λ i → (a₁' i , b₁' i)) ∙ (λ i → (a₂' i , b₂' i)))
+    hex : Hexagon (λ x → x) (λ x → x) (λ x → x)
+            (λ i → a₁ i , b₁ i) (λ i → e1A i , e1B i) (λ i → a₁' i , b₁' i)
+            (λ i → a₂ i , b₂ i) (λ i → kA i , kB i) (λ i → a₂' i , b₂' i)
     hex i j = fill i1 i j
 
   -- The dependent version, one fibration storey up: a square of pairs
@@ -277,10 +276,10 @@ module Σ≡hex {ℓa ℓb : Level} {A : Set ℓa} {B : A → Set ℓb}
   -- as the tower's painting 2-coherence at suc p lives over the frame
   -- 2-coherence at suc p.
   module Dep
-    {X : Square kA e1A (a₁ ∙ a₂) (a₁' ∙ a₂')}
+    {X : Hexagon (λ x → x) (λ x → x) (λ x → x) a₁ e1A a₁' a₂ kA a₂'}
     {ℓm : Level} {M : Σ A B → Set ℓm}
-    (Lsq : SquareP (λ i j → B (X i j)) kB e1B
-             (compPathP {P = B} b₁ b₂) (compPathP {P = B} b₁' b₂'))
+    (Lsq : HexagonP B {f1 = λ x → x} {λ x → x} {λ x → x}
+             (λ _ b → b) (λ _ b → b) (λ _ b → b) X b₁ e1B b₁' b₂ kB b₂')
     {muc : M (xc , uc)} {mvc : M (yc , vc)} {mwc : M (zc , wc)}
     {g₁ : PathP (λ i → M (a₁ i , b₁ i)) muc mvc}
     {g₂ : PathP (λ i → M (a₂ i , b₂ i)) mvc mwc}
@@ -289,8 +288,9 @@ module Σ≡hex {ℓa ℓb : Level} {A : Set ℓa} {B : A → Set ℓb}
     {g₂' : PathP (λ i → M (a₂' i , b₂' i)) mvd mwd}
     {gK : PathP (λ j → M (kA j , kB j)) muc mud}
     {gE1 : PathP (λ j → M (e1A j , e1B j)) mwc mwd}
-    (Csq : SquareP (λ i j → M (hex X Lsq i j)) gK gE1
-             (compPathP {P = M} g₁ g₂) (compPathP {P = M} g₁' g₂'))
+    (Csq : HexagonP M {f1 = λ x → x} {λ x → x} {λ x → x}
+             (λ _ b → b) (λ _ b → b) (λ _ b → b) (hex X Lsq)
+             g₁ gE1 g₁' g₂ gK g₂')
     where
 
     private
@@ -299,12 +299,11 @@ module Σ≡hex {ℓa ℓb : Level} {A : Set ℓa} {B : A → Set ℓb}
       face₁ : (j : I) → Σ (B (X i1 j)) (λ b → M (X i1 j , b))
       face₁ j = (e1B j , gE1 j)
 
-    hexP : SquareP (λ i j → Σ (B (X i j)) (λ b → M (X i j , b)))
-        (λ j → face₀ j) (λ j → face₁ j)
-        (compPathP {P = λ x → Σ (B x) (λ b → M (x , b))}
-           (λ i → (b₁ i , g₁ i)) (λ i → (b₂ i , g₂ i)))
-        (compPathP {P = λ x → Σ (B x) (λ b → M (x , b))}
-           (λ i → (b₁' i , g₁' i)) (λ i → (b₂' i , g₂' i)))
+    hexP : HexagonP (λ x → Σ (B x) (λ b → M (x , b)))
+        {f1 = λ x → x} {λ x → x} {λ x → x}
+        (λ _ b → b) (λ _ b → b) (λ _ b → b) X
+        (λ i → b₁ i , g₁ i) (λ j → face₁ j) (λ i → b₁' i , g₁' i)
+        (λ i → b₂ i , g₂ i) (λ j → face₀ j) (λ i → b₂' i , g₂' i)
     hexP i j =
       hcomp′ (λ m → λ
         { (i = i0) → face₀ j
