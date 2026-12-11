@@ -53,9 +53,9 @@ SquareP A a₀₋ a₁₋ a₋₀ a₋₁ =
 -- A hexagon of dependent paths over a base hexagon H: q1, q2, q3 lie
 -- over the mapped paths and k1, k2, k3 over the connecting paths; the
 -- dependent maps F1, F2, F3 act on the former.
-HexagonP : {ℓ1 ℓ2 ℓ3 ℓb ℓp ℓq : Level}
+HexagonP : {ℓ1 ℓ2 ℓ3 ℓb ℓp₁ ℓp₂ ℓp₃ ℓq : Level}
   {A1 : Set ℓ1} {A2 : Set ℓ2} {A3 : Set ℓ3} {B : Set ℓb}
-  {P1 : A1 → Set ℓp} {P2 : A2 → Set ℓp} {P3 : A3 → Set ℓp}
+  {P1 : A1 → Set ℓp₁} {P2 : A2 → Set ℓp₂} {P3 : A3 → Set ℓp₃}
   (Q : B → Set ℓq)
   {f1 : A1 → B} {f2 : A2 → B} {f3 : A3 → B}
   (F1 : (x : A1) → P1 x → Q (f1 x))
@@ -568,19 +568,21 @@ module ΠappSquare {ℓa ℓt ℓx ℓp : Level} {A : Set ℓa} {T : Set ℓt}
   where
 
   private
+    eval : (x : A) → ((t' : T) → P (R x t')) → P (R x t)
+    eval x f = f t
+
     module C = ΠappCompose {P = P} R αC βC t
     module D = ΠappCompose {P = P} R αD βD t
 
-  base : Square a₀ a₁
-           ((λ i → R (pC i) t) ∙ (λ i → R (qC i) t))
-           ((λ i → R (pD i) t) ∙ (λ i → R (qD i) t))
+  base : Hexagon (λ x → R x t) (λ x → x) (λ x → R x t)
+           pC a₁ pD (λ i → R (qC i) t) a₀ (λ i → R (qD i) t)
   base = squareChangeSides BG (λ o i → C.csq (~ o) i) (λ o i → D.csq (~ o) i)
 
   closeP : {F₀ : PathP (λ j → P (a₀ j)) (uC t) (uD t)}
           {F₁ : PathP (λ j → P (a₁ j)) (wC t) (wD t)}
-        → SquareP (λ i j → P (base i j)) F₀ F₁
-            (compPathP {P = P} (λ i → αC i t) (λ i → βC i t))
-            (compPathP {P = P} (λ i → αD i t) (λ i → βD i t))
+        → HexagonP P {f1 = λ x → R x t} {λ x → x} {λ x → R x t}
+            eval (λ _ b → b) eval base
+            αC F₁ αD (λ i → βC i t) F₀ (λ i → βD i t)
         → SquareP (λ i j → P (BG i j)) F₀ F₁
             (λ i → compPathP {P = λ a → (t' : T) → P (R a t')} αC βC i t)
             (λ i → compPathP {P = λ a → (t' : T) → P (R a t')} αD βD i t)
