@@ -651,16 +651,18 @@ Cube : {A : Set ℓ} {a₀₀ a₀₁ a₁₀ a₁₁ : I → A}
 Cube a₀₋ a₁₋ a₋₀ a₋₁ sq₀ sq₁ =
   PathP (λ m → Square (a₀₋ m) (a₁₋ m) (a₋₀ m) (a₋₁ m)) sq₀ sq₁
 
--- Cubes in a groupoid: any two parallel squares with prescribed
--- matching sides are connected. This is the only truncation principle
--- used by the νGpd storey.
-isGroupoid→Cube : {A : Set ℓ} (gA : isGroupoid A)
+-- A choice of filler for every cube boundary in A.
+CubeFiller : Set ℓ → Set ℓ
+CubeFiller A =
   {a₀₀ a₀₁ a₁₀ a₁₁ : I → A}
   {a₀₋ : (m : I) → a₀₀ m ≡ a₀₁ m} {a₁₋ : (m : I) → a₁₀ m ≡ a₁₁ m}
   {a₋₀ : (m : I) → a₀₀ m ≡ a₁₀ m} {a₋₁ : (m : I) → a₀₁ m ≡ a₁₁ m}
   (sq₀ : Square (a₀₋ i0) (a₁₋ i0) (a₋₀ i0) (a₋₁ i0))
   (sq₁ : Square (a₀₋ i1) (a₁₋ i1) (a₋₀ i1) (a₋₁ i1))
   → Cube a₀₋ a₁₋ a₋₀ a₋₁ sq₀ sq₁
+
+-- The square type of each slice is a proposition in a groupoid.
+isGroupoid→Cube : {A : Set ℓ} → isGroupoid A → CubeFiller A
 isGroupoid→Cube gA {a₀₋ = a₀₋} {a₁₋} {a₋₀} {a₋₁} sq₀ sq₁ =
   isProp→PathP
     (λ m → isSet→isPropPathP (λ i → a₋₀ m i ≡ a₋₁ m i)
@@ -1019,17 +1021,28 @@ module _ {ℓx ℓy ℓz ℓa : Level} {X : Set ℓx} {Y : Set ℓy} {Z : Set �
       κrf κsf {K = Krs} κ' κ'E {e = D2f'} {q = qDb}
       {C2 = D2K} {sC = sD} {D2 = D1E1} {K⁺ = KD2} sqD2' sqD
 
-  -- A path between the two frame hexagons. At each stage its four
-  -- edges are the slices of the lateral pastings of the six hexagons.
-  Permutahedron :
+  module FrameHexagons
     (B₀ : Hexagon rfq rfs rfr KC2 KE1 KD2 (Kqs nRb) (Kqr mSb) (Krs nEb))
     (B₁ : Hexagon (λ z → w (r̂fsq z)) (λ z → w (r̂ss z)) (λ z → w (r̂fsr z))
-            C2f' E1f D2f' (cong w qCb) (cong w E1K) (cong w qDb)) → Set ℓx
-  Permutahedron B₀ B₁ = Cube
-    (λ m → layerSquareNat Kqr κ' sqK m)
-    (λ m → layerSquareMap rfs {w⁺ = w⁺} κsf {E1 = E1f} sqE1 m)
-    (λ m → C.layerSquareMapNat m)
-    (λ m → D.layerSquareMapNat m) B₀ B₁
+            C2f' E1f D2f' (cong w qCb) (cong w E1K) (cong w qDb))
+    where
+
+    -- The four lateral squares paste the six intermediate hexagons
+    -- with the naturality squares of the frame maps.
+    Permutahedron : Set ℓx
+    Permutahedron = Cube
+      (λ m → layerSquareNat Kqr κ' sqK m)
+      (λ m → layerSquareMap rfs {w⁺ = w⁺} κsf {E1 = E1f} sqE1 m)
+      (λ m → C.layerSquareMapNat m)
+      (λ m → D.layerSquareMapNat m) B₀ B₁
+
+    -- Specialize the filler over abstract frames. Inferring the
+    -- lateral faces at concrete tower types expands the term checked
+    -- in the recursive painting coherence.
+    fillPermutahedron : CubeFiller X → Permutahedron
+    fillPermutahedron fillCube = fillCube B₀ B₁
+
+  open FrameHexagons public using (Permutahedron)
 
   module _ {ℓp : Level} {P : X → Set ℓp} {S : Y → Set ℓp} {T̃ : Z → Set ℓp}
     (Fq : (y : Y) → S y → P (rfq y))
@@ -1062,7 +1075,7 @@ module _ {ℓx ℓy ℓz ℓa : Level} {X : Set ℓx} {Y : Set ℓy} {Z : Set �
       LC = C.layerSquareMapNatP {P = P} Fq Fs F̂r Ĝs F̂sq Hqs cS̃ c̃C HCPC2
       LD = D.layerSquareMapNatP {P = P} Fr Fs F̂sq Ĝs F̂sr Hrs cS̃ c̃E HCPD2
 
-    module _
+    module LayerCoherence
       -- the premise: the painting 2-coherence at the arity-point-restricted
       -- point
       {B₀ : Hexagon rfq rfs rfr KC2 KE1 KD2 (Kqs nRb) (Kqr mSb) (Krs nEb)}
@@ -1072,11 +1085,12 @@ module _ {ℓx ℓy ℓz ℓa : Level} {X : Set ℓx} {Y : Set ℓy} {Z : Set �
       -- composites
       (B₁ : Hexagon (λ z → w (r̂fsq z)) (λ z → w (r̂ss z)) (λ z → w (r̂fsr z))
               C2f' E1f D2f' (cong w qCb) (cong w E1K) (cong w qDb))
-      (cell : Permutahedron B₀ B₁)
       where
 
+      open FrameHexagons B₀ B₁ public using (fillPermutahedron)
+
       -- Transport the premise across the supplied frame coherence.
-      coh2LayerP : HexagonP P
+      coh2LayerP : Permutahedron B₀ B₁ → HexagonP P
         (λ z u → subst P (κqf z) (Fq (w⁺ z) u))
         (λ z u → subst P (κsf z) (Fs (w⁺ z) u))
         (λ z u → subst P (κrf z) (Fr (w⁺ z) u)) B₁
@@ -1086,8 +1100,10 @@ module _ {ℓx ℓy ℓz ℓa : Level} {X : Set ℓx} {Y : Set ℓy} {Z : Set �
         (cohLayerP {P = P} {rf0 = w} {F = Fq} {G = Fs} (Hqs bC (subst T̃ κ'C c̃C)) sqC)
         (cohLayerP {P = P} {rf0 = w} {F = Fq} {G = Fr} (Hqr bK (subst T̃ κ' cS̃)) sqK)
         (cohLayerP {P = P} {rf0 = w} {F = Fr} {G = Fs} (Hrs bD (subst T̃ κ'E c̃E)) sqD)
-      coh2LayerP = squareCubeP {P = P}
+      coh2LayerP cell = squareCubeP {P = P}
         {a₀₋ = λ m → layerSquareNat Kqr κ' sqK m}
         {a₁₋ = λ m → layerSquareMap rfs {w⁺ = w⁺} κsf {E1 = E1f} sqE1 m}
         {a₋₀ = λ m → C.layerSquareMapNat m} {a₋₁ = λ m → D.layerSquareMapNat m}
         B₀ B₁ cell L₀ L₁ LC LD σp
+
+    open LayerCoherence public using (coh2LayerP)
