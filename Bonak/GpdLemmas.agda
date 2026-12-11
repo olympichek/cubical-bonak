@@ -1029,18 +1029,6 @@ module _
     w : Y → X
     w y = R y t
 
-    -- the upper layer coherences mapped down: the far ends of the
-    -- three map cells
-    aE1 : (jj : I) → P (rfs (w⁺ (E1f jj)))
-    aE1 = λ jj → Fs (w⁺ (E1f jj))
-      (cohLayerP {P = S} {rf0 = w⁺} {F = F̂sq} {G = F̂sr} HCPE1 sqE1 jj)
-    aC : (ii : I) → P (rfq (w⁺ (C2f' ii)))
-    aC = λ ii → Fq (w⁺ (C2f' ii))
-      (cohLayerP {P = S} {rf0 = w⁺} {F = F̂r} {G = Ĝs} HCPC2 sqC2' ii)
-    aD : (ii : I) → P (rfr (w⁺ (D2f' ii)))
-    aD = λ ii → Fr (w⁺ (D2f' ii))
-      (cohLayerP {P = S} {rf0 = w⁺} {F = F̂sq} {G = Ĝs} HCPD2 sqD2' ii)
-
     -- the four laterals, at i = i0, i = i1, j = i0 and j = i1
     L₀ = layerSquareNatP {P = P} {rf0 = w} Fq Fr Hqr κ' cS̃ sqK
     L₁ = layerSquareMapP {P = P} Fs κsf F̂sq F̂sr HCPE1 sqE1
@@ -1048,19 +1036,6 @@ module _
            κ' cS̃ κ'C c̃C HCPC2 sqC2' sqC
     LD = layerSquareMapNatP {P = P} w Fr Fs F̂sq Ĝs F̂sr κrf κsf Hrs
            κ' cS̃ κ'E c̃E HCPD2 sqD2' sqD
-
-    -- the output faces
-    F0c = cohLayerP {P = P} {rf0 = w} {F = Fq} {G = Fr}
-          (Hqr bK (subst T̃ κ' cS̃)) sqK
-    F1c : PathP (λ jj → P (R (r̂ss (E1f jj)) t))
-        (subst P (κsf dEC) (aE1 i0)) (subst P (κsf dED) (aE1 i1))
-    F1c = λ jj → subst P (κsf (E1f jj)) (aE1 jj)
-    FCc = compPathP {P = P} (λ ii → subst P (κqf (C2f' ii)) (aC ii))
-          (cohLayerP {P = P} {rf0 = w} {F = Fq} {G = Fs}
-            (Hqs bC (subst T̃ κ'C c̃C)) sqC)
-    FDc = compPathP {P = P} (λ ii → subst P (κrf (D2f' ii)) (aD ii))
-          (cohLayerP {P = P} {rf0 = w} {F = Fr} {G = Fs}
-            (Hrs bD (subst T̃ κ'E c̃E)) sqD)
 
   module _
     -- the premise: the painting 2-coherence at the arity-point-restricted
@@ -1070,13 +1045,20 @@ module _
             (Hqs nRb c̃C) (Hqr mSb cS̃) (Hrs nEb c̃E))
     -- the goal base square, its side edges the laterals' pointwise
     -- composites
-    (B₁ : Square (cong (λ y → R y t) E1K)
-            (λ jj → R (r̂ss (E1f jj)) t)
-            ((λ ii → R (r̂fsq (C2f' ii)) t) ∙ (λ ii → R (qCb ii) t))
-            ((λ ii → R (r̂fsr (D2f' ii)) t) ∙ (λ ii → R (qDb ii) t)))
+    (B₁ : Hexagon (λ z → w (r̂fsq z)) (λ z → w (r̂ss z)) (λ z → w (r̂fsr z))
+            C2f' E1f D2f' (cong w qCb) (cong w E1K) (cong w qDb))
     where
 
     -- the premise transported across the isGroupoid interior along the
     -- four laterals
-    coh2LayerP : SquareP (λ i j → P (B₁ i j)) F0c F1c FCc FDc
+    coh2LayerP : HexagonP P
+      (λ z u → subst P (κqf z) (Fq (w⁺ z) u))
+      (λ z u → subst P (κsf z) (Fs (w⁺ z) u))
+      (λ z u → subst P (κrf z) (Fr (w⁺ z) u)) B₁
+      (cohLayerP {P = S} {rf0 = w⁺} {F = F̂r} {G = Ĝs} HCPC2 sqC2')
+      (cohLayerP {P = S} {rf0 = w⁺} {F = F̂sq} {G = F̂sr} HCPE1 sqE1)
+      (cohLayerP {P = S} {rf0 = w⁺} {F = F̂sq} {G = Ĝs} HCPD2 sqD2')
+      (cohLayerP {P = P} {rf0 = w} {F = Fq} {G = Fs} (Hqs bC (subst T̃ κ'C c̃C)) sqC)
+      (cohLayerP {P = P} {rf0 = w} {F = Fq} {G = Fr} (Hqr bK (subst T̃ κ' cS̃)) sqK)
+      (cohLayerP {P = P} {rf0 = w} {F = Fr} {G = Fs} (Hrs bD (subst T̃ κ'E c̃E)) sqD)
     coh2LayerP = squareCubeP {P = P} gX B₀ B₁ L₀ L₁ LC LD σp
