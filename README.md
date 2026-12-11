@@ -31,13 +31,14 @@ The coherences of the Bonak construction decompose recursively, in the same way 
 | coh2-painting | `eq_existT_curried_hex_dep` | `Σ≡hex.Dep.hexP` (`Bonak/GpdLemmas.agda`) |
 | coh2-layer | `rew_coh2Layer_perm4` | `coh2LayerP` (`Bonak/GpdLemmas.agda`) |
 
-At level 2 the single-cell faces and the interior still pair definitionally; the hex lemmas assemble squares whose composite faces are compositions of pairings, and exist because `pairΣCompose` (Rocq's `eq_trans_eq_existT_curried`) is the one Σ≡-composition law that is propositional rather than definitional in Cubical Agda. The layer closings are where the truncation enters: `cohLayerP` fills the level-1 square in the HSet of frames, and `coh2LayerP` fills the level-2 cube through `isGroupoid→Cube`, the cubical forms of the Rocq implementation's UIP and GUIP discharges.
+At level 2 the single-cell faces and the interior still pair definitionally; the hex lemmas assemble squares whose composite faces are compositions of pairings, and exist because `pairΣCompose` (Rocq's `eq_trans_eq_existT_curried`) is the one Σ≡-composition law that is propositional rather than definitional in Cubical Agda. Each layer lemma takes its frame coherence as a premise. For `cohLayerP` this is a `Hexagon`: the νSet tower supplies it by `isSet→Square`, and the νGpd tower supplies it by `coh2-frame`. For `coh2LayerP` the premise is a `Permutahedron`, a `Cube` between two frame hexagons whose lateral faces paste the six remaining hexagons with naturality squares. The νGpd tower fills this cube with `isGroupoid→Cube`.
 
 The layer 2-coherence is a pasting of squares, and the cells of the pasting kit correspond to those of the Rocq implementation. A dependent version `fooP` corresponds to `foo_dep`.
 
 | this port | Rocq |
 |---|---|
 | `Hexagon`, `HexagonP` | `hexagonal_coherence`, `hexagonal_coherence_dep` |
+| `Permutahedron` | `permutahedral_coherence` |
 | `squareStack` (infix `∙v`), `squareCompose` (infix `∙h`) | `square_stack`, `square_compose` |
 | `squareChangeSides` | `square_change_sides` |
 | `mapComposeTail` | `map_compose_tail` |

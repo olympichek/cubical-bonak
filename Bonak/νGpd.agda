@@ -385,16 +385,16 @@ coh2-layer (n +1) p k e ((((D ∷ E₁) ∷ E₂) ∷ E₃) ∷ E₄) q Hq r Hr 
       (coh-layer (n +1) p k e P₃ r H₂ s Hs ω θ _ _)
       (λ ii jj → Rθ (coh2-frame (n +1) p (k +1) e P₄ (q +1) Hq (r +1) Hr
                         (s +1) Hs ε ω θ d ii jj) θ')
-    pointwise = coh2LayerP {P = P'} (isGroupoidDom (frame n p k e D))
-      Rθ θ' Fq Fr Fs
+    pointwise = coh2LayerP Rθ θ'
       (coh-frame n p k e P₂ q Hq 0 tt ε θ')
       (coh-frame n p k e P₂ r H₂ 0 tt ω θ')
       (coh-frame n p k e P₂ s HsB 0 tt θ θ')
+      sqK sqE1 sqC2' sqD2' sqC sqD {P = P'} Fq Fr Fs
       (coh-painting n p k e P₂ E₃ q Hq r Hr ε ω)
       (coh-painting n p k e P₂ E₃ q Hq s HsHr ε θ)
       (coh-painting n p k e P₂ E₃ r H₂ s Hs ω θ)
-      sqK sqE1 sqC2' sqD2' sqC sqD
       (coh2-painting n p k e P₃ E₄ q Hq r Hr s Hs ε ω θ _ (l θ')) Π.base
+      (isGroupoid→Cube (isGroupoidDom (frame n p k e D)) _ _)
   in
   Π.closeP pointwise i j
 
