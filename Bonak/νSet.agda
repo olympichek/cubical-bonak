@@ -131,7 +131,7 @@ open Snoc public
 Pre : ℕ → Set₁
 Fil : (p k : ℕ) (D : Pre (p + k)) → Set₁
 
-Pre zero    = Unit*
+Pre zero   = Unit*
 Pre (n +1) = Snoc (Pre n) (Fil n 0)
 
 -- frame(p) at dimension p + k, carried as the argument n ~ p + k.
@@ -224,40 +224,40 @@ coh-painting : (n p k : ℕ) .(e : EqN n (p + k))
 -- The block: definitions
 ------------------------------------------------------------------------
 
-frame n zero    k e D = hunit
+frame n zero   k e D = hunit
 frame n (p +1) k e D =
   hΣ (frame n p (k +1) e D) (λ d → layer n p k e D d)
 
 -- The prefix is matched, not projected, and the dimension is peeled in step
 -- with it: the components live one dimension — one suc — below.
-layer zero    p k ()
+layer zero   p k ()
 layer (n +1) p k e (D ∷ E) d =
   hΠ arity (λ ε → painting n p k e D E
                     (restr-frame n p k e (D ∷ E) 0 tt ε d))
 
-painting n p zero    e D E d = E n e d
+painting n p zero   e D E d = E n e d
 painting n p (k +1) e D E d =
   hΣ (layer n p k e D d) (λ l → painting n (p +1) k e D E (d , l))
 
-restr-frame n zero    k e D q Hq ε d       = tt
+restr-frame n zero   k e D q Hq ε d       = tt
 restr-frame n (p +1) k e D q Hq ε (d , l) =
   restr-frame n p (k +1) e D (q +1) Hq ε d ,
   restr-layer n p k e D q Hq ε d l
 
-restr-layer zero    p k ()
-restr-layer (n +1) p k e ((D ∷ E₁) ∷ E₂) q Hq ε d l ω =
+restr-layer zero   p k ()
+restr-layer (n +1) p k e P@((D ∷ E₁) ∷ E₂) q Hq ε d l ω =
   subst (λ x → Dom (painting n p k e D E₁ x))
-    (coh-frame n p k e ((D ∷ E₁) ∷ E₂) q Hq 0 tt ε ω d)
+    (coh-frame n p k e P q Hq 0 tt ε ω d)
     (restr-painting n p k e (D ∷ E₁) E₂ q Hq ε
-      (restr-frame (n +1) p (k +1) e ((D ∷ E₁) ∷ E₂) 0 tt ω d) (l ω))
+      (restr-frame (n +1) p (k +1) e P 0 tt ω d) (l ω))
 
-restr-painting n p k       e (D ∷ E₁) E zero    Hq ε d (l , c) = l ε
-restr-painting n p zero    e D        E (q +1) ()
+restr-painting n p k      e (D ∷ E₁) E zero   Hq ε d (l , c) = l ε
+restr-painting n p zero   e D        E (q +1) ()
 restr-painting n p (k +1) e (D ∷ E₁) E (q +1) Hq ε d (l , c) =
   restr-layer n p k e (D ∷ E₁) q Hq ε d l ,
   restr-painting n (p +1) k e (D ∷ E₁) E q Hq ε (d , l) c
 
-coh-frame n zero    k e D q Hq r Hr ε ω d         = refl
+coh-frame n zero   k e D q Hq r Hr ε ω d       = refl
 coh-frame n (p +1) k e D q Hq r Hr ε ω (d , l) = λ i →
   coh-frame n p (k +1) e D (q +1) Hq (r +1) Hr ε ω d i ,
   coh-layer n p k e D q Hq r Hr ε ω d l i
@@ -268,12 +268,12 @@ coh-frame n (p +1) k e D q Hq r Hr ε ω (d , l) = λ i →
 -- transport chains connected along the frame coherence, with the
 -- painting coherence as the connecting PathP and the 2-dimensional
 -- frame coherence a free Square (frames are HSets).
-coh-layer zero    p k ()
+coh-layer zero   p k ()
 coh-layer (n +1) p k e (((D ∷ E₁) ∷ E₂) ∷ E₃) q Hq r Hr ε ω d l = λ i θ →
   let
-    P₁ = (D ∷ E₁)
-    P₂ = ((D ∷ E₁) ∷ E₂)
-    P₃ = (((D ∷ E₁) ∷ E₂) ∷ E₃)
+    P₁ = D ∷ E₁
+    P₂ = P₁ ∷ E₂
+    P₃ = P₂ ∷ E₃
     H₁ = le-trans r q (k +1) Hr (le-up q k Hq)
     H₂ = le-trans r q k Hr Hq
     b = restr-frame (n +2) p (k +2) e P₃ 0 tt θ d
@@ -302,17 +302,16 @@ coh-layer (n +1) p k e (((D ∷ E₁) ∷ E₂) ∷ E₃) q Hq r Hr ε ω d l = 
 -- Without eta on the prefix the r = 0 reduction (`restr-painting … 0`
 -- ↦ `l ω`) fires only when the prefix is a constructor, so this
 -- clause has to match it even though the proof does not use it.
-coh-painting n p k e ((D ∷ E₁) ∷ E₂) E q Hq zero Hr ε ω d (l , c) =
+coh-painting n p k      e P@((D ∷ E₁) ∷ E₂) E q      Hq zero   Hr ε ω d (l , c) =
   subst-filler (λ x → Dom (painting n p k e D E₁ x))
-    (coh-frame n p k e ((D ∷ E₁) ∷ E₂) q Hq 0 tt ε ω d)
+    (coh-frame n p k e P q Hq 0 tt ε ω d)
     (restr-painting n p k e (D ∷ E₁) E₂ q Hq ε
-      (restr-frame (n +1) p (k +1) e ((D ∷ E₁) ∷ E₂) 0 tt ω d) (l ω))
-coh-painting n p k e       D          E zero    Hq (r +1) ()
-coh-painting n p zero    e D        E (q +1) ()
-coh-painting n p (k +1) e ((D ∷ E₁) ∷ E₂) E (q +1) Hq (r +1) Hr
-             ε ω d (l , c) = λ i →
-  coh-layer n p k e ((D ∷ E₁) ∷ E₂) q Hq r Hr ε ω d l i ,
-  coh-painting n (p +1) k e ((D ∷ E₁) ∷ E₂) E q Hq r Hr ε ω (d , l) c i
+      (restr-frame (n +1) p (k +1) e P 0 tt ω d) (l ω))
+coh-painting n p k      e D                 E zero   Hq (r +1) ()
+coh-painting n p zero   e D                 E (q +1) ()
+coh-painting n p (k +1) e P@((D ∷ E₁) ∷ E₂) E (q +1) Hq (r +1) Hr ε ω d (l , c) = λ i →
+  coh-layer n p k e P q Hq r Hr ε ω d l i ,
+  coh-painting n (p +1) k e P E q Hq r Hr ε ω (d , l) c i
 
 ------------------------------------------------------------------------
 -- The tower

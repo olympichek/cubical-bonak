@@ -140,8 +140,7 @@ module _ {ℓx ℓl ℓm : Level} {X : Set ℓx} {L : X → Set ℓl}
           (λ j' → λ { (i = i0) → u ; (i = i1) → g₂ j' })
           (inS (g₁ i)) j
 
-  compPathPP : PathP (λ i → M ((p ∙ q) i) (compPathP {P = L} f₁ f₂ i))
-                 u w
+  compPathPP : PathP (λ i → M ((p ∙ q) i) (compPathP {P = L} f₁ f₂ i)) u w
   compPathPP i = compPathPP-fill i1 i
 
   -- Pairing vs composition, one storey up: the compPathP of two
@@ -174,8 +173,7 @@ module _ {ℓa ℓb ℓm : Level} {A : Set ℓa} {B : A → Set ℓb}
   (g₂ : PathP (λ i → M (a₂ i , b₂ i)) mv mw)
   where
 
-  pairΣComposeP : PathP (λ m → PathP (λ i → M (pairΣCompose a₁ a₂ b₁ b₂ m i))
-               mu mw)
+  pairΣComposeP : PathP (λ m → PathP (λ i → M (pairΣCompose a₁ a₂ b₁ b₂ m i)) mu mw)
       (compPathP {P = M} g₁ g₂)
       (compPathPP {M = λ x l → M (x , l)} b₁ b₂ g₁ g₂)
   pairΣComposeP m i =
@@ -222,8 +220,7 @@ module ΠappCompose {ℓa ℓt ℓx ℓp : Level} {A : Set ℓa} {T : Set ℓt}
       (λ j → λ { (i = i0) → u t
                ; (i = i1) → β j t
                ; (m = i1) → compPathP-filler
-                              {P = λ a → (t' : T) → P (R a t')}
-                              α β j i t })
+                              {P = λ a → (t' : T) → P (R a t')} α β j i t })
       (α i t)
 
 ------------------------------------------------------------------------
@@ -289,8 +286,7 @@ module Σ≡hex {ℓa ℓb : Level} {A : Set ℓa} {B : A → Set ℓb}
     {gK : PathP (λ j → M (kA j , kB j)) muc mud}
     {gE1 : PathP (λ j → M (e1A j , e1B j)) mwc mwd}
     (Csq : HexagonP M {f1 = λ x → x} {λ x → x} {λ x → x}
-             (λ _ b → b) (λ _ b → b) (λ _ b → b) (hex X Lsq)
-             g₁ gE1 g₁' g₂ gK g₂')
+             (λ _ b → b) (λ _ b → b) (λ _ b → b) (hex X Lsq) g₁ gE1 g₁' g₂ gK g₂')
     where
 
     private
@@ -426,8 +422,7 @@ module Over {ℓ ℓ' : Level} {X : Set ℓ} (P : X → Set ℓ') where
     squareComposeP : SquareP (λ m i → P (squareCompose U V m i))
         (compPathP {P = P} α₀ β₀) (compPathP {P = P} α₁ β₁) gS gE
     squareComposeP m i =
-      comp′ (λ j' → P (compPath-filler (λ i' → U m i')
-                         (λ i' → V m i') j' i))
+      comp′ (λ j' → P (compPath-filler (λ i' → U m i') (λ i' → V m i') j' i))
         (λ j' → λ { (i = i0) → gS m ; (i = i1) → τ m j' })
         (σ m i)
 
@@ -501,14 +496,14 @@ module _ {ℓ' ℓ'' : Level} {X : Set ℓ'} {P : X → Set ℓ''}
   {gL' : PathP (λ m → P (bL' m)) f₀₀ f₁₀}
   {gR : PathP (λ m → P (bR m)) f₀₁ f₁₁}
   {gR' : PathP (λ m → P (bR' m)) f₀₁ f₁₁}
-  (G : SquareP (λ m i → P (BG m i)) A₀ A₁ gL gR)
-  (CL : SquareP (λ o m → P (BCL o m)) gL gL' (λ _ → f₀₀) (λ _ → f₁₀))
-  (CR : SquareP (λ o m → P (BCR o m)) gR gR' (λ _ → f₀₁) (λ _ → f₁₁))
   where
 
   squareChangeSidesP :
-    SquareP (λ m i → P (squareChangeSides BG BCL BCR m i)) A₀ A₁ gL' gR'
-  squareChangeSidesP m i =
+    (G : SquareP (λ m i → P (BG m i)) A₀ A₁ gL gR)
+    (CL : SquareP (λ o m → P (BCL o m)) gL gL' (λ _ → f₀₀) (λ _ → f₁₀))
+    (CR : SquareP (λ o m → P (BCR o m)) gR gR' (λ _ → f₀₁) (λ _ → f₁₁))
+    → SquareP (λ m i → P (squareChangeSides BG BCL BCR m i)) A₀ A₁ gL' gR'
+  squareChangeSidesP G CL CR m i =
     comp′ (λ o → P (squareChangeSides-fill BG BCL BCR o m i))
       (λ o → λ { (i = i0) → CL o m
                ; (i = i1) → CR o m
@@ -516,29 +511,13 @@ module _ {ℓ' ℓ'' : Level} {X : Set ℓ'} {P : X → Set ℓ''}
                ; (m = i1) → A₁ i })
       (G m i)
 
--- The inverse of squareChangeSidesP: a dependent square over the
--- changed base carried back along the same cells.
-module _ {ℓ' ℓ'' : Level} {X : Set ℓ'} {P : X → Set ℓ''}
-  {b₀₀ b₀₁ b₁₀ b₁₁ : X}
-  {bA₀ : b₀₀ ≡ b₀₁} {bA₁ : b₁₀ ≡ b₁₁}
-  {bL bL' : b₀₀ ≡ b₁₀} {bR bR' : b₀₁ ≡ b₁₁}
-  {BG : Square bA₀ bA₁ bL bR}
-  {BCL : Square bL bL' (λ _ → b₀₀) (λ _ → b₁₀)}
-  {BCR : Square bR bR' (λ _ → b₀₁) (λ _ → b₁₁)}
-  {f₀₀ : P b₀₀} {f₀₁ : P b₀₁} {f₁₀ : P b₁₀} {f₁₁ : P b₁₁}
-  {A₀ : PathP (λ i → P (bA₀ i)) f₀₀ f₀₁}
-  {A₁ : PathP (λ i → P (bA₁ i)) f₁₀ f₁₁}
-  {gL : PathP (λ m → P (bL m)) f₀₀ f₁₀}
-  {gL' : PathP (λ m → P (bL' m)) f₀₀ f₁₀}
-  {gR : PathP (λ m → P (bR m)) f₀₁ f₁₁}
-  {gR' : PathP (λ m → P (bR' m)) f₀₁ f₁₁}
-  (CL : SquareP (λ o m → P (BCL o m)) gL gL' (λ _ → f₀₀) (λ _ → f₁₀))
-  (CR : SquareP (λ o m → P (BCR o m)) gR gR' (λ _ → f₀₁) (λ _ → f₁₁))
-  (G' : SquareP (λ m i → P (squareChangeSides BG BCL BCR m i)) A₀ A₁ gL' gR')
-  where
-
-  squareRevertSidesP : SquareP (λ m i → P (BG m i)) A₀ A₁ gL gR
-  squareRevertSidesP m i =
+  -- Carry a dependent square back along the same side cells.
+  squareRevertSidesP :
+    (CL : SquareP (λ o m → P (BCL o m)) gL gL' (λ _ → f₀₀) (λ _ → f₁₀))
+    (CR : SquareP (λ o m → P (BCR o m)) gR gR' (λ _ → f₀₁) (λ _ → f₁₁))
+    (G' : SquareP (λ m i → P (squareChangeSides BG BCL BCR m i)) A₀ A₁ gL' gR')
+    → SquareP (λ m i → P (BG m i)) A₀ A₁ gL gR
+  squareRevertSidesP CL CR G' m i =
     comp′ (λ o → P (squareChangeSides-fill BG BCL BCR (~ o) m i))
       (λ o → λ { (i = i0) → CL (~ o) m
                ; (i = i1) → CR (~ o) m
@@ -671,7 +650,7 @@ isGroupoid→Cube gA {a₀₋ = a₀₋} {a₁₋} {a₋₀} {a₋₁} sq₀ sq�
 
 -- Compose a dependent square across a cube with four prescribed
 -- dependent lateral faces.
-module _ {ℓ ℓ' : Level} {X : Set ℓ} {P : X → Set ℓ'}
+squareCubeP : {ℓ ℓ' : Level} {X : Set ℓ} {P : X → Set ℓ'}
   {a₀₀ a₀₁ a₁₀ a₁₁ : I → X}
   {a₀₋ : (m : I) → a₀₀ m ≡ a₀₁ m} {a₁₋ : (m : I) → a₁₀ m ≡ a₁₁ m}
   {a₋₀ : (m : I) → a₀₀ m ≡ a₁₀ m} {a₋₁ : (m : I) → a₀₁ m ≡ a₁₁ m}
@@ -699,16 +678,14 @@ module _ {ℓ ℓ' : Level} {X : Set ℓ} {P : X → Set ℓ'}
   (LC : SquareP (λ m i → P (a₋₀ m i)) fC FC g₀₀ g₁₀)
   (LD : SquareP (λ m i → P (a₋₁ m i)) fD FD g₀₁ g₁₁)
   (σ : SquareP (λ i j → P (sq₀ i j)) f₀ f₁ fC fD)
-  where
-
-  squareCubeP : SquareP (λ i j → P (sq₁ i j)) F₀ F₁ FC FD
-  squareCubeP i j =
-    comp′ (λ m → P (cube m i j))
-      (λ m → λ { (i = i0) → L₀ m j
-               ; (i = i1) → L₁ m j
-               ; (j = i0) → LC m i
-               ; (j = i1) → LD m i })
-      (σ i j)
+  → SquareP (λ i j → P (sq₁ i j)) F₀ F₁ FC FD
+squareCubeP {P = P} sq₀ sq₁ cube L₀ L₁ LC LD σ i j =
+  comp′ (λ m → P (cube m i j))
+    (λ m → λ { (i = i0) → L₀ m j
+             ; (i = i1) → L₁ m j
+             ; (j = i0) → LC m i
+             ; (j = i1) → LD m i })
+    (σ i j)
 
 -- The filler of the layer-coherence square: the dependent square whose
 -- i1 side is cohLayerP's composition and whose other three
@@ -765,15 +742,13 @@ layerSquare {P = P} {S2 = S2} {S3 = S3} {F = F} {G = G}
 -- A layer square extended along a path κ in the source of its painting
 -- coherence: the coherence family along κ, stacked on the layer square
 -- at the far end of κ.
-module _ {ℓz ℓx : Level} {Z : Set ℓz} {X : Set ℓx}
+layerSquareNat : {ℓz ℓx : Level} {Z : Set ℓz} {X : Set ℓx}
   {a b : Z → X} (K : (z : Z) → a z ≡ b z)
   {z₀ z₁ : Z} (κ : z₀ ≡ z₁)
   {x₀ x₁ : X} {bot : x₀ ≡ x₁} {c : a z₁ ≡ x₀} {d : b z₁ ≡ x₁}
   (sq : Square (K z₁) bot c d)
-  where
-
-  layerSquareNat : Square (K z₀) bot (cong a κ ∙ c) (cong b κ ∙ d)
-  layerSquareNat = (λ m j → K (κ m) j) ∙v sq
+  → Square (K z₀) bot (cong a κ ∙ c) (cong b κ ∙ d)
+layerSquareNat K κ sq = (λ m j → K (κ m) j) ∙v sq
 
 module _ {ℓz ℓc ℓt ℓx ℓp ℓs : Level}
   {Z : Set ℓz} {C : Z → Set ℓc}
@@ -809,16 +784,14 @@ module _ {ℓz ℓc ℓt ℓx ℓp ℓs : Level}
 
 -- A layer square one storey up, mapped by a painting restriction F and
 -- stacked on the transport of its far side along the family κ.
-module _ {ℓz ℓy ℓx : Level} {Z : Set ℓz} {Y : Set ℓy} {X : Set ℓx}
+layerSquareMap : {ℓz ℓy ℓx : Level} {Z : Set ℓz} {Y : Set ℓy} {X : Set ℓx}
   (rf : Y → X) {w⁺ : Z → Y} {g : Z → X}
   (κ : (z : Z) → rf (w⁺ z) ≡ g z)
   {d1 d2 : Z} {E1 : d1 ≡ d2}
   {y₀ y₁ : Y} {top : y₀ ≡ y₁} {c : y₀ ≡ w⁺ d1} {d : y₁ ≡ w⁺ d2}
   (sq : Square top (cong w⁺ E1) c d)
-  where
-
-  layerSquareMap : Hexagon rf g rf c E1 d (κ d1) (cong rf top) (κ d2)
-  layerSquareMap = (λ m j → rf (sq m j)) ∙v (λ m j → κ (E1 j) m)
+  → Hexagon rf g rf c E1 d (κ d1) (cong rf top) (κ d2)
+layerSquareMap rf κ {E1 = E1} sq = (λ m j → rf (sq m j)) ∙v (λ m j → κ (E1 j) m)
 
 module _ {ℓz ℓy ℓx ℓp ℓs : Level}
   {Z : Set ℓz} {Y : Set ℓy} {X : Set ℓx} {T2 T3 : Set ℓs}
@@ -933,8 +906,7 @@ module LayerSquareMapNat {ℓx ℓy ℓz : Level} {X : Set ℓx} {Y : Set ℓy} 
         (mapComposeTailP rfA (cong r̂a κ₀) C2 (κA d₀) {P = P} FA
            (λ m → F̂a (κ₀ m) (ĉ₀ m)) (subst-filler S C2 a₀) tA₀)
         (λ o m → mapComposeTailP rfB (cong r̂b κ₁) D2 (κB d₂) {P = P} FB
-                   (λ m' → F̂b (κ₁ m') (ĉ₁ m')) (subst-filler S D2 a₂) tB
-                   (~ o) m)
+                   (λ m' → F̂b (κ₁ m') (ĉ₁ m')) (subst-filler S D2 a₂) tB (~ o) m)
 
 open LayerSquareMapNat public
 
@@ -969,10 +941,6 @@ open LayerSquareMapNat public
 -- coherences of the three upper ones. The result has pointwise
 -- composite side faces, over a base B₁ with pointwise composite side
 -- edges.
---
--- The premise and B₁ are bound in a nested anonymous module: every
--- definition in a section is processed over its whole telescope, so
--- the private bindings stay outside it.
 ------------------------------------------------------------------------
 module _ {ℓx ℓy ℓz ℓa : Level} {X : Set ℓx} {Y : Set ℓy} {Z : Set ℓz}
   {T : Set ℓa} (R : Y → T → X) (t : T)
@@ -1014,12 +982,10 @@ module _ {ℓx ℓy ℓz ℓa : Level} {X : Set ℓx} {Y : Set ℓy} {Z : Set �
 
     module C = LayerSquareMapNat w {rfA = rfq} {rfB = rfs}
       {w⁺ = w⁺} {r̂a = r̂fr} {r̂s = r̂fs} {r̂b = r̂fsq} {r̂ss = r̂ss}
-      κqf κsf {K = Kqs} κ' κ'C {e = C2f'} {q = qCb}
-      {C2 = C2K} {sC = sC} {D2 = D2C} {K⁺ = KC2} sqC2' sqC
+      κqf κsf {K = Kqs} κ' κ'C sqC2' sqC
     module D = LayerSquareMapNat w {rfA = rfr} {rfB = rfs}
       {w⁺ = w⁺} {r̂a = r̂fsq} {r̂s = r̂fs} {r̂b = r̂fsr} {r̂ss = r̂ss}
-      κrf κsf {K = Krs} κ' κ'E {e = D2f'} {q = qDb}
-      {C2 = D2K} {sC = sD} {D2 = D1E1} {K⁺ = KD2} sqD2' sqD
+      κrf κsf {K = Krs} κ' κ'E sqD2' sqD
 
   module FrameHexagons
     (B₀ : Hexagon rfq rfs rfr KC2 KE1 KD2 (Kqs nRb) (Kqr mSb) (Krs nEb))
@@ -1044,7 +1010,7 @@ module _ {ℓx ℓy ℓz ℓa : Level} {X : Set ℓx} {Y : Set ℓy} {Z : Set �
 
   open FrameHexagons public using (Permutahedron)
 
-  module _ {ℓp : Level} {P : X → Set ℓp} {S : Y → Set ℓp} {T̃ : Z → Set ℓp}
+  module LayerCoherence {ℓp : Level} {P : X → Set ℓp} {S : Y → Set ℓp} {T̃ : Z → Set ℓp}
     (Fq : (y : Y) → S y → P (rfq y))
     (Fr : (y : Y) → S y → P (rfr y))
     (Fs : (y : Y) → S y → P (rfs y))
@@ -1066,44 +1032,32 @@ module _ {ℓx ℓy ℓz ℓa : Level} {X : Set ℓx} {Y : Set ℓy} {Z : Set �
     {HCPC2 : PathP (λ i → S (KC2 i)) (F̂r mSb cS̃) (Ĝs nRb c̃C)}
     {HCPD2 : PathP (λ i → S (KD2 i)) (F̂sq mSb cS̃) (Ĝs nEb c̃E)}
     {HCPE1 : PathP (λ i → S (KE1 i)) (F̂sq nRb c̃C) (F̂sr nEb c̃E)}
+    -- The painting 2-coherence at the restricted point.
+    {B₀ : Hexagon rfq rfs rfr KC2 KE1 KD2 (Kqs nRb) (Kqr mSb) (Krs nEb)}
+    (σp : HexagonP P Fq Fs Fr B₀ HCPC2 HCPE1 HCPD2
+            (Hqs nRb c̃C) (Hqr mSb cS̃) (Hrs nEb c̃E))
+    -- The goal hexagon has pointwise composites as side edges.
+    (B₁ : Hexagon (λ z → w (r̂fsq z)) (λ z → w (r̂ss z)) (λ z → w (r̂fsr z))
+            C2f' E1f D2f' (cong w qCb) (cong w E1K) (cong w qDb))
     where
 
-    private
-      -- the four laterals, at i = i0, i = i1, j = i0 and j = i1
-      L₀ = layerSquareNatP {P = P} {rf0 = w} Fq Fr Hqr κ' cS̃ sqK
-      L₁ = layerSquareMapP {P = P} Fs κsf F̂sq F̂sr HCPE1 sqE1
-      LC = C.layerSquareMapNatP {P = P} Fq Fs F̂r Ĝs F̂sq Hqs cS̃ c̃C HCPC2
-      LD = D.layerSquareMapNatP {P = P} Fr Fs F̂sq Ĝs F̂sr Hrs cS̃ c̃E HCPD2
+    open FrameHexagons B₀ B₁ public using (fillPermutahedron)
 
-    module LayerCoherence
-      -- the premise: the painting 2-coherence at the arity-point-restricted
-      -- point
-      {B₀ : Hexagon rfq rfs rfr KC2 KE1 KD2 (Kqs nRb) (Kqr mSb) (Krs nEb)}
-      (σp : HexagonP P Fq Fs Fr B₀ HCPC2 HCPE1 HCPD2
-              (Hqs nRb c̃C) (Hqr mSb cS̃) (Hrs nEb c̃E))
-      -- the goal base square, its side edges the laterals' pointwise
-      -- composites
-      (B₁ : Hexagon (λ z → w (r̂fsq z)) (λ z → w (r̂ss z)) (λ z → w (r̂fsr z))
-              C2f' E1f D2f' (cong w qCb) (cong w E1K) (cong w qDb))
-      where
+    -- Transport the premise across the supplied frame coherence.
+    coh2LayerP : Permutahedron B₀ B₁ → HexagonP P
+      (λ z u → subst P (κqf z) (Fq (w⁺ z) u))
+      (λ z u → subst P (κsf z) (Fs (w⁺ z) u))
+      (λ z u → subst P (κrf z) (Fr (w⁺ z) u)) B₁
+      (cohLayerP {P = S} {rf0 = w⁺} {F = F̂r} {G = Ĝs} HCPC2 sqC2')
+      (cohLayerP {P = S} {rf0 = w⁺} {F = F̂sq} {G = F̂sr} HCPE1 sqE1)
+      (cohLayerP {P = S} {rf0 = w⁺} {F = F̂sq} {G = Ĝs} HCPD2 sqD2')
+      (cohLayerP {P = P} {rf0 = w} {F = Fq} {G = Fs} (Hqs bC (subst T̃ κ'C c̃C)) sqC)
+      (cohLayerP {P = P} {rf0 = w} {F = Fq} {G = Fr} (Hqr bK (subst T̃ κ' cS̃)) sqK)
+      (cohLayerP {P = P} {rf0 = w} {F = Fr} {G = Fs} (Hrs bD (subst T̃ κ'E c̃E)) sqD)
+    coh2LayerP cell = squareCubeP {P = P} B₀ B₁ cell
+      (layerSquareNatP {P = P} {rf0 = w} Fq Fr Hqr κ' cS̃ sqK)
+      (layerSquareMapP {P = P} Fs κsf F̂sq F̂sr HCPE1 sqE1)
+      (C.layerSquareMapNatP {P = P} Fq Fs F̂r Ĝs F̂sq Hqs cS̃ c̃C HCPC2)
+      (D.layerSquareMapNatP {P = P} Fr Fs F̂sq Ĝs F̂sr Hrs cS̃ c̃E HCPD2) σp
 
-      open FrameHexagons B₀ B₁ public using (fillPermutahedron)
-
-      -- Transport the premise across the supplied frame coherence.
-      coh2LayerP : Permutahedron B₀ B₁ → HexagonP P
-        (λ z u → subst P (κqf z) (Fq (w⁺ z) u))
-        (λ z u → subst P (κsf z) (Fs (w⁺ z) u))
-        (λ z u → subst P (κrf z) (Fr (w⁺ z) u)) B₁
-        (cohLayerP {P = S} {rf0 = w⁺} {F = F̂r} {G = Ĝs} HCPC2 sqC2')
-        (cohLayerP {P = S} {rf0 = w⁺} {F = F̂sq} {G = F̂sr} HCPE1 sqE1)
-        (cohLayerP {P = S} {rf0 = w⁺} {F = F̂sq} {G = Ĝs} HCPD2 sqD2')
-        (cohLayerP {P = P} {rf0 = w} {F = Fq} {G = Fs} (Hqs bC (subst T̃ κ'C c̃C)) sqC)
-        (cohLayerP {P = P} {rf0 = w} {F = Fq} {G = Fr} (Hqr bK (subst T̃ κ' cS̃)) sqK)
-        (cohLayerP {P = P} {rf0 = w} {F = Fr} {G = Fs} (Hrs bD (subst T̃ κ'E c̃E)) sqD)
-      coh2LayerP cell = squareCubeP {P = P}
-        {a₀₋ = λ m → layerSquareNat Kqr κ' sqK m}
-        {a₁₋ = λ m → layerSquareMap rfs {w⁺ = w⁺} κsf {E1 = E1f} sqE1 m}
-        {a₋₀ = λ m → C.layerSquareMapNat m} {a₋₁ = λ m → D.layerSquareMapNat m}
-        B₀ B₁ cell L₀ L₁ LC LD σp
-
-    open LayerCoherence public using (coh2LayerP)
+  open LayerCoherence public using (coh2LayerP)
