@@ -1,22 +1,20 @@
-------------------------------------------------------------------------
--- Bonak.Coherence.Permutahedron — four-face coherence.
-------------------------------------------------------------------------
+# Four-face coherence
 
+```agda
 module Bonak.Coherence.Permutahedron where
 
 open import Bonak.Lib.Prelude
 open import Bonak.Coherence.Pasting
 open import Bonak.Coherence.Hexagon
+```
 
--- The lateral faces of the layer 2-coherence. NatSquare extends a
--- layer square along a path in its source. MapSquare maps a layer
--- square and transports the result. The two remaining faces each
--- compose one square of each kind.
+This module proves the layer 2-coherence `coh2LayerP` over abstract types and families. The proof composes in a cube whose four lateral faces are built from layer squares. `NatSquare` extends a layer square along a path in its source. `MapSquare` applies a map to a layer square and transports the result. Two of the lateral faces are single squares of these kinds, and `LayerSquareMapNat` pastes one square of each kind for each of the other two.
 
--- Each side of the naturality square starts with cong f p. The
--- adjoining layer square extends it by cong f q ∙ r. Fill over p ∙ q
--- before applying f, so the final edge is cong f (p ∙ q) ∙ r,
--- exactly the boundary of the mapped layer square.
+## Naturality squares
+
+A side of a naturality square starts at `cong f p`, and the adjoining layer square continues it with `cong f q ∙ r`. The filler `natSide` first composes `p` with `q` in the domain of `f`. Its last edge is then `cong f (p ∙ q) ∙ r`, which is the side of a hexagon whose first path is `p ∙ q`.
+
+```agda
 module _ {ℓa ℓx : Level} {A : Set ℓa} {X : Set ℓx}
   (f : A → X) {x y z : A} (p : x ≡ y) (q : y ≡ z)
   {t : X} (r : f z ≡ t)
@@ -94,9 +92,13 @@ module NatSquare {ℓz ℓt ℓx ℓs : Level} {Z : Set ℓz}
       (λ m i → H (κ m) (ĉ m) i)
 
 open NatSquare public using (layerSquareNat; layerSquareNatP)
+```
 
--- A layer square one storey up, mapped by a painting restriction F and
--- stacked on the transport of its far side along the family κ.
+## Mapped squares
+
+`MapSquare` applies the map `rf` to a square `sq` and stacks the result on the family of paths `κ` along the far side of `sq`. In the dependent version, a map `F` over `rf` acts on a filler over `sq`, and the second square is the filler of the transport along `κ`.
+
+```agda
 module MapSquare {ℓz ℓy ℓx : Level} {Z : Set ℓz} {Y : Set ℓy} {X : Set ℓx}
   (rf : Y → X) {w⁺ : Z → Y} {g : Z → X}
   (κ : (z : Z) → rf (w⁺ z) ≡ g z)
@@ -127,10 +129,13 @@ module MapSquare {ℓz ℓy ℓx : Level} {Z : Set ℓz} {Y : Set ℓy} {X : Set
     layerSquareMapP = (λ m j → a m j) ∙vP (λ m j → t j m)
 
 open MapSquare public using (layerSquareMap; layerSquareMapP)
+```
 
--- Paste a mapped square and a naturality square along their shared
--- side. At m = i1 the cube needs the image of the composite in Y.
--- Prescribe that filler directly to keep both corner paths fixed.
+## Pasting a mapped square with a naturality square
+
+`LayerSquareMapNat` pastes two squares along their shared side `mid`. The far edge of the result is the image under `w` of a composite `p ∙ q`. The filler prescribes `w (compPath-filler p q k i)` on that face, which keeps both corner paths fixed.
+
+```agda
 module LayerSquareMapNat {ℓx ℓy : Level} {X : Set ℓx} {Y : Set ℓy}
   (w : Y → X) {x y z : Y} (p : x ≡ y) (q : y ≡ z)
   {a b c : X} {u : a ≡ b} {v : b ≡ c}
@@ -170,25 +175,15 @@ module LayerSquareMapNat {ℓx ℓy : Level} {X : Set ℓx} {Y : Set ℓy}
         (leftP m i)
 
 open LayerSquareMapNat public using (layerSquareMapNat; layerSquareMapNatP)
+```
 
-------------------------------------------------------------------------
--- The layer 2-coherence over abstract families.
---
--- The six intermediate frame hexagons give two single squares and
--- two pairs of squares. Their shared sides agree definitionally.
--- Working over abstract families keeps Kan operations neutral while
--- Agda checks the pasting. At concrete Σ-types the same operations
--- compute componentwise and expand the boundary terms.
---
--- The parameters are one storey of tower data. X, Y, Z are the frame
--- domains of three consecutive dimensions with painting families P, S,
--- T̃. The map w restricts to the zeroth face. The κ-families commute
--- each of the q-, r- and s-face restrictions with that face. The
--- K/H-families commute pairs of faces on frames and paintings.
--- The six base squares are those of the six layer squares in the
--- lateral cells. HCPC2, HCPD2 and HCPE1 are the painting coherences
--- of the three upper ones.
-------------------------------------------------------------------------
+## The layer 2-coherence
+
+The parameters describe one step of a tower. The types `X`, `Y` and `Z` are frames of three consecutive dimensions, with families `P`, `S` and `T̃` of paintings over them. The map `w` restricts to face zero. The paths `κqf`, `κrf` and `κsf` commute the restrictions `rfq`, `rfr` and `rfs` with `w`. The paths `Kqr`, `Kqs` and `Krs` commute two of these restrictions, and `Hqr`, `Hqs` and `Hrs` lie over them in the families of paintings. The six hexagons from `sqK` to `sqD` are the bases of the six layer squares in the lateral faces, and `HCPC2`, `HCPD2` and `HCPE1` are the dependent paths from which the three layer squares over `Y` start.
+
+The six hexagons give two single squares and two pairs of squares, and the shared sides of the pairs agree definitionally. Over abstract types the Kan operations do not reduce, so Agda checks the pasting on small terms. At the Σ-types of a tower the same operations compute componentwise and the boundaries of the squares expand.
+
+```agda
 module _ {ℓx ℓy ℓz : Level} {X : Set ℓx} {Y : Set ℓy} {Z : Set ℓz}
   (w : Y → X)
   {rfq rfr rfs : Y → X} {w⁺ r̂fr r̂fs r̂fsq r̂fsr r̂ss : Z → Y}
@@ -204,7 +199,7 @@ module _ {ℓx ℓy ℓz : Level} {X : Set ℓx} {Y : Set ℓy} {Z : Set ℓz}
   {κ'  : mSb ≡ bK}
   {κ'C : nRb ≡ bC}
   {κ'E : nEb ≡ bD}
-  -- the Z- and Y-level paths of the six filler packs
+  -- the paths in Z and Y of the six layer squares
   {C2f' : dRK ≡ dRC} {D2f' : dEK ≡ dRD} {E1f : dEC ≡ dED}
   {C2K : r̂fr bK ≡ w⁺ dRK} {D2K : r̂fsq bK ≡ w⁺ dEK}
   {sC : r̂fs bC ≡ w⁺ dRC} {sD : r̂fs bD ≡ w⁺ dRD}
@@ -276,7 +271,7 @@ module _ {ℓx ℓy ℓz : Level} {X : Set ℓx} {Y : Set ℓy} {Z : Set ℓz}
            → PathP (λ i → P (Krs z i)) (Fr (r̂fs z) (Ĝs z c))
                (Fs (r̂fsr z) (F̂sr z c)))
     {cS̃ : T̃ mSb} {c̃C : T̃ nRb} {c̃E : T̃ nEb}
-    -- the mid-level painting-coherence premises of the upper fillers
+    -- the dependent paths from which the layer squares over Y start
     {HCPC2 : PathP (λ i → S (KC2 i)) (F̂r mSb cS̃) (Ĝs nRb c̃C)}
     {HCPD2 : PathP (λ i → S (KD2 i)) (F̂sq mSb cS̃) (Ĝs nEb c̃E)}
     {HCPE1 : PathP (λ i → S (KE1 i)) (F̂sq nRb c̃C) (F̂sr nEb c̃E)}
@@ -313,3 +308,4 @@ module _ {ℓx ℓy ℓz : Level} {X : Set ℓx} {Y : Set ℓy} {Z : Set ℓz}
         (ND.layerSquareNatP {P = P} Fr Fs Hrs c̃E) m) σp
 
   open LayerCoherence public using (coh2LayerP)
+```

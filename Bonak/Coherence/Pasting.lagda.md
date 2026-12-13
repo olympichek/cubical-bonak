@@ -1,10 +1,8 @@
-------------------------------------------------------------------------
--- Bonak.Coherence.Pasting — paths, squares and cubes.
---
--- A cell foo in the base has a dependent version fooP. The filler
--- foo-fill computes to foo at its final face.
-------------------------------------------------------------------------
+# Paths, squares and cubes
 
+This module provides fillers and compositions for paths, squares and cubes. The dependent version of an operation `foo` is named `fooP`, and a filler `foo-fill` has `foo` as its last face.
+
+```agda
 module Bonak.Coherence.Pasting where
 
 open import Bonak.Lib.Prelude
@@ -12,9 +10,11 @@ open import Bonak.Lib.Prelude
 private variable
   ℓ ℓ' : Level
   A B : Set ℓ
+```
 
--- The comp′ filler: fill′ A u u0 i1 is comp′ A u u0, fill′ A u u0 i0
--- is u0.
+`fill′` is the filler of `comp′`: `fill′ A u u0 i1` is `comp′ A u u0`, and `fill′ A u u0 i0` is `u0`.
+
+```agda
 fill′ : (A : I → Set ℓ) {φ : I} (u : (i : I) → Partial φ (A i))
         (u0 : Sub (A i0) φ (u i0)) (i : I) → A i
 fill′ A {φ} u u0 i =
@@ -22,19 +22,29 @@ fill′ A {φ} u u0 i =
         (λ j → λ { (φ = i1) → u (i ∧ j) itIsOne
                  ; (i = i0) → outS u0 })
         (outS u0)
+```
 
--- The filler connecting x to its transport.
+`subst-filler` connects an element to its transport.
+
+```agda
 subst-filler : (P : A → Set ℓ') {x y : A} (p : x ≡ y) (u : P x)
                → PathP (λ i → P (p i)) u (subst P p u)
 subst-filler P p u i =
   transp (λ j → P (p (i ∧ j))) (~ i) u
+```
 
+`compPath-filler` is the filler of path composition.
+
+```agda
 compPath-filler : {x y z : A} (p : x ≡ y) (q : y ≡ z)
                   → PathP (λ j → x ≡ q j) p (p ∙ q)
 compPath-filler {x = x} p q j i =
   hfill (λ k → λ { (i = i0) → x ; (i = i1) → q k }) (inS (p i)) j
+```
 
--- Compose dependent paths by filling over the base composition.
+Dependent paths compose over the composite of their base paths, and their filler lies over `compPath-filler`.
+
+```agda
 compPathP-filler : {ℓ ℓ' : Level} {A : Set ℓ} {P : A → Set ℓ'}
   {x y z : A} {p : x ≡ y} {q : y ≡ z}
   {u : P x} {v : P y} {w : P z}
@@ -50,8 +60,13 @@ compPathP : {P : A → Set ℓ'} {x y z : A} {p : x ≡ y} {q : y ≡ z}
             → PathP (λ i → P (p i)) u v → PathP (λ i → P (q i)) v w
             → PathP (λ i → P ((p ∙ q) i)) u w
 compPathP {P = P} α β i = compPathP-filler {P = P} α β i1 i
+```
 
--- Squares over a binary family (the 2-dimensional PathP).
+## Squares
+
+A `SquareP` is a square in a family of types over two interval variables. A `Square` is a square in a single type.
+
+```agda
 SquareP : (A : I → I → Set ℓ)
           {a₀₀ : A i0 i0} {a₀₁ : A i0 i1}
           (a₀₋ : PathP (λ j → A i0 j) a₀₀ a₀₁)
@@ -66,17 +81,24 @@ Square : {a₀₀ a₀₁ a₁₀ a₁₁ : A}
          (a₀₋ : a₀₀ ≡ a₀₁) (a₁₋ : a₁₀ ≡ a₁₁)
          (a₋₀ : a₀₀ ≡ a₁₀) (a₋₁ : a₀₁ ≡ a₁₁) → Set _
 Square {A = A} top bot = SquareP (λ _ _ → A) top bot
+```
 
--- Any four suitably-parallel paths in an HSet bound a square.
+In a set, any four paths with matching endpoints bound a square.
+
+```agda
 isSet→Square : isSet A → {a₀₀ a₀₁ a₁₀ a₁₁ : A}
                (a₀₋ : a₀₀ ≡ a₀₁) (a₁₋ : a₁₀ ≡ a₁₁)
                (a₋₀ : a₀₀ ≡ a₁₀) (a₋₁ : a₀₁ ≡ a₁₁)
                → Square a₀₋ a₁₋ a₋₀ a₋₁
 isSet→Square sA a₀₋ a₁₋ a₋₀ a₋₁ =
   isProp→PathP (λ i → sA (a₋₀ i) (a₋₁ i)) a₀₋ a₁₋
+```
 
--- A cube with four lateral squares sharing their corner paths.
--- Slicing the laterals at m gives the boundary of the square at m.
+## Cubes
+
+A `Cube` is a path between two squares. Its four lateral faces are families of paths indexed by the direction `m` of the cube, and at each `m` they bound a square.
+
+```agda
 Cube : {A : Set ℓ} {a₀₀ a₀₁ a₁₀ a₁₁ : I → A}
   (a₀₋ : (m : I) → a₀₀ m ≡ a₀₁ m) (a₁₋ : (m : I) → a₁₀ m ≡ a₁₁ m)
   (a₋₀ : (m : I) → a₀₀ m ≡ a₁₀ m) (a₋₁ : (m : I) → a₀₁ m ≡ a₁₁ m)
@@ -84,9 +106,11 @@ Cube : {A : Set ℓ} {a₀₀ a₀₁ a₁₀ a₁₁ : I → A}
   (sq₁ : Square (a₀₋ i1) (a₁₋ i1) (a₋₀ i1) (a₋₁ i1)) → Set ℓ
 Cube a₀₋ a₁₋ a₋₀ a₋₁ sq₀ sq₁ =
   PathP (λ m → Square (a₀₋ m) (a₁₋ m) (a₋₀ m) (a₋₁ m)) sq₀ sq₁
+```
 
--- Fill from the initial square with four prescribed sides. Keeping
--- all slices makes the base available to dependent compositions.
+From the initial square and the four lateral faces, `squareCube-fill` gives the square at every `m`. Dependent compositions use these intermediate squares as their base.
+
+```agda
 squareCube-fill : {A : Set ℓ} {x₀₀ x₀₁ x₁₀ x₁₁ : I → A}
   (top : (m : I) → x₀₀ m ≡ x₀₁ m) (bot : (m : I) → x₁₀ m ≡ x₁₁ m)
   (left : (m : I) → x₀₀ m ≡ x₁₀ m) (right : (m : I) → x₀₁ m ≡ x₁₁ m)
@@ -98,8 +122,11 @@ squareCube-fill top bot left right σ m i j =
                  ; (j = i0) → left k i
                  ; (j = i1) → right k i })
         (inS (σ i j)) m
+```
 
--- A choice of filler for every cube boundary in A.
+A `CubeFiller` fills every cube boundary in a type.
+
+```agda
 CubeFiller : Set ℓ → Set ℓ
 CubeFiller A =
   {a₀₀ a₀₁ a₁₀ a₁₁ : I → A}
@@ -108,18 +135,22 @@ CubeFiller A =
   (sq₀ : Square (a₀₋ i0) (a₁₋ i0) (a₋₀ i0) (a₋₁ i0))
   (sq₁ : Square (a₀₋ i1) (a₁₋ i1) (a₋₀ i1) (a₋₁ i1))
   → Cube a₀₋ a₁₋ a₋₀ a₋₁ sq₀ sq₁
+```
 
--- The square type of each slice is a proposition in a groupoid.
+In a groupoid, the squares with a given boundary form a proposition, so every cube boundary has a filler.
+
+```agda
 isGroupoid→Cube : {A : Set ℓ} → isGroupoid A → CubeFiller A
 isGroupoid→Cube gA {a₀₋ = a₀₋} {a₁₋} {a₋₀} {a₋₁} sq₀ sq₁ =
   isProp→PathP
     (λ m → isSet→isPropPathP (λ i → a₋₀ m i ≡ a₋₁ m i)
              (gA (a₋₀ m i1) (a₋₁ m i1)) (a₀₋ m) (a₁₋ m))
     sq₀ sq₁
+```
 
--- A cube of types with four lateral faces. Each face is a path
--- for every m. Their shared endpoints are the four corner lines.
--- Composing from m = i0 to m = i1 determines the remaining square.
+`squareCubeP` composes in a cube of types. From the square at `m = i0` and the four lateral faces, it gives the square at `m = i1`.
+
+```agda
 squareCubeP : (A : I → I → I → Set ℓ)
   {x₀₀ : (m : I) → A m i0 i0} {x₀₁ : (m : I) → A m i0 i1}
   {x₁₀ : (m : I) → A m i1 i0} {x₁₁ : (m : I) → A m i1 i1}
@@ -136,9 +167,13 @@ squareCubeP A top bot left right σ i j =
              ; (j = i0) → left m i
              ; (j = i1) → right m i })
     (σ i j)
+```
 
--- Vertical composition (in the first square direction), with
--- compPath / compPathP side edges.
+## Composition of squares
+
+Vertical composition stacks two squares along the first direction. The two sides of the result are composites.
+
+```agda
 module _ {ℓ : Level} {X : Set ℓ}
   {x₀₀ x₀₁ x₁₀ x₁₁ x₂₀ x₂₁ : X}
   {top : x₀₀ ≡ x₀₁} {mid : x₁₀ ≡ x₁₁} {bot : x₂₀ ≡ x₂₁}
@@ -156,11 +191,11 @@ module _ {ℓ : Level} {X : Set ℓ}
 
   infixr 30 _∙v_
   _∙v_ = squareStack
+```
 
--- Pointwise composition of two connection squares: at each stage m the
--- compPathP of the two slices, over the pointwise composite of the base
--- slices. The i0 side edge of the result is the first square's — the
--- composite's comp′ keeps its (i = i0) branch there.
+Horizontal composition composes two squares along the second direction, one path at a time. The sides of the result are the outer sides of the two squares.
+
+```agda
 module _ {ℓ : Level} {X : Set ℓ}
   {xu₀ xu₁ xm₀ xm₁ xv₀ xv₁ : X}
   {U₀ : xu₀ ≡ xm₀} {U₁ : xu₁ ≡ xm₁}
@@ -174,10 +209,11 @@ module _ {ℓ : Level} {X : Set ℓ}
 
   infixr 30 _∙h_
   _∙h_ = squareCompose
+```
 
--- The dependent versions of the two compositions, over a family P
--- given explicitly: an infix use cannot name the family, and opening
--- `Over P` fixes it.
+The module `Over` gives the dependent versions of both compositions in a family `P`. The family is a module parameter because an infix application cannot supply it.
+
+```agda
 module Over {ℓ ℓ' : Level} {X : Set ℓ} (P : X → Set ℓ') where
 
   module _
@@ -233,9 +269,11 @@ module Over {ℓ ℓ' : Level} {X : Set ℓ} (P : X → Set ℓ') where
 
     infixr 30 _∙hP_
     _∙hP_ = squareComposeP
+```
 
--- Changing the two side edges of a square along cells with degenerate
--- side edges, keeping the two end faces.
+`squareChangeSides` replaces the two sides of a square along squares whose own sides are constant. It keeps the other two faces.
+
+```agda
 module _ {ℓ' : Level} {X : Set ℓ'}
   {b₀₀ b₀₁ b₁₀ b₁₁ : X}
   {bA₀ : b₀₀ ≡ b₀₁} {bA₁ : b₁₀ ≡ b₁₁}
@@ -276,3 +314,4 @@ module _ {ℓ' ℓ'' : Level} {X : Set ℓ'} {P : X → Set ℓ''}
   squareChangeSidesP G CL CR =
     squareCubeP (λ o m i → P (squareChangeSides-fill BG BCL BCR o m i))
       (λ _ → A₀) (λ _ → A₁) (λ o → CL o) (λ o → CR o) G
+```

@@ -1,15 +1,15 @@
-------------------------------------------------------------------------
--- Bonak.Coherence.Hexagon — three-face coherence.
-------------------------------------------------------------------------
+# Three-face coherence
 
+```agda
 module Bonak.Coherence.Hexagon where
 
 open import Bonak.Lib.Prelude
 open import Bonak.Coherence.Pasting
+```
 
--- A hexagon in Square form: three mapped paths p1, p2, p3 alternate
--- with three connecting paths h1, h2, h3. The routes through f1 and
--- through f3 are the two side edges.
+A `Hexagon` relates three maps `f1`, `f2` and `f3` into the same type. The paths `p1`, `p2` and `p3` lie in their domains, and the paths `h1`, `h2` and `h3` connect the images of their endpoints. It is stated as a square whose two sides are the composites through `f1` and through `f3`.
+
+```agda
 Hexagon : {ℓ1 ℓ2 ℓ3 ℓb : Level}
   {A1 : Set ℓ1} {A2 : Set ℓ2} {A3 : Set ℓ3} {B : Set ℓb}
   (f1 : A1 → B) (f2 : A2 → B) (f3 : A3 → B)
@@ -18,10 +18,11 @@ Hexagon : {ℓ1 ℓ2 ℓ3 ℓb : Level}
   (h1 : f1 x1 ≡ f2 x2) (h2 : f1 x0 ≡ f3 x4) (h3 : f3 x5 ≡ f2 x3) → Set ℓb
 Hexagon f1 f2 f3 p1 p2 p3 h1 h2 h3 =
   Square h2 (cong f2 p2) (cong f1 p1 ∙ h1) (cong f3 p3 ∙ h3)
+```
 
--- A hexagon of dependent paths over a base hexagon H: q1, q2, q3 lie
--- over the mapped paths and k1, k2, k3 over the connecting paths; the
--- dependent maps F1, F2, F3 act on the former.
+A `HexagonP` is a hexagon of dependent paths over a hexagon `H`. The paths `q1`, `q2` and `q3` lie over `p1`, `p2` and `p3`, and the dependent maps `F1`, `F2` and `F3` act on them. The paths `k1`, `k2` and `k3` lie over `h1`, `h2` and `h3`.
+
+```agda
 HexagonP : {ℓ1 ℓ2 ℓ3 ℓb ℓp₁ ℓp₂ ℓp₃ ℓq : Level}
   {A1 : Set ℓ1} {A2 : Set ℓ2} {A3 : Set ℓ3} {B : Set ℓb}
   {P1 : A1 → Set ℓp₁} {P2 : A2 → Set ℓp₂} {P3 : A3 → Set ℓp₃}
@@ -46,9 +47,13 @@ HexagonP Q F1 F2 F3 {p1 = p1} {p2} {p3} H q1 q2 q3 k1 k2 k3 =
   SquareP (λ i j → Q (H i j)) k2 (λ i → F2 (p2 i) (q2 i))
     (compPathP {P = Q} (λ i → F1 (p1 i) (q1 i)) k1)
     (compPathP {P = Q} (λ i → F3 (p3 i) (q3 i)) k3)
+```
 
--- A side of the layer square follows a transported argument under F
--- and then transports the result along the face coherence r.
+## The layer square
+
+A side of a layer square has two parts. The first applies `F` along the path from `u` to its transport along `q`. The second transports the result along `r`.
+
+```agda
 module _ {ℓa ℓb ℓp : Level} {A : Set ℓa} {B : Set ℓb}
   {S : A → Set ℓp} {P : B → Set ℓp} {f : A → B}
   (F : (x : A) → S x → P (f x))
@@ -60,9 +65,11 @@ module _ {ℓa ℓb ℓp : Level} {A : Set ℓa} {B : Set ℓb}
 
   layerSide : PathP (λ i → P ((cong f q ∙ r) i)) (F x u) (subst P r (F y (subst S q u)))
   layerSide i = layerSide-fill i1 i
+```
 
--- Fill between the two transport chains, starting from the painting
--- coherence. The opposite edge is the layer coherence.
+The layer square lies over a hexagon `sq`. Starting from a dependent path `HCP` over the connecting path `K`, the filler extends along the two sides. Its last face `cohLayerP` relates the two transported elements, and `layerSquare` is the whole filler.
+
+```agda
 module _
   {ℓt ℓx ℓp ℓs : Level}
   {T1 : Set ℓt} {T2 T3 : Set ℓs} {X : Set ℓx} {P : X → Set ℓp}
@@ -98,3 +105,4 @@ module _
 
   layerSquare : SquareP (λ j i → P (sq j i)) HCP cohLayerP left right
   layerSquare j i = layer-fill j i
+```

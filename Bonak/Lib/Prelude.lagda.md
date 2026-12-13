@@ -1,11 +1,8 @@
-------------------------------------------------------------------------
--- Bonak.Lib.Prelude — self-contained mini cubical prelude.
---
--- Builtin primitives only; provides exactly what the νSet and νGpd towers
--- need: paths, transport, funExt, Σ with η, and the h-level kit
--- (isProp/isSet, closure under ⊤, Σ, Π).
-------------------------------------------------------------------------
+# Cubical prelude
 
+The library uses only Agda’s built-in cubical primitives. This module collects the path operations, the h-level lemmas, and the types of sets and groupoids that the towers need.
+
+```agda
 module Bonak.Lib.Prelude where
 
 open import Agda.Primitive public
@@ -28,11 +25,11 @@ open import Agda.Builtin.Bool public
   using (Bool; true; false)
 open import Agda.Builtin.Nat public
   using (zero; suc) renaming (Nat to ℕ)
+```
 
--- Postfix successor iterates. Pattern synonyms rather than
--- definitions: occurrences elaborate to suc constructors, so iterated
--- successors in signatures stay visible to the termination checker's
--- call matrices.
+Iterated successors are written postfix, as in `n +2`. They are pattern synonyms, so each use elaborates to `suc` constructors and stays visible to the termination checker in the arguments of recursive calls.
+
+```agda
 infixl 5 _+1 _+2 _+3 _+4
 
 pattern _+1 n = suc n
@@ -43,9 +40,11 @@ pattern _+4 n = suc (suc (suc (suc n)))
 private variable
   ℓ ℓ' ℓ'' : Level
   A B C : Set ℓ
+```
 
--- Σ notation ----------------------------------------------------------
+## Σ-types
 
+```agda
 infixr 4 _×_
 _×_ : Set ℓ → Set ℓ' → Set (ℓ ⊔ ℓ')
 A × B = Σ A (λ _ → B)
@@ -53,9 +52,11 @@ A × B = Σ A (λ _ → B)
 Σ-syntax : (A : Set ℓ) → (A → Set ℓ') → Set (ℓ ⊔ ℓ')
 Σ-syntax = Σ
 syntax Σ-syntax A (λ x → B) = Σ[ x ∈ A ] B
+```
 
--- Basic path combinators ------------------------------------------------
+## Paths and transport
 
+```agda
 refl : {x : A} → x ≡ x
 refl {x = x} _ = x
 
@@ -81,14 +82,18 @@ transportRefl {A = A} x i = transp (λ _ → A) i x
 
 substRefl : (P : A → Set ℓ') {x : A} (u : P x) → subst P refl u ≡ u
 substRefl P u = transportRefl u
+```
 
--- Level-polymorphic unit (with η) ---------------------------------------
+`Unit*` is the unit type at an arbitrary universe level.
 
+```agda
 record Unit* {ℓ} : Set ℓ where
   constructor tt*
+```
 
--- hfill and path composition (standard hcomp-based) ----------------------
+## Composition
 
+```agda
 hfill : {A : Set ℓ} {φ : I} (u : (i : I) → Partial φ A)
         (u0 : Sub A φ (u i0)) (i : I) → A
 hfill {φ = φ} u u0 i =
@@ -102,9 +107,11 @@ _∙_ {x = x} p q i =
   hcomp′ (λ j → λ { (i = i0) → x
                   ; (i = i1) → q j })
          (p i)
+```
 
--- funExt ----------------------------------------------------------------
+## Function extensionality
 
+```agda
 funExt : {B : A → Set ℓ'} {f g : (a : A) → B a}
          → ((a : A) → f a ≡ g a) → f ≡ g
 funExt h i a = h a i
@@ -112,9 +119,11 @@ funExt h i a = h a i
 funExt⁻ : {B : A → Set ℓ'} {f g : (a : A) → B a}
           → f ≡ g → (a : A) → f a ≡ g a
 funExt⁻ p a i = p i a
+```
 
--- h-levels ---------------------------------------------------------------
+## Propositions and sets
 
+```agda
 isProp : Set ℓ → Set ℓ
 isProp A = (x y : A) → x ≡ y
 
@@ -128,9 +137,11 @@ isProp→isSet h a b p q j i =
                   ; (j = i0) → h a (p i) k
                   ; (j = i1) → h a (q i) k })
          a
+```
 
--- PathP ↔ transported path ------------------------------------------------
+A dependent path is the same as a path from the transport of its left endpoint.
 
+```agda
 PathP≡Path : (P : I → Set ℓ) (p : P i0) (q : P i1)
              → PathP P p q ≡ (transport (λ i → P i) p ≡ q)
 PathP≡Path P p q i =
@@ -152,9 +163,11 @@ isSet→isPropPathP P sP1 x y =
 isProp→PathP : {P : I → Set ℓ} (h : (i : I) → isProp (P i))
                (x : P i0) (y : P i1) → PathP P x y
 isProp→PathP {P = P} h x y = toPathP (h i1 (transport (λ i → P i) x) y)
+```
 
--- Closure of isSet under the type formers the tower uses ------------------
+Sets are closed under the type formers that the towers use.
 
+```agda
 isProp⊤ : isProp ⊤
 isProp⊤ _ _ _ = tt
 
@@ -177,9 +190,11 @@ isSetΣ {B = B} sA sB u v p q = λ j i → α j i , β j i
         (λ j → isSet→isPropPathP (λ i → B (α j i)) (sB (fst v))
                (snd u) (snd v))
         (λ i → snd (p i)) (λ i → snd (q i))
+```
 
--- Groupoid level (for νGpd) ----------------------------------------------
+## Groupoids
 
+```agda
 isGroupoid : Set ℓ → Set ℓ
 isGroupoid A = (x y : A) → isSet (x ≡ y)
 
@@ -219,9 +234,13 @@ isGroupoidΣ {B = B} gA gB u v p q α β = λ m j i → base m j i , over m j i
         (snd u) (snd v))
       (λ i → snd (p i)) (λ i → snd (q i)))
     (λ j i → snd (α j i)) (λ j i → snd (β j i))
+```
 
--- HSet ---------------------------------------------------------------------
+## Types of sets and groupoids
 
+An `HSet` is a type with a proof that it is a set, and an `HGpd` is a type with a proof that it is a groupoid. Both are closed under the unit type, Σ-types and Π-types.
+
+```agda
 record HSet (ℓ : Level) : Set (lsuc ℓ) where
   constructor hset
   field
@@ -239,7 +258,6 @@ hΣ A B = hset (Σ (Dom A) (λ a → Dom (B a)))
 hΠ : (A : Set ℓ) (B : A → HSet ℓ') → HSet (ℓ ⊔ ℓ')
 hΠ A B = hset ((a : A) → Dom (B a)) (isSetΠ (λ a → isSetDom (B a)))
 
--- HGpd ---------------------------------------------------------------------
 
 record HGpd (ℓ : Level) : Set (lsuc ℓ) where
   constructor hgpd
@@ -261,3 +279,4 @@ gΣ A B = hgpd (Σ (GDom A) (λ a → GDom (B a)))
 gΠ : (A : Set ℓ) (B : A → HGpd ℓ') → HGpd (ℓ ⊔ ℓ')
 gΠ A B = hgpd ((a : A) → GDom (B a))
               (isGroupoidΠ (λ a → isGroupoidDom (B a)))
+```

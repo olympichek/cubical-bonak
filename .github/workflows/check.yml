@@ -1,0 +1,63 @@
+name: Typecheck and GitHub Pages
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  agda:
+    name: Agda 2.9.0
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      AGDA_VERSION: '2.9.0'
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Agda
+        uses: agda/agda-setup-action@c931d59d76a036d1bed9f322cc12cc105bda7881 # v1
+        with:
+          agda-version: ${{ env.AGDA_VERSION }}
+      - name: Locate Agda's builtin modules
+        id: agda
+        run: echo "data-dir=$(agda --print-agda-data-dir)" >> "$GITHUB_OUTPUT"
+      - name: Cache Agda interfaces
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        env:
+          CACHE_PREFIX: agda-${{ runner.os }}-${{ runner.arch }}-${{ env.AGDA_VERSION }}-${{ hashFiles('*.agda-lib') }}
+        with:
+          path: |
+            _build/${{ env.AGDA_VERSION }}/agda
+            ${{ steps.agda.outputs.data-dir }}/lib/prim/_build
+          key: ${{ env.CACHE_PREFIX }}-${{ hashFiles('Everything.agda', 'Bonak/**', 'examples/**') }}
+          restore-keys: ${{ env.CACHE_PREFIX }}-
+      - name: Typecheck library and build documentation
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pandoc
+          python3 docs/build.py
+      - uses: actions/upload-pages-artifact@v4
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: _build/html
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: agda
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy documentation
+        id: deployment
+        uses: actions/deploy-pages@v4

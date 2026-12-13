@@ -1,74 +1,59 @@
 # Cubical Bonak
 
-A Cubical Agda port of [Bonak](https://github.com/artagnon/bonak).
+Cubical Bonak constructs indexed semi-simplicial and semi-cubical sets and groupoids in Cubical Agda. The arity specifies the labels available at each face index. A single label gives the augmented semi-simplicial construction, and two labels give the semi-cubical construction. [Documentation](https://olympichek.github.io/cubical-bonak/)
 
-Bonak began as a construction of indexed semi-simplicial sets in Rocq and has grown in two directions. One is research on the semi-simplicial types problem — constructing untruncated semi-simplicial objects, with their coherences, inside type theory — which is what the νGpd construction pursues. The other is building a library of simplicial and cubical sets carrying various structure, to support research on models of different flavors of univalent type theory, e.g. Cubical or Higher Observational; hence the construction is abstract in its arity, covering semi-simplicial (unary) and semi-cubical (binary) sets uniformly.
+This port of [Bonak](https://github.com/artagnon/bonak) investigates how the coherences of the indexed construction relate to Astra Kolomatskaia’s permutahedral analysis of semi-simplicial types. It builds on three lines of work.
 
-This port builds on three lines of work:
-
-- The original Bonak, implemented in Rocq by Hugo Herbelin and Ramkumar Ramachandra, and its papers: [*A Parametricity-Based Formalization of Semi-Simplicial and Semi-Cubical Sets*](https://arxiv.org/abs/2401.00512) and [*The Very Dependent Recursive Structure of Iterated Parametricity in Indexed Form*](https://arxiv.org/abs/2602.12689).
+- The original Bonak, implemented in Rocq by Hugo Herbelin and Ramkumar Ramachandra, and its papers [*A Parametricity-Based Formalization of Semi-Simplicial and Semi-Cubical Sets*](https://arxiv.org/abs/2401.00512) and [*The Very Dependent Recursive Structure of Iterated Parametricity in Indexed Form*](https://arxiv.org/abs/2602.12689).
 - [Alice Laroche's Agda port](https://github.com/alicelaroche/bonak-agda) of the construction.
-- Astra Kolomatskaia's work on displayed type theory and on the permutahedral coherences of semi-simplicial types: [*Displayed Type Theory and Semi-Simplicial Types*](https://arxiv.org/abs/2311.18781) (with Michael Shulman), [*You Wouldn't Permutahedron*](https://arxiv.org/abs/2407.10891), and her [perm](https://github.com/FrozenWinters/perm) repository.
+- Astra Kolomatskaia's work on displayed type theory and on the permutahedral coherences of semi-simplicial types, including [*Displayed Type Theory and Semi-Simplicial Types*](https://arxiv.org/abs/2311.18781) (with Michael Shulman), [*You Wouldn't Permutahedron*](https://arxiv.org/abs/2407.10891), and her [perm](https://github.com/FrozenWinters/perm) repository.
 
-The motivation specific to this port is to investigate whether Cubical Agda lets the coherences of Bonak's indexed construction take exactly the shape Kolomatskaia's permutahedral analysis predicts.
+## Typechecking and documentation
 
-## Contents
+Install [Agda 2.9.0](https://github.com/agda/agda/releases/tag/v2.9.0). The project uses Agda’s built-in cubical primitives and requires no external libraries. To check the library and both examples from the repository root, run
 
-The νSet tower (`Bonak/νSet.agda`) uses **fillers-only storage** with relative `(p , k)` indexing — only the fillers are stored, and every other notion is a function in one mutual block — and **PathP-shaped coherences**, stated as dependent paths over the frame coherence.
+```sh
+agda Everything.agda
+```
 
-The **νGpd tower** (`Bonak/νGpd.agda`) sits on the same base: HGpd-valued frames/layers/paintings, the 2-coherences (coh2), and one truncation site (`isGroupoid→Cube`). Its pasting kit is `Bonak/GpdLemmas.agda`, whose lemma `coh2LayerP` checks the layer 2-coherence once over abstract families.
+With Python 3 and Pandoc on your path, build the highlighted documentation with
 
-### The recursive structure of the coherences
+```sh
+python3 docs/build.py
+```
 
-The coherences of the Bonak construction decompose recursively, in the same way at both coherence levels: a frame coherence is assembled from a frame coherence, recursively, and a layer coherence; a painting coherence from a layer coherence and a painting coherence, recursively; and a layer coherence from painting coherences and a frame coherence one homotopy level up, which at the truncation level is supplied by the truncation itself (UIP in the Rocq implementation). In Rocq each of these steps is a decomposition lemma; in Cubical Agda a path in a Σ-type is a pair of paths under an interval lambda, so the level-1 assemblies are definitional and only their level-2 forms and the layer closings remain lemmas:
+Open `_build/html/index.html` to read it offline. [Documentation guide](docs/README.md)
+
+The [set example](examples/Examples.lagda.md) checks [`νSet`](Bonak/νSet.lagda.md), and the [groupoid example](examples/ExamplesGpd.lagda.md) checks [`νGpd`](Bonak/νGpd.lagda.md). Each example uses `refl` to check the first layer, restriction to face zero and the shape of the full frame over terminal fillers. The frame checks reach level 4 for sets and level 5 for groupoids. All these reductions hold for arbitrary arity.
+
+## The construction
+
+A tower stores only its filler families. The prefix `Pre n` contains the first `n` families. The two indices `p` and `k` satisfy `n = p + k`. Extending a frame by one layer increases `p` and decreases `k`, so the prefix stays the same. A painting supplies the remaining layers and the final filler.
+
+A layer contains one painting for each label. Restriction to face zero at label `t` selects the corresponding painting by function application. Restrictions to later faces must also transport the result along a path between frames.
+
+### Coherence of restrictions
+
+A frame coherence pairs the preceding frame coherence with a layer coherence. A painting coherence pairs a layer coherence with the remaining painting coherence. Paths in a Σ-type pair definitionally. For squares, the two composite sides also require a comparison between composing pairs and pairing composites.
+
+The layer coherence uses a hexagon expressing the commutation of three face restrictions. In `νSet`, set truncation fills that hexagon. In `νGpd`, the recursive proof `coh2-frame` supplies it. The next coherence uses a permutahedron, which groupoid truncation fills via `isGroupoid→Cube`.
+
+For each label `t`, `coh2LayerP` transports a painting hexagon across this permutahedron. On the two composite sides, `ΠappCompose` relates composition after evaluation to evaluation after composition. The lemma `ΠappSquare` uses these comparisons to assemble the layer 2-coherence while keeping the frame hexagon fixed.
+
+The six recursive steps correspond to the following proofs in Rocq and Agda.
 
 | coherence | Rocq | this port |
 |---|---|---|
-| coh-frame | `eq_existT_curried` | definitional pairing |
-| coh-painting | `eq_existT_curried_dep` | definitional pairing |
-| coh-layer | `rew_cohLayer_hex` | `cohLayerP` (`Bonak/RewLemmas.agda`) |
-| coh2-frame | `eq_existT_curried_hex` | `Σ≡hex.hex` (`Bonak/GpdLemmas.agda`) |
-| coh2-painting | `eq_existT_curried_hex_dep` | `Σ≡hex.Dep.hexP` (`Bonak/GpdLemmas.agda`) |
-| coh2-layer | `rew_coh2Layer_perm4` | `coh2LayerP` (`Bonak/GpdLemmas.agda`) |
+| coh-frame | [`eq_existT_curried`](https://github.com/artagnon/bonak/blob/dacf471a53454e365cc3f2be6dfb13060d20a14a/theories/Lib/SigT.v#L20) | definitional pairing |
+| coh-painting | [`eq_existT_curried_dep`](https://github.com/artagnon/bonak/blob/dacf471a53454e365cc3f2be6dfb13060d20a14a/theories/Lib/SigT.v#L35) | definitional pairing |
+| coh-layer | [`rew_cohLayer_hex`](https://github.com/artagnon/bonak/blob/dacf471a53454e365cc3f2be6dfb13060d20a14a/theories/%CE%BDSet/Lemmas.v#L128) | [`cohLayerP`](Bonak/Coherence/Hexagon.lagda.md?plain=1#L101) |
+| coh2-frame | [`eq_existT_curried_hex`](https://github.com/artagnon/bonak/blob/dacf471a53454e365cc3f2be6dfb13060d20a14a/theories/%CE%BDGpd/Lemmas.v#L12) | [`Σ≡hex.hex`](Bonak/Coherence/Pairing.lagda.md?plain=1#L132) |
+| coh2-painting | [`eq_existT_curried_hex_dep`](https://github.com/artagnon/bonak/blob/dacf471a53454e365cc3f2be6dfb13060d20a14a/theories/%CE%BDGpd/Lemmas.v#L45) | [`Σ≡hex.Dep.hexP`](Bonak/Coherence/Pairing.lagda.md?plain=1#L166) |
+| coh2-layer | [`rew_coh2Layer_perm4`](https://github.com/artagnon/bonak/blob/dacf471a53454e365cc3f2be6dfb13060d20a14a/theories/%CE%BDGpd/Lemmas.v#L203) | [`coh2LayerP`](Bonak/Coherence/Permutahedron.lagda.md?plain=1#L292) and [`ΠappSquare`](Bonak/Coherence/Application.lagda.md?plain=1#L33) |
 
-At level 2 the single-cell faces and the interior still pair definitionally; the hex lemmas assemble squares whose composite faces are compositions of pairings, and exist because `pairΣCompose` (Rocq's `eq_trans_eq_existT_curried`) is the one Σ≡-composition law that is propositional rather than definitional in Cubical Agda. Each layer lemma takes its frame coherence as a premise. For `cohLayerP` this is a `Hexagon`: the νSet tower supplies it by `isSet→Square`, and the νGpd tower supplies it by `coh2-frame`. For `coh2LayerP` the premise is a `Permutahedron`, a `Cube` between two frame hexagons whose lateral faces paste the six remaining hexagons with naturality squares. The νGpd tower fills this cube with `isGroupoid→Cube`.
+### Agda features
 
-The layer 2-coherence is a pasting of squares, and the cells of the pasting kit correspond to those of the Rocq implementation. A dependent version `fooP` corresponds to `foo_dep`.
-
-| this port | Rocq |
-|---|---|
-| `Hexagon`, `HexagonP` | `hexagonal_coherence`, `hexagonal_coherence_dep` |
-| `Permutahedron` | `permutahedral_coherence` |
-| `squareStack` (infix `∙v`), `squareCompose` (infix `∙h`) | `square_stack`, `square_compose` |
-| `squareChangeSides` | `square_change_sides` |
-| `mapComposeTail` | `map_compose_tail` |
-| `ΠappCompose` | `nth_dpath_trans` |
-| `squareCubeP` | `square_cube_map_dep` |
-| `layerSquare` | `layer_square` |
-| `layerSquareMapP`, `layerSquareNatP` | `layer_square_map_dep`, `layer_square_nat_dep` |
-| `layerSquareMapNatP` | `square_compose_map_dep` of one of each |
-| `ΠappSquare` around `coh2LayerP` | `lmap2_hex_rew_eq` around `rew_coh2Layer_perm4` |
-
-The naturality square of a homotopy (`square_coherence_fill` and its dependent version), the action of a map on a path or on a square (`sigT_map_eq`, `square_map`) and the extensionality of layers (`ext`, `ext2`) are λ-abstractions in Cubical Agda and need no lemma.
-
-Self-contained: everything is built from the builtin cubical primitives collected in `Bonak/Prelude.agda`.
-
-### Agda features used
-
-- `--cubical` — the ambient theory: the coherences are `PathP`s, and the pasting kit and truncation sites are built from `transp`/`hcomp` fillers via `Bonak/Prelude.agda`.
-- `--rewriting` — `Bonak/NatRew` proves `p + zero ≡ p` and `p + suc k ≡ suc (p + k)` and registers them as rewrite rules, making addition definitional on both arguments; this is what lets the prefix formers re-split the same prefix as the tower trades `p` against `k`.
-- `--guardedness` — the full tower `νSets` is a coinductive record (`νSet→`) growing the finite prefixes one filler family at a time.
-- `--termination-depth` — coherence statements mention members a bounded number of dimensions above their own, so the call matrices contain bounded increases; `Bonak/νSet.agda` checks at depth 2 and `Bonak/νGpd.agda` at depth 3.
-
-## Building
-
-We recommend [Agda 2.9.0](https://github.com/agda/agda/releases/tag/v2.9.0) because it includes a [compiler fix](https://github.com/agda/agda/pull/8675) that speeds up the νGpd build.
-
-With Agda installed and `agda` on your `PATH`, run the following from the repository root:
-
-```sh
-agda --version
-make
-```
-
-`make` checks the νSet and νGpd examples and their dependencies. Use `make build-set` or `make build-gpd` to check just one, and `make clean` to remove generated files.
+- `--cubical` supplies dependent paths (`PathP`), transport and composition. The coherences of layers and paintings are dependent paths or squares over frame coherences.
+- `--rewriting` lets [`NatRew`](Bonak/Lib/NatRew.lagda.md) register the proofs of `p + zero ≡ p` and `p + suc k ≡ suc (p + k)` as rewrite rules. These rules let the same prefix typecheck at different splits of its length.
+- `--guardedness` checks the coinductive records `νSet→` and `νGpd→` that extend a prefix one filler family at a time.
+- `--termination-depth` accounts for bounded increases in the dimension argument of recursive calls. The set tower checks at depth 2 and the groupoid tower at depth 3.

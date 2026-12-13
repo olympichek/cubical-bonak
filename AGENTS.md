@@ -7,16 +7,25 @@ branches, build discipline, and writing preferences.
 
 ## Layout
 
-- `Bonak/` — the library: `Prelude`, `NatRew`, the νSet tower
-  (`νSet.agda`), the νGpd storey (`νGpd.agda`) and its pasting kit
-  (`GpdLemmas.agda`).
-- `examples/` — the compute gates. `Examples.agda` instantiates the
-  νSet tower and defines `frame4` (with `SemiSimplicial4` and its
-  point prefix `pt4`); `ExamplesGpd.agda` does the same for νGpd with
-  `frame5`. Printing (normalizing) `frame4` and `frame5` is done here:
-  each normalizes with every dimension argument closed, so the tower's
-  bodies at the lower dimensions must reduce away, which is what makes
-  these files the gates.
+- `Bonak/` — the library, in literate Agda (`.lagda.md`), including
+  the arity-parametric towers `νSet` and `νGpd`.
+- `Bonak/Lib/` — `Prelude` collects the cubical primitives and the
+  h-level lemmas, `LeProp` defines the recursive order and equality
+  on ℕ, and `NatRew` registers the rewrite rules for addition.
+- `Bonak/Coherence/` — both towers use `Pasting` for general cubical
+  operations and `Hexagon` for three-face coherence. `νGpd` also uses
+  `Pairing` for Σ-types, `Application` for Π-types and `Permutahedron`
+  for four-face coherence.
+- `examples/` — the computation checks. `Examples` checks
+  `frame4-shape` for νSet and `ExamplesGpd` checks `frame5-shape` for
+  νGpd. Both use `refl` to check the first layer, restriction to face
+  zero and the full frame over terminal fillers for arbitrary arity.
+- `Everything.agda` — imports both examples, and through them every
+  module of the library. It is the entry point of the typecheck and
+  of the documentation build.
+- `docs/` — the documentation build: `build.py` runs Agda and Pandoc
+  and writes the site to `_build/html`. `docs/README.md` describes the
+  conventions of the literate pages.
 - `agents/probes/` — feasibility probes: small self-contained files
   that isolate one design question each (flag coexistence, `≤`
   transport, the V4 termination and dimension-column experiments).
@@ -63,9 +72,11 @@ branches; port findings back via `agents/notes/PORTING-NOTES.md`.
 
 ## Building and babysitting
 
-- Gates: `agda examples/Examples.agda` (νSet) and
-  `agda examples/ExamplesGpd.agda` (νGpd); `agda --build-library`
-  checks everything. Use Agda 2.9.0 as documented in the README.
+- Gates: `agda Everything.agda` checks the library and both examples,
+  and `python3 docs/build.py` also renders the documentation, as CI
+  does. `agda examples/Examples.lagda.md` (νSet) and
+  `agda examples/ExamplesGpd.lagda.md` (νGpd) check one tower. Use
+  Agda 2.9.0 as documented in the README.
 - Heavy files legitimately spend minutes inside a single definition
   (`mkCohPainting` and the νGpd kit are conversion-bound), with no
   output in between. Do not conclude a check is wedged from silence;
@@ -83,20 +94,22 @@ branches; port findings back via `agents/notes/PORTING-NOTES.md`.
 
 ## Code style
 
-- Code lines may run to ~90 columns; comments stay wrapped at ~72.
+- Code lines may run to ~90 columns; comments inside code blocks
+  stay wrapped at ~72. The prose of a literate page is not
+  hard-wrapped.
   Keep the final arguments of an application on the same line as the
   rest of the call rather than dangling on a short continuation line;
   when an expression must break, break before a subexpression (an
   opening parenthesis starts its own line, as with `(compPathP` in
   νGpd's coh-layer), never after one.
 - Iterated successors are written with the postfix pattern synonyms
-  `_+1` … `_+4` from Bonak.Prelude: `(n +3)`, `(p + k +2)`. They must
+  `_+1` … `_+4` from Bonak.Lib.Prelude: `(n +3)`, `(p + k +2)`. They must
   stay pattern synonyms — a defined function in their place hides the
   constructors from the termination checker's call matrices and the
   mutual blocks stop checking.
 - The bound lemmas are applied with explicit indices
   (`le-trans s r k Hs Hr`, `le-up q k Hq`). The implicit-argument
-  operators `_↕_`/`↑_`/`↓_` in Bonak.LeProp fail inference at tower
+  operators `_↕_`/`↑_`/`↓_` in Bonak.Lib.LeProp fail inference at tower
   call sites: `_≤_` is a defined function, so Agda cannot recover the
   bounds from a proof's type.
 

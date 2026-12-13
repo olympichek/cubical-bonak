@@ -1,0 +1,116 @@
+"""Build the navigable Agda documentation in _build/html."""
+
+import argparse
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import tempfile
+from urllib.parse import quote, unquote
+
+ROOT = Path(__file__).resolve().parents[1]
+DOCS = ROOT / "docs"
+ENTRY = "Everything.agda"
+SOURCES = ("Bonak", "examples")
+
+
+def project_modules():
+    modules = {"Everything": Path(ENTRY)}
+    for directory in SOURCES:
+        for extension in (".lagda.md", ".agda"):
+            for path in (ROOT / directory).rglob(f"*{extension}"):
+                relative = path.relative_to(ROOT).as_posix()
+                name = relative.removesuffix(extension).replace("/", ".")
+                modules[name] = path.relative_to(ROOT)
+    return modules
+
+
+def page_file(name):
+    # Agda percent-encodes module names in the names of its HTML files.
+    return quote(name, safe="") + ".html"
+
+
+def render(markdown, title, output, source=None):
+    command = [
+        "pandoc", f"--defaults={DOCS / 'pandoc.yaml'}",
+        f"--template={DOCS / 'page.html'}", "--css=Agda.css", "--css=reading.css",
+        "--metadata", f"pagetitle={title}", "--output", str(output),
+    ]
+    env = os.environ.copy()
+    if source is not None:
+        env["AGDA_DOC_SOURCE"] = source.as_posix()
+        command.append(f"--lua-filter={DOCS / 'source-links.lua'}")
+        if source.suffix == ".md":
+            command.append(f"--lua-filter={DOCS / 'agda-terms.lua'}")
+    subprocess.run(command, input=markdown, text=True, encoding="utf-8", cwd=ROOT, env=env, check=True)
+
+
+def module_index(modules):
+    lines = ["# Module index", ""]
+    lines.extend(f"- [`{name}`]({quote(page_file(name))})" for name in sorted(modules))
+    return "\n".join(lines)
+
+
+def build(library_file):
+    for tool in ("agda", "pandoc"):
+        if shutil.which(tool) is None:
+            raise SystemExit(f"Install {tool} and make it available on PATH to build the documentation.")
+    build_dir = ROOT / "_build"
+    build_dir.mkdir(exist_ok=True)
+    destination = build_dir / "html"
+    modules = project_modules()
+    with tempfile.TemporaryDirectory(dir=build_dir, prefix="docs-") as temporary:
+        work = Path(temporary)
+        highlighted = work / "highlighted"
+        args = ["agda", "-Werror", "--html", "--html-highlight=code", f"--html-dir={highlighted}"]
+        if library_file:
+            args.append(f"--library-file={library_file}")
+        subprocess.run([*args, ENTRY], cwd=ROOT, check=True)
+
+        site = work / "site"
+        site.mkdir()
+        shutil.copyfile(highlighted / "Agda.css", site / "Agda.css")
+        for asset in ("reading.css", "dependency-licenses.txt"):
+            shutil.copyfile(DOCS / asset, site / asset)
+
+        for path in sorted(highlighted.iterdir()):
+            if path.suffix not in {".md", ".html"}:
+                continue
+            name = unquote(path.stem)
+            content = path.read_text(encoding="utf-8")
+            if path.suffix == ".html":
+                # With code-only highlighting, ordinary Agda modules are HTML fragments.
+                content = f'# `{name}`\n\n<pre class="Agda">{content}</pre>\n'
+            # Agda keeps blank lines before a literate fence inside the highlighted block.
+            content = re.sub(r"\n[ \t\n]+</pre>", "\n</pre>", content)
+            render(content, name, site / page_file(name), modules.get(name))
+
+        for name in modules:
+            if not (site / page_file(name)).is_file():
+                raise SystemExit(f"Missing documentation for {name}. Check the imports in {ENTRY}.")
+        index = ROOT / "README.md"
+        render(index.read_text(encoding="utf-8"), "Cubical Bonak",
+               site / "index.html", index.relative_to(ROOT))
+        guide = DOCS / "README.md"
+        render(guide.read_text(encoding="utf-8"), "Documentation",
+               site / "documentation.html", guide.relative_to(ROOT))
+        render(module_index(modules), "Module index", site / "modules.html")
+
+        # Only replace the previous preview after all pages render successfully.
+        if destination.exists():
+            destination.rename(work / "previous")
+        try:
+            site.rename(destination)
+        except OSError:
+            if (work / "previous").exists():
+                (work / "previous").rename(destination)
+            raise
+    print(f"Generated documentation for {len(modules)} project modules: {destination / 'index.html'}")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--library-file", type=Path, help="use an alternate Agda library registry")
+    options = parser.parse_args()
+    build(options.library_file.resolve() if options.library_file else None)

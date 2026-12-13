@@ -1,15 +1,15 @@
-------------------------------------------------------------------------
--- Bonak.Coherence.Application — evaluation and composition in Π-types.
-------------------------------------------------------------------------
+# Composition in Π-types
 
+```agda
 module Bonak.Coherence.Application where
 
 open import Bonak.Lib.Prelude
 open import Bonak.Coherence.Pasting
+```
 
--- Evaluation at t preserves dependent path composition up to a
--- square. Both paths lie over p ∙ q. The last face evaluates the
--- filler in the function family at t.
+Evaluation of functions at a point `t` commutes with the composition of dependent paths up to a square. `ΠappCompose` relates the composite of the evaluated paths with the evaluation of the composite. Both lie over the same path `p ∙ q`, so the other two sides are constant. The proof composes over `compPath-filler`, and its last face is the filler of the composite of functions, evaluated at `t`.
+
+```agda
 ΠappCompose : {ℓa ℓt ℓq : Level} {A : Set ℓa} {T : Set ℓt}
   (Q : T → A → Set ℓq) (t : T)
   {x y z : A} {p : x ≡ y} {q : y ≡ z}
@@ -25,11 +25,11 @@ open import Bonak.Coherence.Pasting
              ; (i = i1) → β j t
              ; (m = i1) → compPathP-filler {P = λ a → (s : T) → Q s a} α β j i t })
     (α i t)
+```
 
--- Assemble a square of functions from pointwise squares over B.
--- Evaluation preserves the top and bottom paths definitionally.
--- On the two composite sides, ΠappCompose compares the two orders
--- of evaluation and composition over the same base path.
+`ΠappSquare` assembles a square of functions from a square at each point `t`, over a square `B` in the base. Evaluation preserves the two faces that consist of a single path definitionally. On the two composite sides, `ΠappCompose` supplies the comparison.
+
+```agda
 ΠappSquare : {ℓa ℓt ℓq : Level} {A : Set ℓa} {T : Set ℓt}
   (Q : T → A → Set ℓq)
   {x₀ y₀ z₀ x₁ y₁ z₁ : A}
@@ -56,3 +56,4 @@ open import Bonak.Coherence.Pasting
     (λ _ j → topP j t) (λ _ j → botP j t)
     (λ m → ΠappCompose Q t α₀ β₀ m) (λ m → ΠappCompose Q t α₁ β₁ m)
     (pointwise t) i j
+```

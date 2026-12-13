@@ -1,27 +1,14 @@
-------------------------------------------------------------------------
--- Bonak.νGpd — the groupoid storey of the tower, with fillers-only
--- storage, relative (p , k) indices, a checked dimension column, and
--- PathP-shaped coherences.
---
--- What changes at the groupoid level:
---
--- * Frames, layers and paintings are HGpds (gunit / gΣ / gΠ).
--- * The layer coherence can no longer close by square filling in an
---   HSet of frames: the square it needs — the three-face hexagon in
---   Square form — becomes the stored-by-computation 2-coherence
---   `coh2-frame`, and the mutual block grows one more storey:
---   coh2-frame / coh2-layer / coh2-painting, shaped exactly like
---   coh-frame / coh-layer / coh-painting one level up, with squares
---   for paths and dependent squares for dependent paths.
--- * The s = 0 painting 2-coherence is the filler of the layer
---   coherence's square composition (layerSquare),
---   exactly as the r = 0 painting coherence is subst-filler of
---   restr-layer's transport one storey down.
--- * The only truncation site is isGroupoid→Cube inside coh2-layer: the
---   four-face permutahedron cube in the HGpd of frames.
--- * Termination is checked at depth 3 using the dimension column.
-------------------------------------------------------------------------
+# The tower of groupoids
 
+This module repeats the construction of [`Bonak.νSet`](νSet.lagda.md) with groupoids in place of sets. The storage of fillers, the indices and the dimension argument are as described there. The groupoid tower differs as follows.
+
+- Frames, layers and paintings are groupoids, built with `gunit`, `gΣ` and `gΠ`.
+- The layer coherence uses a square of frame coherences, which truncation no longer provides. The square is a member `coh2-frame` of the mutual block, with `coh2-layer` and `coh2-painting`. These 2-coherences are built like the coherences, with squares in place of paths.
+- The painting 2-coherence at `s = 0` is the filler `layerSquare` of the layer coherence, as the painting coherence at `r = 0` is the filler of the transport in `restr-layer`.
+- Truncation is used once, in `coh2-layer`, where `isGroupoid→Cube` fills a cube in the groupoid of frames.
+- The block is accepted with `--termination-depth=3` and rejected at depth 2.
+
+```agda
 {-# OPTIONS --rewriting --termination-depth=3 #-}
 
 module Bonak.νGpd (arity : Set) where
@@ -38,8 +25,6 @@ open import Bonak.Lib.NatRew
 HGpd₀ : Set₁
 HGpd₀ = HGpd lzero
 
--- The no-eta cons cell prevents fieldwise eta-expansion when prefixes are
--- compared.
 record Snoc (A : Set₁) (B : A → Set₁) : Set₁ where
   no-eta-equality; pattern
   constructor _∷_
@@ -47,36 +32,30 @@ record Snoc (A : Set₁) (B : A → Set₁) : Set₁ where
     pre : A
     fil : B pre
 open Snoc public
+```
 
-------------------------------------------------------------------------
--- The block: signatures
-------------------------------------------------------------------------
+## Signatures
 
--- The prefix of fillers, and the filler over one.
+The prefix, fillers, frames, layers, paintings, restrictions and coherences have the signatures of `Bonak.νSet`, with `HGpd₀` in place of `HSet₀`.
+
+```agda
 Pre : ℕ → Set₁
 Fil : (p k : ℕ) (D : Pre (p + k)) → Set₁
 
 Pre zero   = Unit*
 Pre (n +1) = Snoc (Pre n) (Fil n 0)
 
--- frame(p) at dimension p + k, carried as the argument n ~ p + k.
 frame : (n p k : ℕ) .(e : EqN n (p + k)) (D : Pre (p + k)) → HGpd₀
 
--- A filler eats a point of the full frame at any dimension.
 Fil p k D = (m : ℕ) .(f : EqN m (p + k)) → GDom (frame m p k f D) → HGpd₀
 
--- layer(p) at dimension p + k + 1; its dimension argument is its point's.
 layer : (n p k : ℕ) .(e : EqN n (p + k +1)) (D : Pre (p + k +1))
         (d : GDom (frame n p (k +1) e D)) → HGpd₀
 
--- painting(p) at dimension p + k, over the filler E.
 painting : (n p k : ℕ) .(e : EqN n (p + k)) (D : Pre (p + k))
            (E : Fil (p + k) 0 D)
            (d : GDom (frame n p k e D)) → HGpd₀
 
--- The three restrictions: dimension p + k + 1 ↦ dimension p + k along
--- the q-th face (q ≤ k); the dimension argument is the output's,
--- the input's is suc of it.
 restr-frame : (n p k : ℕ) .(e : EqN n (p + k))
               (D : Pre (p + k +1))
               (q : ℕ) .(Hq : q ≤ k) (ε : arity)
@@ -99,8 +78,6 @@ restr-painting : (n p k : ℕ) .(e : EqN n (p + k))
                  → GDom (painting n p k e (pre D) (fil D)
                            (restr-frame n p k e D q Hq ε d))
 
--- The three coherences: the faces q and r commute (r ≤ q ≤ k); the
--- dimension argument is the final output's, two below the point's.
 coh-frame : (n p k : ℕ) .(e : EqN n (p + k))
             (D : Pre (p + k +2))
             (q : ℕ) .(Hq : q ≤ k) (r : ℕ) .(Hr : r ≤ q) (ε ω : arity)
@@ -147,14 +124,13 @@ coh-painting : (n p k : ℕ) .(e : EqN n (p + k))
                  (restr-painting n p k e (pre D) (fil D) r H₂ ω
                     (restr-frame (n +1) p (k +1) e D (q +1) Hq ε d)
                     (restr-painting (n +1) p (k +1) e D E (q +1) Hq ε d c))
+```
 
--- The three 2-coherences: the faces q, r and s commute (s ≤ r ≤ q ≤ k);
--- the dimension argument is the final output's, three below the point's. The
--- 2-dimensional frame coherence is the three-face hexagon in Square
--- form — the square coh-layer's proof consumes, with the s-th face
--- generalized from the layer direction (s = 0) to any s ≤ r: the
--- coherence at the s-restricted point connects, along the s-restriction
--- of the one-level-up coherence, the two conjugation composites.
+The three 2-coherences concern three faces with indices `s ≤ r ≤ q ≤ k`. The dimension argument is that of the result, three below the dimension of the point.
+
+The frame 2-coherence is a `Hexagon`. Each of the three coherences between two of the faces occurs in it twice: once mapped by the restriction along the third face, and once at the point restricted along the third face. Its instance at `s = 0` is the square that the layer coherence uses.
+
+```agda
 coh2-frame : (n p k : ℕ) .(e : EqN n (p + k))
              (D : Pre (p + k +3))
              (q : ℕ) .(Hq : q ≤ k) (r : ℕ) .(Hr : r ≤ q)
@@ -245,11 +221,11 @@ coh2-painting : (n p k : ℕ) .(e : EqN n (p + k))
                   (coh-painting n p k e (pre D) (fil D) r H₂ s Hs ω θ
                      (restr-frame (n +2) p (k +2) e D (q +2) Hq ε d)
                      (restr-painting (n +2) p (k +2) e D E (q +2) Hq ε d c))
+```
 
-------------------------------------------------------------------------
--- The block: definitions
-------------------------------------------------------------------------
+## Definitions
 
+```agda
 frame n zero   k e D = gunit
 frame n (p +1) k e D =
   gΣ (frame n p (k +1) e D) (layer n p k e D)
@@ -280,17 +256,20 @@ restr-painting n p zero   e D        E (q +1) ()
 restr-painting n p (k +1) e (D ∷ E₁) E (q +1) Hq ε d (l , c) =
   restr-layer n p k e (D ∷ E₁) q Hq ε d l ,
   restr-painting n (p +1) k e (D ∷ E₁) E q Hq ε (d , l) c
+```
 
--- Lambda-bound interval directions let path abstraction check the
--- boundaries of the coherence clauses.
+The clauses of the coherences bind their interval variables with a λ on the right-hand side. As clause patterns, these variables would trigger Agda’s boundary check for clauses, which normalizes the whole right-hand side at every face.
+
+```agda
 coh-frame n zero   k e D q Hq r Hr ε ω d       = refl
 coh-frame n (p +1) k e D q Hq r Hr ε ω (d , l) = λ i →
   coh-frame n p (k +1) e D (q +1) Hq (r +1) Hr ε ω d i ,
   coh-layer n p k e D q Hq r Hr ε ω d l i
+```
 
--- The layer coherence closes with the s = 0 instance of the
--- 2-dimensional frame coherence because frames are groupoids rather than
--- sets.
+The layer coherence takes its square of frame coherences from `coh2-frame` at `s = 0`.
+
+```agda
 coh-layer zero   p k ()
 coh-layer (n +1) p k e P₃@(P₂@(P₁@(D ∷ E₁) ∷ E₂) ∷ E₃)
           q Hq r Hr ε ω d l = λ i θ →
@@ -301,16 +280,11 @@ coh-layer (n +1) p k e P₃@(P₂@(P₁@(D ∷ E₁) ∷ E₂) ∷ E₃)
     {G = restr-painting n p k e P₁ E₂ r (le-trans r q k Hr Hq) ω}
     (coh-painting n p k e P₂ E₃ q Hq r Hr ε ω _ (l θ))
     (coh2-frame n p k e P₃ q Hq r Hr 0 tt ε ω θ d) i
+```
 
--- The painting coherence. With Π-layers the r = 0 case is the filler
--- of restr-layer's transport (both endpoints reduce to the same
--- restr-painting composite, one transported); the r , q ≥ 1 case pairs
--- the layer coherence with the recursive painting coherence — the pair
--- path is the clause coh-frame unfolds to, so the alignment holds by
--- clause unfolding rather than by a stored-term discipline.
--- Without eta on the prefix the r = 0 reduction (`restr-painting … 0`
--- ↦ `l ω`) fires only when the prefix is a constructor, so this
--- clause has to match it even though the proof does not use it.
+The painting coherence is proved as in `Bonak.νSet`.
+
+```agda
 coh-painting n p k      e P@((D ∷ E₁) ∷ E₂) E q      Hq zero   Hr ε ω d (l , c) =
   subst-filler (λ x → GDom (painting n p k e D E₁ x))
     (coh-frame n p k e P q Hq 0 tt ε ω d)
@@ -321,19 +295,21 @@ coh-painting n p zero   e D                 E (q +1) ()
 coh-painting n p (k +1) e P@((D ∷ E₁) ∷ E₂) E (q +1) Hq (r +1) Hr ε ω d (l , c) = λ i →
   coh-layer n p k e P q Hq r Hr ε ω d l i ,
   coh-painting n (p +1) k e P E q Hq r Hr ε ω (d , l) c i
+```
 
--- The frame 2-coherence. At suc p the single-cell faces and the
--- interior pair componentwise; the two composite faces are assembled
--- by the decomposition lemma Σ≡hex.hex from the square of first
--- components and the layer 2-coherence over it.
+The frame 2-coherence at `p +1` pairs the frame 2-coherence at `p` with the layer 2-coherence over it. The two faces that consist of a single path pair definitionally, and `Σ≡hex.hex` adjusts the two composite sides.
+
+```agda
 coh2-frame n zero   k e D q Hq r Hr s Hs ε ω θ d       = λ _ _ → tt
 coh2-frame n (p +1) k e D q Hq r Hr s Hs ε ω θ (d , l) = λ i j →
   Σ≡hex.hex
     (coh2-frame n p (k +1) e D (q +1) Hq (r +1) Hr (s +1) Hs ε ω θ d)
     (coh2-layer n p k e D q Hq r Hr s Hs ε ω θ d l) i j
+```
 
--- ΠappSquare assembles the pointwise layer coherences, keeping
--- the frame hexagon B fixed as it adjusts the two composite sides.
+The layer 2-coherence is proved at each label `θ'`. There `coh2LayerP` transports the painting 2-coherence across a cube of frames, which `isGroupoid→Cube` fills. `ΠappSquare` then assembles these squares into a square of functions over the frame hexagon `B`.
+
+```agda
 coh2-layer zero   p k ()
 coh2-layer (n +1) p k e P₄@(P₃@(P₂@(P₁@(D ∷ E₁) ∷ E₂) ∷ E₃) ∷ E₄)
            q Hq r Hr s Hs ε ω θ d l =
@@ -369,10 +345,11 @@ coh2-layer (n +1) p k e P₄@(P₃@(P₂@(P₁@(D ∷ E₁) ∷ E₂) ∷ E₃) 
   in
   ΠappSquare (λ t y → P (w t y)) B λ θ' →
     Layer.coh2LayerP θ' (Layer.fillPermutahedron θ' fillCube)
+```
 
--- The painting 2-coherence. The s = 0 case is the filler of the layer
--- coherence's square composition; the s, r, q ≥ 1 case at suc k pairs
--- the layer 2-coherence with the recursive painting 2-coherence.
+The painting 2-coherence at `s = 0` is the filler `layerSquare` of the layer coherence. For positive `q`, `r` and `s`, `Σ≡hex.Dep.hexP` pairs the layer 2-coherence with the painting 2-coherence at the next layer.
+
+```agda
 coh2-painting n p k      e P₃@(P₂@(P₁@(D ∷ E₁) ∷ E₂) ∷ E₃) E
               q Hq r Hr zero Hs ε ω θ d (l , c) =
   layerSquare
@@ -392,22 +369,16 @@ coh2-painting n p (k +1) e P@(((D ∷ E₁) ∷ E₂) ∷ E₃) E
     {M = λ x → GDom (painting n (p +1) k e D E₁ x)}
     (coh2-layer n p k e P q Hq r Hr s Hs ε ω θ d l)
     (coh2-painting n (p +1) k e P E q Hq r Hr s Hs ε ω θ (d , l) c) i j
+```
 
-------------------------------------------------------------------------
--- The tower
-------------------------------------------------------------------------
+## The tower
 
--- The full frame at dimension n: the one whose index is the length,
--- at the dimension that IS the length.
+The full frame, the prefix `PreAt` and the coinductive tower are defined as in `Bonak.νSet`.
+
+```agda
 fullframe : {n : ℕ} (D : Pre n) → HGpd₀
 fullframe {n} D = frame n n 0 (eqN-refl n) D
 
--- The prefix with every filler at its own dimension: the filler at
--- level n eats a point of the full frame at dimension n only. `PreAt`
--- is a nested Σ, which has eta, and `toPre` goes through projections,
--- so the image of a variable is in constructor form and the members
--- of the block reduce on it: `PreAt n` at a numeral n normalizes to
--- the types of the n fillers over their unfolded frames.
 PreAt : ℕ → Set₁
 toPre : (n : ℕ) → PreAt n → Pre n
 
@@ -428,3 +399,4 @@ open νGpd→ public
 
 νGpds : Set₁
 νGpds = νGpd→ 0 tt*
+```

@@ -1,0 +1,24 @@
+# Documentation
+
+The [project README](../README.md) is the site homepage. The build starts from the [`Everything` module](../Everything.agda), whose imports reach both examples and every module of the library. Agda checks the code blocks and links identifiers to their definitions. Pandoc renders each module’s prose and checked code on one page. The site also includes an alphabetical module index and pages for Agda’s built-in modules.
+
+## Literate Agda pages
+
+Each `.lagda.md` file follows a construction through its definitions and proofs. Agda reads the fenced `agda` blocks in order. A module can span several blocks because the code keeps its indentation across the intervening prose.
+
+Write Agda identifiers in backticks. The site links each name to the declaration that the checked code on the same page identifies. A qualified use such as `Σ≡hex.hex` also supplies a target for the short name `hex`. A link to a line of a source file, such as ``[`cohLayerP`](../Bonak/Coherence/Hexagon.lagda.md?plain=1#L101)``, becomes a link to the declaration on that line, and must be updated when the line moves. Mathematical notation uses LaTeX between single dollar signs, which Pandoc renders as MathML.
+
+## Local preview
+
+From the repository root, the first command builds the site in `_build/html`. The second serves it at `http://localhost:8000/`.
+
+```sh
+python3 docs/build.py
+python3 -m http.server --bind 127.0.0.1 --directory _build/html 8000
+```
+
+To use an alternate Agda library registry, pass `--library-file PATH` to the build script.
+
+## GitHub Pages
+
+GitHub Actions checks the library and builds the site on pushes and pull requests. Successful builds on `main` publish the documentation to [GitHub Pages](https://olympichek.github.io/cubical-bonak/).
