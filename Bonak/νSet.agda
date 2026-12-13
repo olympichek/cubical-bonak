@@ -39,8 +39,8 @@
 -- paths, the Π-layer step is definitional (a PathP of functions is a
 -- function into PathPs), the r = 0 painting coherence is the filler of
 -- restr-layer's transport, and the layer coherence is closed by one
--- square filling in the HSet of frames (Bonak.RewLemmas'
--- cohLayerP). restr-layer still transports values along the
+-- square filling in the HSet of frames (cohLayerP).
+-- restr-layer still transports values along the
 -- r = 0 frame coherence — the transport moves to the term level, where
 -- fillers connect it to the untransported side.
 --
@@ -95,7 +95,8 @@ module Bonak.νSet (arity : Set) where
 
 open import Bonak.Prelude
 open import Bonak.LeProp
-open import Bonak.RewLemmas
+open import Bonak.Coherence.Pasting using (subst-filler; isSet→Square)
+open import Bonak.Coherence.Hexagon using (cohLayerP)
 open import Bonak.NatRew
 
 HSet₀ : Set₁
@@ -226,7 +227,7 @@ coh-painting : (n p k : ℕ) .(e : EqN n (p + k))
 
 frame n zero   k e D = hunit
 frame n (p +1) k e D =
-  hΣ (frame n p (k +1) e D) (λ d → layer n p k e D d)
+  hΣ (frame n p (k +1) e D) (layer n p k e D)
 
 -- The prefix is matched, not projected, and the dimension is peeled in step
 -- with it: the components live one dimension — one suc — below.
@@ -269,14 +270,11 @@ coh-frame n (p +1) k e D q Hq r Hr ε ω (d , l) = λ i →
 -- painting coherence as the connecting PathP and the 2-dimensional
 -- frame coherence a free Square (frames are HSets).
 coh-layer zero   p k ()
-coh-layer (n +1) p k e (((D ∷ E₁) ∷ E₂) ∷ E₃) q Hq r Hr ε ω d l = λ i θ →
+coh-layer (n +1) p k e P₃@(P₂@(P₁@(D ∷ E₁) ∷ E₂) ∷ E₃)
+          q Hq r Hr ε ω d l = λ i θ →
   let
-    P₁ = D ∷ E₁
-    P₂ = P₁ ∷ E₂
-    P₃ = P₂ ∷ E₃
     H₁ = le-trans r q (k +1) Hr (le-up q k Hq)
     H₂ = le-trans r q k Hr Hq
-    b = restr-frame (n +2) p (k +2) e P₃ 0 tt θ d
   in
   cohLayerP
     {P = λ x → Dom (painting n p k e D E₁ x)}
@@ -290,7 +288,7 @@ coh-layer (n +1) p k e (((D ∷ E₁) ∷ E₂) ∷ E₃) q Hq r Hr ε ω d l = 
             (restr-frame (n +2) p (k +2) e P₃ (r +1) H₁ ω d)}
     {D1 = coh-frame n p k e P₂ r H₂ 0 tt ω θ
             (restr-frame (n +2) p (k +2) e P₃ (q +2) Hq ε d)}
-    (coh-painting n p k e P₂ E₃ q Hq r Hr ε ω b (l θ))
+    (coh-painting n p k e P₂ E₃ q Hq r Hr ε ω _ (l θ))
     (isSet→Square (isSetDom (frame n p k e D)) _ _ _ _) i
 
 -- The painting coherence. With Π-layers the r = 0 case is the filler

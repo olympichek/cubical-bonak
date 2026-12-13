@@ -14,7 +14,7 @@
 --   coh-frame / coh-layer / coh-painting one level up, with squares
 --   for paths and dependent squares for dependent paths.
 -- * The s = 0 painting 2-coherence is the filler of the layer
---   coherence's square composition (Bonak.GpdLemmas' layerSquare),
+--   coherence's square composition (layerSquare),
 --   exactly as the r = 0 painting coherence is subst-filler of
 --   restr-layer's transport one storey down.
 -- * The only truncation site is isGroupoid→Cube inside coh2-layer: the
@@ -28,8 +28,11 @@ module Bonak.νGpd (arity : Set) where
 
 open import Bonak.Prelude
 open import Bonak.LeProp
-open import Bonak.RewLemmas
-open import Bonak.GpdLemmas
+open import Bonak.Coherence.Pasting using (subst-filler; isGroupoid→Cube)
+open import Bonak.Coherence.Application using (ΠappSquare)
+open import Bonak.Coherence.Pairing using (module Σ≡hex)
+open import Bonak.Coherence.Hexagon using (Hexagon; HexagonP; cohLayerP; layerSquare)
+open import Bonak.Coherence.Permutahedron using (module LayerCoherence)
 open import Bonak.NatRew
 
 HGpd₀ : Set₁
@@ -249,7 +252,7 @@ coh2-painting : (n p k : ℕ) .(e : EqN n (p + k))
 
 frame n zero   k e D = gunit
 frame n (p +1) k e D =
-  gΣ (frame n p (k +1) e D) (λ d → layer n p k e D d)
+  gΣ (frame n p (k +1) e D) (layer n p k e D)
 
 layer zero   p k ()
 layer (n +1) p k e (D ∷ E) d =
@@ -289,20 +292,14 @@ coh-frame n (p +1) k e D q Hq r Hr ε ω (d , l) = λ i →
 -- 2-dimensional frame coherence because frames are groupoids rather than
 -- sets.
 coh-layer zero   p k ()
-coh-layer (n +1) p k e (((D ∷ E₁) ∷ E₂) ∷ E₃) q Hq r Hr ε ω d l = λ i θ →
-  let
-    P₁ = D ∷ E₁
-    P₂ = P₁ ∷ E₂
-    P₃ = P₂ ∷ E₃
-    H₂ = le-trans r q k Hr Hq
-    b = restr-frame (n +2) p (k +2) e P₃ 0 tt θ d
-  in
+coh-layer (n +1) p k e P₃@(P₂@(P₁@(D ∷ E₁) ∷ E₂) ∷ E₃)
+          q Hq r Hr ε ω d l = λ i θ →
   cohLayerP
     {P = λ x → GDom (painting n p k e D E₁ x)}
     {rf0 = restr-frame n p k e P₁ 0 tt θ}
     {F = restr-painting n p k e P₁ E₂ q Hq ε}
-    {G = restr-painting n p k e P₁ E₂ r H₂ ω}
-    (coh-painting n p k e P₂ E₃ q Hq r Hr ε ω b (l θ))
+    {G = restr-painting n p k e P₁ E₂ r (le-trans r q k Hr Hq) ω}
+    (coh-painting n p k e P₂ E₃ q Hq r Hr ε ω _ (l θ))
     (coh2-frame n p k e P₃ q Hq r Hr 0 tt ε ω θ d) i
 
 -- The painting coherence. With Π-layers the r = 0 case is the filler
@@ -335,84 +332,55 @@ coh2-frame n (p +1) k e D q Hq r Hr s Hs ε ω θ (d , l) = λ i j →
     (coh2-frame n p (k +1) e D (q +1) Hq (r +1) Hr (s +1) Hs ε ω θ d)
     (coh2-layer n p k e D q Hq r Hr s Hs ε ω θ d l) i j
 
--- The layer 2-coherence: the four-face permutahedron. Pointwise in
--- θ', the goal square is the coh2-painting premise at the
--- θ'-restricted point, transported over the isGroupoid→Cube interior
--- (the storey's one truncation site) along four lateral squares.
--- coh2LayerP assembles them from the frame 2-coherences and painting
--- coherences of six layer squares.
--- The goal's composite faces are Π-valued composites applied at θ',
--- and comp in a Π-type evaluates through the function direction, so
--- coh2LayerP has the pointwise composites as side faces, over the base
--- Π.base, and Π.closeP carries it — base and fiber together — to the
--- goal's applied composites.
+-- ΠappSquare assembles the pointwise layer coherences, keeping
+-- the frame hexagon B fixed as it adjusts the two composite sides.
 coh2-layer zero   p k ()
-coh2-layer (n +1) p k e P₄@((((D ∷ E₁) ∷ E₂) ∷ E₃) ∷ E₄)
-           q Hq r Hr s Hs ε ω θ d l = λ i j θ' →
+coh2-layer (n +1) p k e P₄@(P₃@(P₂@(P₁@(D ∷ E₁) ∷ E₂) ∷ E₃) ∷ E₄)
+           q Hq r Hr s Hs ε ω θ d l =
   let
-    P₁ = D ∷ E₁
-    P₂ = P₁ ∷ E₂
-    P₃ = P₂ ∷ E₃
     H₁ = le-trans r q (k +1) Hr (le-up q k Hq)
     H₂ = le-trans r q k Hr Hq
     HsHr = le-trans s r q Hs Hr
     HsB = le-trans s r k Hs H₂
-    Hs↑ = le-up s q HsHr
-    P' : GDom (frame n p k e D) → Set
-    P' x = GDom (painting n p k e D E₁ x)
+    P = λ x → GDom (painting n p k e D E₁ x)
+    w = restr-frame n p k e P₁ 0 tt
     lowerHex = coh2-frame n p k e P₃
     upperHex = coh2-frame (n +1) p (k +1) e P₄
-    -- the Π-valued factors of the goal's two composite faces, and the
-    -- goal base
-    Rθ = λ y t → restr-frame n p k e P₁ 0 tt t y
-    module Π = ΠappSquare {P = P'} Rθ θ'
-      (λ ii → restr-layer (n +1) p k e P₂ q Hq ε _
-                (coh-layer (n +2) p (k +1) e P₄ r H₁ s Hs ω θ d l ii))
-      (coh-layer (n +1) p k e P₃ q Hq s HsHr ε θ _ _)
-      (λ ii → restr-layer (n +1) p k e P₂ r H₂ ω _
-                (coh-layer (n +2) p (k +1) e P₄ (q +1) Hq s Hs↑ ε θ d l ii))
-      (coh-layer (n +1) p k e P₃ r H₂ s Hs ω θ _ _)
-      (λ ii jj → Rθ (upperHex (q +1) Hq (r +1) Hr (s +1) Hs ε ω θ d ii jj) θ')
-    module Layer = LayerCoherence Rθ θ'
+    B = upperHex (q +1) Hq (r +1) Hr (s +1) Hs ε ω θ d
+    module Layer (θ' : arity) = LayerCoherence (w θ')
       (coh-frame n p k e P₂ q Hq 0 tt ε θ')
       (coh-frame n p k e P₂ r H₂ 0 tt ω θ')
       (coh-frame n p k e P₂ s HsB 0 tt θ θ')
       (lowerHex q Hq r Hr 0 tt ε ω θ' _)
       (upperHex (q +1) Hq (r +1) Hr 0 tt ε ω θ' d)
       (upperHex r H₁ s Hs 0 tt ω θ θ' d)
-      (upperHex (q +1) Hq s Hs↑ 0 tt ε θ θ' d)
+      (upperHex (q +1) Hq s (le-up s q HsHr) 0 tt ε θ θ' d)
       (lowerHex q Hq s HsHr 0 tt ε θ θ' _)
       (lowerHex r H₂ s Hs 0 tt ω θ θ' _)
-      {P = P'}
+      {P = P}
       (restr-painting n p k e P₁ E₂ q Hq ε)
       (restr-painting n p k e P₁ E₂ r H₂ ω)
       (restr-painting n p k e P₁ E₂ s HsB θ)
       (coh-painting n p k e P₂ E₃ q Hq r Hr ε ω)
       (coh-painting n p k e P₂ E₃ q Hq s HsHr ε θ)
       (coh-painting n p k e P₂ E₃ r H₂ s Hs ω θ)
-      (coh2-painting n p k e P₃ E₄ q Hq r Hr s Hs ε ω θ _ (l θ')) Π.base
-    cell = Layer.fillPermutahedron (isGroupoid→Cube (isGroupoidDom (frame n p k e D)))
+      (coh2-painting n p k e P₃ E₄ q Hq r Hr s Hs ε ω θ _ (l θ')) B
+    fillCube = isGroupoid→Cube (isGroupoidDom (frame n p k e D))
   in
-  Π.closeP (Layer.coh2LayerP cell) i j
+  ΠappSquare (λ t y → P (w t y)) B λ θ' →
+    Layer.coh2LayerP θ' (Layer.fillPermutahedron θ' fillCube)
 
 -- The painting 2-coherence. The s = 0 case is the filler of the layer
 -- coherence's square composition; the s, r, q ≥ 1 case at suc k pairs
 -- the layer 2-coherence with the recursive painting 2-coherence.
-coh2-painting n p k      e (((D ∷ E₁) ∷ E₂) ∷ E₃) E
+coh2-painting n p k      e P₃@(P₂@(P₁@(D ∷ E₁) ∷ E₂) ∷ E₃) E
               q Hq r Hr zero Hs ε ω θ d (l , c) =
-  let
-    P₁ = D ∷ E₁
-    P₂ = P₁ ∷ E₂
-    P₃ = P₂ ∷ E₃
-    H₂ = le-trans r q k Hr Hq
-    b = restr-frame (n +2) p (k +2) e P₃ 0 tt θ d
-  in
   layerSquare
     {P = λ x → GDom (painting n p k e D E₁ x)}
     {rf0 = restr-frame n p k e P₁ 0 tt θ}
     {F = restr-painting n p k e P₁ E₂ q Hq ε}
-    {G = restr-painting n p k e P₁ E₂ r H₂ ω}
-    (coh-painting n p k e P₂ E₃ q Hq r Hr ε ω b (l θ))
+    {G = restr-painting n p k e P₁ E₂ r (le-trans r q k Hr Hq) ω}
+    (coh-painting n p k e P₂ E₃ q Hq r Hr ε ω _ (l θ))
     (coh2-frame n p k e P₃ q Hq r Hr 0 tt ε ω θ d)
 
 coh2-painting n p k      e D E q      Hq zero   Hr (s +1) ()
@@ -421,7 +389,6 @@ coh2-painting n p zero   e D E (q +1) ()
 coh2-painting n p (k +1) e P@(((D ∷ E₁) ∷ E₂) ∷ E₃) E
               (q +1) Hq (r +1) Hr (s +1) Hs ε ω θ d (l , c) = λ i j →
   Σ≡hex.Dep.hexP
-    {B = λ d' → GDom (layer n p k e D d')}
     {M = λ x → GDom (painting n (p +1) k e D E₁ x)}
     (coh2-layer n p k e P q Hq r Hr s Hs ε ω θ d l)
     (coh2-painting n (p +1) k e P E q Hq r Hr s Hs ε ω θ (d , l) c) i j

@@ -1,9 +1,3 @@
-------------------------------------------------------------------------
--- examples.Examples — the νSet gate: instantiations and the level-4
--- example. The prefix `SemiSimplicial4` has its fillers at fixed
--- dimensions, so it normalizes to their types over unfolded frames.
-------------------------------------------------------------------------
-
 {-# OPTIONS --rewriting #-}
 
 module examples.Examples where
@@ -27,4 +21,34 @@ SemiCubical = Cubes.νSets
 SemiSimplicial4 : Set₁
 SemiSimplicial4 = Simplicial.PreAt 4
 
--- _ = {! SemiSimplicial4 !}
+-- Restriction to face zero selects the component at the given label.
+module _ (T : Set) where
+  open Bonak.νSet T
+
+  module _ (A : HSet₀) (V : (T → Dom A) → HSet₀) where
+    private
+      D = toPre 2 ((tt* , λ _ → A) , λ d → V (snd d))
+
+    first-layer : Dom (layer 2 0 1 tt D tt) ≡ (T → Σ[ a ∈ (T → Dom A) ] Dom (V a))
+    first-layer = refl
+
+    face-zero : (t : T) (a : T → Dom A) (v : Dom (V a))
+      → restr-painting 0 0 0 tt (pre D) (fil D) 0 tt t tt (a , v) ≡ a t
+    face-zero t a v = refl
+
+  private
+    point : (n : ℕ) → PreAt n
+    point zero = tt*
+    point (suc n) = point n , λ _ → hunit
+
+    -- One painting per label, followed by the remaining painting.
+    tree : ℕ → Set
+    tree zero = ⊤
+    tree (suc k) = (T → tree k) × tree k
+
+  frame4 : Set
+  frame4 = Dom (fullframe (toPre 4 (point 4)))
+
+  frame4-shape : frame4 ≡
+    ((((⊤ × (T → tree 3)) × (T → tree 2)) × (T → tree 1)) × (T → tree 0))
+  frame4-shape = refl
