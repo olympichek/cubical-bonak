@@ -107,11 +107,12 @@ branches; port findings back via `agents/notes/PORTING-NOTES.md`.
   stay pattern synonyms — a defined function in their place hides the
   constructors from the termination checker's call matrices and the
   mutual blocks stop checking.
-- The bound lemmas are applied with explicit indices
-  (`le-trans s r k Hs Hr`, `le-up q k Hq`). The implicit-argument
-  operators `_↕_`/`↑_`/`↓_` in Bonak.Lib.LeProp fail inference at tower
-  call sites: `_≤_` is a defined function, so Agda cannot recover the
-  bounds from a proof's type.
+- Bounds are combined with the operators `_↕_`, `↑_` and `↓_` of
+  Bonak.Lib.LeProp, as in `Hr ↕ ↑ Hq`. Agda infers their implicit
+  numbers from the types of the proofs because `_≤_` carries the
+  pragma `INJECTIVE_FOR_INFERENCE`. A module that uses the operators
+  must set `--no-require-unique-meta-solutions`; without it the
+  numbers stay unsolved.
 
 ## Writing preferences
 

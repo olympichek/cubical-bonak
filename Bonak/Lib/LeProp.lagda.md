@@ -20,12 +20,14 @@ zero  ≤ m     = ⊤
 suc n ≤ zero  = ⊥
 suc n ≤ suc m = n ≤ m
 
+{-# INJECTIVE_FOR_INFERENCE _≤_ #-}
+
 leR-refl : {n : ℕ} → n ≤ n
 leR-refl {zero}  = tt
 leR-refl {suc n} = leR-refl {n}
 ```
 
-The transitivity and weakening lemmas take the numbers explicitly. Because `_≤_` is a defined function, Agda cannot infer them from the type of a proof.
+The transitivity and weakening lemmas recurse on the numbers, which they take explicitly.
 
 ```agda
 le-trans : (n m p : ℕ) → .(n ≤ m) → .(m ≤ p) → n ≤ p
@@ -45,18 +47,18 @@ le-down (suc n) zero    ()
 le-down (suc n) (suc m) h = le-down n m h
 ```
 
-The infix forms leave the numbers implicit, for use where the context determines them.
+The operators leave the numbers implicit, as in `Hr ↕ ↑ Hq`. Because `_≤_` is a defined function, Agda does not by default infer the numbers from the type of a proof. The pragma `INJECTIVE_FOR_INFERENCE` above lets it do so in a module that sets `--no-require-unique-meta-solutions`. The inferred numbers are not the only solution, since `suc n ≤ suc m` and `n ≤ m` are the same type, but every solution gives a proof of that type, and the proofs are irrelevant.
 
 ```agda
 infixl 45 _↕_
 _↕_ : {n m p : ℕ} → .(n ≤ m) → .(m ≤ p) → n ≤ p
 _↕_ {n} {m} {p} h g = le-trans n m p h g
 
-infix 40 ↑_
+infix 50 ↑_
 ↑_ : {n m : ℕ} → .(n ≤ m) → n ≤ suc m
 ↑_ {n} {m} h = le-up n m h
 
-infix 40 ↓_
+infix 50 ↓_
 ↓_ : {n m : ℕ} → .(suc n ≤ m) → n ≤ m
 ↓_ {n} {m} h = le-down n m h
 ```

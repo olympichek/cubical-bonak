@@ -55,5 +55,6 @@ The six recursive steps correspond to the following proofs in Rocq and Agda.
 
 - `--cubical` supplies dependent paths (`PathP`), transport and composition. The coherences of layers and paintings are dependent paths or squares over frame coherences.
 - `--rewriting` lets [`NatRew`](Bonak/Lib/NatRew.lagda.md) register the proofs of `p + zero ≡ p` and `p + suc k ≡ suc (p + k)` as rewrite rules. These rules let the same prefix typecheck at different splits of its length.
+- `--no-require-unique-meta-solutions` lets Agda infer the numbers in a bound such as `Hr ↕ ↑ Hq` from the types of the proofs. The order [`_≤_`](Bonak/Lib/LeProp.lagda.md) is a recursive function, marked `INJECTIVE_FOR_INFERENCE` for this purpose.
 - `--guardedness` checks the coinductive records `νSet→` and `νGpd→` that extend a prefix one filler family at a time.
 - `--termination-depth` accounts for bounded increases in the dimension argument of recursive calls. The set tower checks at depth 2 and the groupoid tower at depth 3.

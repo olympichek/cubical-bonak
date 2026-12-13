@@ -27,7 +27,7 @@ Because the types mention these higher dimensions, some calls in the block pass 
 The proof of `EqN` has no computational content. Since `EqN (suc n) (suc m)` reduces to `EqN n m`, the same proof serves at every dimension in a type. It closes the clauses at dimension zero of the three definitions that match the dimension, `layer`, `restr-layer` and `coh-layer`. It also restricts a filler to frames of the right dimension, since at any other dimension it is a proof of `⊥`. Every other definition passes the dimension along as a determined term, so at a numeral dimension all dimension arguments reduce away.
 
 ```agda
-{-# OPTIONS --rewriting --termination-depth=2 #-}
+{-# OPTIONS --rewriting --no-require-unique-meta-solutions --termination-depth=2 #-}
 
 module Bonak.νSet (arity : Set) where
 
@@ -126,9 +126,8 @@ coh-frame : (n p k : ℕ) .(e : EqN n (p + k))
             (q : ℕ) .(Hq : q ≤ k) (r : ℕ) .(Hr : r ≤ q) (ε ω : arity)
             (d : Dom (frame (n +2) p (k +2) e D))
             → restr-frame n p k e (pre D) q Hq ε
-                (restr-frame (n +1) p (k +1) e D r
-                   (le-trans r q (k +1) Hr (le-up q k Hq)) ω d)
-              ≡ restr-frame n p k e (pre D) r (le-trans r q k Hr Hq) ω
+                (restr-frame (n +1) p (k +1) e D r (Hr ↕ ↑ Hq) ω d)
+              ≡ restr-frame n p k e (pre D) r (Hr ↕ Hq) ω
                   (restr-frame (n +1) p (k +1) e D (q +1) Hq ε d)
 
 coh-layer : (n p k : ℕ) .(e : EqN n (p + k +1))
@@ -139,11 +138,9 @@ coh-layer : (n p k : ℕ) .(e : EqN n (p + k +1))
             → PathP (λ i → Dom (layer n p k e (pre (pre D))
                        (coh-frame n p (k +1) e D (q +1) Hq (r +1) Hr ε ω d i)))
                 (restr-layer n p k e (pre D) q Hq ε
-                   (restr-frame (n +1) p (k +2) e D (r +1)
-                      (le-trans r q (k +1) Hr (le-up q k Hq)) ω d)
-                   (restr-layer (n +1) p (k +1) e D r
-                      (le-trans r q (k +1) Hr (le-up q k Hq)) ω d l))
-                (restr-layer n p k e (pre D) r (le-trans r q k Hr Hq) ω
+                   (restr-frame (n +1) p (k +2) e D (r +1) (Hr ↕ ↑ Hq) ω d)
+                   (restr-layer (n +1) p (k +1) e D r (Hr ↕ ↑ Hq) ω d l))
+                (restr-layer n p k e (pre D) r (Hr ↕ Hq) ω
                    (restr-frame (n +1) p (k +2) e D (q +2) Hq ε d)
                    (restr-layer (n +1) p (k +1) e D (q +1) Hq ε d l))
 
@@ -156,12 +153,9 @@ coh-painting : (n p k : ℕ) .(e : EqN n (p + k))
                → PathP (λ i → Dom (painting n p k e (pre (pre D)) (fil (pre D))
                           (coh-frame n p k e D q Hq r Hr ε ω d i)))
                    (restr-painting n p k e (pre D) (fil D) q Hq ε
-                      (restr-frame (n +1) p (k +1) e D r
-                         (le-trans r q (k +1) Hr (le-up q k Hq)) ω d)
-                      (restr-painting (n +1) p (k +1) e D E r
-                         (le-trans r q (k +1) Hr (le-up q k Hq)) ω d c))
-                   (restr-painting n p k e (pre D) (fil D) r
-                      (le-trans r q k Hr Hq) ω
+                      (restr-frame (n +1) p (k +1) e D r (Hr ↕ ↑ Hq) ω d)
+                      (restr-painting (n +1) p (k +1) e D E r (Hr ↕ ↑ Hq) ω d c))
+                   (restr-painting n p k e (pre D) (fil D) r (Hr ↕ Hq) ω
                       (restr-frame (n +1) p (k +1) e D (q +1) Hq ε d)
                       (restr-painting (n +1) p (k +1) e D E (q +1) Hq ε d c))
 ```
@@ -216,21 +210,17 @@ The layer coherence is proved at each label `θ`. Its two sides are the transpor
 coh-layer zero   p k ()
 coh-layer (n +1) p k e P₃@(P₂@(P₁@(D ∷ E₁) ∷ E₂) ∷ E₃)
           q Hq r Hr ε ω d l = λ i θ →
-  let
-    H₁ = le-trans r q (k +1) Hr (le-up q k Hq)
-    H₂ = le-trans r q k Hr Hq
-  in
   cohLayerP
     {P = λ x → Dom (painting n p k e D E₁ x)}
     {rf0 = restr-frame n p k e P₁ 0 tt θ}
     {F = restr-painting n p k e P₁ E₂ q Hq ε}
-    {G = restr-painting n p k e P₁ E₂ r H₂ ω}
+    {G = restr-painting n p k e P₁ E₂ r (Hr ↕ Hq) ω}
     {E1 = coh-frame (n +1) p (k +1) e P₃ (q +1) Hq (r +1) Hr ε ω d}
-    {C2 = coh-frame (n +1) p (k +1) e P₃ r H₁ 0 tt ω θ d}
+    {C2 = coh-frame (n +1) p (k +1) e P₃ r (Hr ↕ ↑ Hq) 0 tt ω θ d}
     {D2 = coh-frame (n +1) p (k +1) e P₃ (q +1) Hq 0 tt ε θ d}
     {C1 = coh-frame n p k e P₂ q Hq 0 tt ε θ
-            (restr-frame (n +2) p (k +2) e P₃ (r +1) H₁ ω d)}
-    {D1 = coh-frame n p k e P₂ r H₂ 0 tt ω θ
+            (restr-frame (n +2) p (k +2) e P₃ (r +1) (Hr ↕ ↑ Hq) ω d)}
+    {D1 = coh-frame n p k e P₂ r (Hr ↕ Hq) 0 tt ω θ
             (restr-frame (n +2) p (k +2) e P₃ (q +2) Hq ε d)}
     (coh-painting n p k e P₂ E₃ q Hq r Hr ε ω _ (l θ))
     (isSet→Square (isSetDom (frame n p k e D)) _ _ _ _) i

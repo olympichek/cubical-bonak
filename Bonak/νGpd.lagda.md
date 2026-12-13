@@ -9,7 +9,7 @@ This module repeats the construction of [`Bonak.νSet`](νSet.lagda.md) with gro
 - The block is accepted with `--termination-depth=3` and rejected at depth 2.
 
 ```agda
-{-# OPTIONS --rewriting --termination-depth=3 #-}
+{-# OPTIONS --rewriting --no-require-unique-meta-solutions --termination-depth=3 #-}
 
 module Bonak.νGpd (arity : Set) where
 
@@ -82,30 +82,24 @@ coh-frame : (n p k : ℕ) .(e : EqN n (p + k))
             (D : Pre (p + k +2))
             (q : ℕ) .(Hq : q ≤ k) (r : ℕ) .(Hr : r ≤ q) (ε ω : arity)
             (d : GDom (frame (n +2) p (k +2) e D))
-            → let H₁ = le-trans r q (k +1) Hr (le-up q k Hq)
-                  H₂ = le-trans r q k Hr Hq
-              in
-            restr-frame n p k e (pre D) q Hq ε
-              (restr-frame (n +1) p (k +1) e D r H₁ ω d)
-            ≡ restr-frame n p k e (pre D) r H₂ ω
-                (restr-frame (n +1) p (k +1) e D (q +1) Hq ε d)
+            → restr-frame n p k e (pre D) q Hq ε
+                (restr-frame (n +1) p (k +1) e D r (Hr ↕ ↑ Hq) ω d)
+              ≡ restr-frame n p k e (pre D) r (Hr ↕ Hq) ω
+                  (restr-frame (n +1) p (k +1) e D (q +1) Hq ε d)
 
 coh-layer : (n p k : ℕ) .(e : EqN n (p + k +1))
             (D : Pre (p + k +3))
             (q : ℕ) .(Hq : q ≤ k) (r : ℕ) .(Hr : r ≤ q) (ε ω : arity)
             (d : GDom (frame (n +2) p (k +3) e D))
             (l : GDom (layer (n +2) p (k +2) e D d))
-            → let H₁ = le-trans r q (k +1) Hr (le-up q k Hq)
-                  H₂ = le-trans r q k Hr Hq
-              in
-            PathP (λ i → GDom (layer n p k e (pre (pre D))
-                     (coh-frame n p (k +1) e D (q +1) Hq (r +1) Hr ε ω d i)))
-              (restr-layer n p k e (pre D) q Hq ε
-                 (restr-frame (n +1) p (k +2) e D (r +1) H₁ ω d)
-                 (restr-layer (n +1) p (k +1) e D r H₁ ω d l))
-              (restr-layer n p k e (pre D) r H₂ ω
-                 (restr-frame (n +1) p (k +2) e D (q +2) Hq ε d)
-                 (restr-layer (n +1) p (k +1) e D (q +1) Hq ε d l))
+            → PathP (λ i → GDom (layer n p k e (pre (pre D))
+                       (coh-frame n p (k +1) e D (q +1) Hq (r +1) Hr ε ω d i)))
+                (restr-layer n p k e (pre D) q Hq ε
+                   (restr-frame (n +1) p (k +2) e D (r +1) (Hr ↕ ↑ Hq) ω d)
+                   (restr-layer (n +1) p (k +1) e D r (Hr ↕ ↑ Hq) ω d l))
+                (restr-layer n p k e (pre D) r (Hr ↕ Hq) ω
+                   (restr-frame (n +1) p (k +2) e D (q +2) Hq ε d)
+                   (restr-layer (n +1) p (k +1) e D (q +1) Hq ε d l))
 
 coh-painting : (n p k : ℕ) .(e : EqN n (p + k))
                (D : Pre (p + k +2))
@@ -113,17 +107,14 @@ coh-painting : (n p k : ℕ) .(e : EqN n (p + k))
                (q : ℕ) .(Hq : q ≤ k) (r : ℕ) .(Hr : r ≤ q) (ε ω : arity)
                (d : GDom (frame (n +2) p (k +2) e D))
                (c : GDom (painting (n +2) p (k +2) e D E d))
-               → let H₁ = le-trans r q (k +1) Hr (le-up q k Hq)
-                     H₂ = le-trans r q k Hr Hq
-                 in
-               PathP (λ i → GDom (painting n p k e (pre (pre D)) (fil (pre D))
-                        (coh-frame n p k e D q Hq r Hr ε ω d i)))
-                 (restr-painting n p k e (pre D) (fil D) q Hq ε
-                    (restr-frame (n +1) p (k +1) e D r H₁ ω d)
-                    (restr-painting (n +1) p (k +1) e D E r H₁ ω d c))
-                 (restr-painting n p k e (pre D) (fil D) r H₂ ω
-                    (restr-frame (n +1) p (k +1) e D (q +1) Hq ε d)
-                    (restr-painting (n +1) p (k +1) e D E (q +1) Hq ε d c))
+               → PathP (λ i → GDom (painting n p k e (pre (pre D)) (fil (pre D))
+                          (coh-frame n p k e D q Hq r Hr ε ω d i)))
+                   (restr-painting n p k e (pre D) (fil D) q Hq ε
+                      (restr-frame (n +1) p (k +1) e D r (Hr ↕ ↑ Hq) ω d)
+                      (restr-painting (n +1) p (k +1) e D E r (Hr ↕ ↑ Hq) ω d c))
+                   (restr-painting n p k e (pre D) (fil D) r (Hr ↕ Hq) ω
+                      (restr-frame (n +1) p (k +1) e D (q +1) Hq ε d)
+                      (restr-painting (n +1) p (k +1) e D E (q +1) Hq ε d c))
 ```
 
 The three 2-coherences concern three faces with indices `s ≤ r ≤ q ≤ k`. The dimension argument is that of the result, three below the dimension of the point.
@@ -136,26 +127,19 @@ coh2-frame : (n p k : ℕ) .(e : EqN n (p + k))
              (q : ℕ) .(Hq : q ≤ k) (r : ℕ) .(Hr : r ≤ q)
              (s : ℕ) .(Hs : s ≤ r) (ε ω θ : arity)
              (d : GDom (frame (n +3) p (k +3) e D))
-             → let H₁ = le-trans r q (k +1) Hr (le-up q k Hq)
-                   H₂ = le-trans r q k Hr Hq
-                   HsHr = le-trans s r q Hs Hr
-                   HsB = le-trans s r k Hs H₂
-                   HsS = le-up s (k +1) (le-up s k HsB)
-                   Hs↑ = le-up s q HsHr
-               in
-             Hexagon
-               (restr-frame n p k e (pre (pre D)) q Hq ε)
-               (restr-frame n p k e (pre (pre D)) s HsB θ)
-               (restr-frame n p k e (pre (pre D)) r H₂ ω)
-               (coh-frame (n +1) p (k +1) e D r H₁ s Hs ω θ d)
-               (coh-frame (n +1) p (k +1) e D (q +1) Hq (r +1) Hr ε ω d)
-               (coh-frame (n +1) p (k +1) e D (q +1) Hq s Hs↑ ε θ d)
-               (coh-frame n p k e (pre D) q Hq s HsHr ε θ
-                  (restr-frame (n +2) p (k +2) e D (r +1) H₁ ω d))
-               (coh-frame n p k e (pre D) q Hq r Hr ε ω
-                  (restr-frame (n +2) p (k +2) e D s HsS θ d))
-               (coh-frame n p k e (pre D) r H₂ s Hs ω θ
-                  (restr-frame (n +2) p (k +2) e D (q +2) Hq ε d))
+             → Hexagon
+                 (restr-frame n p k e (pre (pre D)) q Hq ε)
+                 (restr-frame n p k e (pre (pre D)) s (Hs ↕ Hr ↕ Hq) θ)
+                 (restr-frame n p k e (pre (pre D)) r (Hr ↕ Hq) ω)
+                 (coh-frame (n +1) p (k +1) e D r (Hr ↕ ↑ Hq) s Hs ω θ d)
+                 (coh-frame (n +1) p (k +1) e D (q +1) Hq (r +1) Hr ε ω d)
+                 (coh-frame (n +1) p (k +1) e D (q +1) Hq s (Hs ↕ ↑ Hr) ε θ d)
+                 (coh-frame n p k e (pre D) q Hq s (Hs ↕ Hr) ε θ
+                    (restr-frame (n +2) p (k +2) e D (r +1) (Hr ↕ ↑ Hq) ω d))
+                 (coh-frame n p k e (pre D) q Hq r Hr ε ω
+                    (restr-frame (n +2) p (k +2) e D s (Hs ↕ Hr ↕ ↑ ↑ Hq) θ d))
+                 (coh-frame n p k e (pre D) r (Hr ↕ Hq) s Hs ω θ
+                    (restr-frame (n +2) p (k +2) e D (q +2) Hq ε d))
 
 coh2-layer : (n p k : ℕ) .(e : EqN n (p + k +1))
              (D : Pre (p + k +4))
@@ -163,30 +147,23 @@ coh2-layer : (n p k : ℕ) .(e : EqN n (p + k +1))
              (s : ℕ) .(Hs : s ≤ r) (ε ω θ : arity)
              (d : GDom (frame (n +3) p (k +4) e D))
              (l : GDom (layer (n +3) p (k +3) e D d))
-             → let H₁ = le-trans r q (k +1) Hr (le-up q k Hq)
-                   H₂ = le-trans r q k Hr Hq
-                   HsHr = le-trans s r q Hs Hr
-                   HsB = le-trans s r k Hs H₂
-                   HsS = le-up s (k +1) (le-up s k HsB)
-                   Hs↑ = le-up s q HsHr
-               in
-             HexagonP (λ x → GDom (layer n p k e (pre (pre (pre D))) x))
-               (restr-layer n p k e (pre (pre D)) q Hq ε)
-               (restr-layer n p k e (pre (pre D)) s HsB θ)
-               (restr-layer n p k e (pre (pre D)) r H₂ ω)
-               (coh2-frame n p (k +1) e D (q +1) Hq (r +1) Hr (s +1) Hs ε ω θ d)
-               (coh-layer (n +1) p (k +1) e D r H₁ s Hs ω θ d l)
-               (coh-layer (n +1) p (k +1) e D (q +1) Hq (r +1) Hr ε ω d l)
-               (coh-layer (n +1) p (k +1) e D (q +1) Hq s Hs↑ ε θ d l)
-               (coh-layer n p k e (pre D) q Hq s HsHr ε θ
-                  (restr-frame (n +2) p (k +3) e D (r +2) H₁ ω d)
-                  (restr-layer (n +2) p (k +2) e D (r +1) H₁ ω d l))
-               (coh-layer n p k e (pre D) q Hq r Hr ε ω
-                  (restr-frame (n +2) p (k +3) e D (s +1) HsS θ d)
-                  (restr-layer (n +2) p (k +2) e D s HsS θ d l))
-               (coh-layer n p k e (pre D) r H₂ s Hs ω θ
-                  (restr-frame (n +2) p (k +3) e D (q +3) Hq ε d)
-                  (restr-layer (n +2) p (k +2) e D (q +2) Hq ε d l))
+             → HexagonP (λ x → GDom (layer n p k e (pre (pre (pre D))) x))
+                 (restr-layer n p k e (pre (pre D)) q Hq ε)
+                 (restr-layer n p k e (pre (pre D)) s (Hs ↕ Hr ↕ Hq) θ)
+                 (restr-layer n p k e (pre (pre D)) r (Hr ↕ Hq) ω)
+                 (coh2-frame n p (k +1) e D (q +1) Hq (r +1) Hr (s +1) Hs ε ω θ d)
+                 (coh-layer (n +1) p (k +1) e D r (Hr ↕ ↑ Hq) s Hs ω θ d l)
+                 (coh-layer (n +1) p (k +1) e D (q +1) Hq (r +1) Hr ε ω d l)
+                 (coh-layer (n +1) p (k +1) e D (q +1) Hq s (Hs ↕ ↑ Hr) ε θ d l)
+                 (coh-layer n p k e (pre D) q Hq s (Hs ↕ Hr) ε θ
+                    (restr-frame (n +2) p (k +3) e D (r +2) (Hr ↕ ↑ Hq) ω d)
+                    (restr-layer (n +2) p (k +2) e D (r +1) (Hr ↕ ↑ Hq) ω d l))
+                 (coh-layer n p k e (pre D) q Hq r Hr ε ω
+                    (restr-frame (n +2) p (k +3) e D (s +1) (Hs ↕ Hr ↕ ↑ ↑ Hq) θ d)
+                    (restr-layer (n +2) p (k +2) e D s (Hs ↕ Hr ↕ ↑ ↑ Hq) θ d l))
+                 (coh-layer n p k e (pre D) r (Hr ↕ Hq) s Hs ω θ
+                    (restr-frame (n +2) p (k +3) e D (q +3) Hq ε d)
+                    (restr-layer (n +2) p (k +2) e D (q +2) Hq ε d l))
 
 coh2-painting : (n p k : ℕ) .(e : EqN n (p + k))
                 (D : Pre (p + k +3))
@@ -195,32 +172,25 @@ coh2-painting : (n p k : ℕ) .(e : EqN n (p + k))
                 (s : ℕ) .(Hs : s ≤ r) (ε ω θ : arity)
                 (d : GDom (frame (n +3) p (k +3) e D))
                 (c : GDom (painting (n +3) p (k +3) e D E d))
-                → let H₁ = le-trans r q (k +1) Hr (le-up q k Hq)
-                      H₂ = le-trans r q k Hr Hq
-                      HsHr = le-trans s r q Hs Hr
-                      HsB = le-trans s r k Hs H₂
-                      HsS = le-up s (k +1) (le-up s k HsB)
-                      Hs↑ = le-up s q HsHr
-                  in
-                HexagonP
-                  (λ x → GDom (painting n p k e (pre (pre (pre D)))
-                            (fil (pre (pre D))) x))
-                  (restr-painting n p k e (pre (pre D)) (fil (pre D)) q Hq ε)
-                  (restr-painting n p k e (pre (pre D)) (fil (pre D)) s HsB θ)
-                  (restr-painting n p k e (pre (pre D)) (fil (pre D)) r H₂ ω)
-                  (coh2-frame n p k e D q Hq r Hr s Hs ε ω θ d)
-                  (coh-painting (n +1) p (k +1) e D E r H₁ s Hs ω θ d c)
-                  (coh-painting (n +1) p (k +1) e D E (q +1) Hq (r +1) Hr ε ω d c)
-                  (coh-painting (n +1) p (k +1) e D E (q +1) Hq s Hs↑ ε θ d c)
-                  (coh-painting n p k e (pre D) (fil D) q Hq s HsHr ε θ
-                     (restr-frame (n +2) p (k +2) e D (r +1) H₁ ω d)
-                     (restr-painting (n +2) p (k +2) e D E (r +1) H₁ ω d c))
-                  (coh-painting n p k e (pre D) (fil D) q Hq r Hr ε ω
-                     (restr-frame (n +2) p (k +2) e D s HsS θ d)
-                     (restr-painting (n +2) p (k +2) e D E s HsS θ d c))
-                  (coh-painting n p k e (pre D) (fil D) r H₂ s Hs ω θ
-                     (restr-frame (n +2) p (k +2) e D (q +2) Hq ε d)
-                     (restr-painting (n +2) p (k +2) e D E (q +2) Hq ε d c))
+                → HexagonP
+                    (λ x → GDom (painting n p k e (pre (pre (pre D)))
+                              (fil (pre (pre D))) x))
+                    (restr-painting n p k e (pre (pre D)) (fil (pre D)) q Hq ε)
+                    (restr-painting n p k e (pre (pre D)) (fil (pre D)) s (Hs ↕ Hr ↕ Hq) θ)
+                    (restr-painting n p k e (pre (pre D)) (fil (pre D)) r (Hr ↕ Hq) ω)
+                    (coh2-frame n p k e D q Hq r Hr s Hs ε ω θ d)
+                    (coh-painting (n +1) p (k +1) e D E r (Hr ↕ ↑ Hq) s Hs ω θ d c)
+                    (coh-painting (n +1) p (k +1) e D E (q +1) Hq (r +1) Hr ε ω d c)
+                    (coh-painting (n +1) p (k +1) e D E (q +1) Hq s (Hs ↕ ↑ Hr) ε θ d c)
+                    (coh-painting n p k e (pre D) (fil D) q Hq s (Hs ↕ Hr) ε θ
+                       (restr-frame (n +2) p (k +2) e D (r +1) (Hr ↕ ↑ Hq) ω d)
+                       (restr-painting (n +2) p (k +2) e D E (r +1) (Hr ↕ ↑ Hq) ω d c))
+                    (coh-painting n p k e (pre D) (fil D) q Hq r Hr ε ω
+                       (restr-frame (n +2) p (k +2) e D s (Hs ↕ Hr ↕ ↑ ↑ Hq) θ d)
+                       (restr-painting (n +2) p (k +2) e D E s (Hs ↕ Hr ↕ ↑ ↑ Hq) θ d c))
+                    (coh-painting n p k e (pre D) (fil D) r (Hr ↕ Hq) s Hs ω θ
+                       (restr-frame (n +2) p (k +2) e D (q +2) Hq ε d)
+                       (restr-painting (n +2) p (k +2) e D E (q +2) Hq ε d c))
 ```
 
 ## Definitions
@@ -277,7 +247,7 @@ coh-layer (n +1) p k e P₃@(P₂@(P₁@(D ∷ E₁) ∷ E₂) ∷ E₃)
     {P = λ x → GDom (painting n p k e D E₁ x)}
     {rf0 = restr-frame n p k e P₁ 0 tt θ}
     {F = restr-painting n p k e P₁ E₂ q Hq ε}
-    {G = restr-painting n p k e P₁ E₂ r (le-trans r q k Hr Hq) ω}
+    {G = restr-painting n p k e P₁ E₂ r (Hr ↕ Hq) ω}
     (coh-painting n p k e P₂ E₃ q Hq r Hr ε ω _ (l θ))
     (coh2-frame n p k e P₃ q Hq r Hr 0 tt ε ω θ d) i
 ```
@@ -314,10 +284,6 @@ coh2-layer zero   p k ()
 coh2-layer (n +1) p k e P₄@(P₃@(P₂@(P₁@(D ∷ E₁) ∷ E₂) ∷ E₃) ∷ E₄)
            q Hq r Hr s Hs ε ω θ d l =
   let
-    H₁ = le-trans r q (k +1) Hr (le-up q k Hq)
-    H₂ = le-trans r q k Hr Hq
-    HsHr = le-trans s r q Hs Hr
-    HsB = le-trans s r k Hs H₂
     P = λ x → GDom (painting n p k e D E₁ x)
     w = restr-frame n p k e P₁ 0 tt
     lowerHex = coh2-frame n p k e P₃
@@ -325,21 +291,21 @@ coh2-layer (n +1) p k e P₄@(P₃@(P₂@(P₁@(D ∷ E₁) ∷ E₂) ∷ E₃) 
     B = upperHex (q +1) Hq (r +1) Hr (s +1) Hs ε ω θ d
     module Layer (θ' : arity) = LayerCoherence (w θ')
       (coh-frame n p k e P₂ q Hq 0 tt ε θ')
-      (coh-frame n p k e P₂ r H₂ 0 tt ω θ')
-      (coh-frame n p k e P₂ s HsB 0 tt θ θ')
+      (coh-frame n p k e P₂ r (Hr ↕ Hq) 0 tt ω θ')
+      (coh-frame n p k e P₂ s (Hs ↕ Hr ↕ Hq) 0 tt θ θ')
       (lowerHex q Hq r Hr 0 tt ε ω θ' _)
       (upperHex (q +1) Hq (r +1) Hr 0 tt ε ω θ' d)
-      (upperHex r H₁ s Hs 0 tt ω θ θ' d)
-      (upperHex (q +1) Hq s (le-up s q HsHr) 0 tt ε θ θ' d)
-      (lowerHex q Hq s HsHr 0 tt ε θ θ' _)
-      (lowerHex r H₂ s Hs 0 tt ω θ θ' _)
+      (upperHex r (Hr ↕ ↑ Hq) s Hs 0 tt ω θ θ' d)
+      (upperHex (q +1) Hq s (Hs ↕ ↑ Hr) 0 tt ε θ θ' d)
+      (lowerHex q Hq s (Hs ↕ Hr) 0 tt ε θ θ' _)
+      (lowerHex r (Hr ↕ Hq) s Hs 0 tt ω θ θ' _)
       {P = P}
       (restr-painting n p k e P₁ E₂ q Hq ε)
-      (restr-painting n p k e P₁ E₂ r H₂ ω)
-      (restr-painting n p k e P₁ E₂ s HsB θ)
+      (restr-painting n p k e P₁ E₂ r (Hr ↕ Hq) ω)
+      (restr-painting n p k e P₁ E₂ s (Hs ↕ Hr ↕ Hq) θ)
       (coh-painting n p k e P₂ E₃ q Hq r Hr ε ω)
-      (coh-painting n p k e P₂ E₃ q Hq s HsHr ε θ)
-      (coh-painting n p k e P₂ E₃ r H₂ s Hs ω θ)
+      (coh-painting n p k e P₂ E₃ q Hq s (Hs ↕ Hr) ε θ)
+      (coh-painting n p k e P₂ E₃ r (Hr ↕ Hq) s Hs ω θ)
       (coh2-painting n p k e P₃ E₄ q Hq r Hr s Hs ε ω θ _ (l θ')) B
     fillCube = isGroupoid→Cube (isGroupoidDom (frame n p k e D))
   in
@@ -356,7 +322,7 @@ coh2-painting n p k      e P₃@(P₂@(P₁@(D ∷ E₁) ∷ E₂) ∷ E₃) E
     {P = λ x → GDom (painting n p k e D E₁ x)}
     {rf0 = restr-frame n p k e P₁ 0 tt θ}
     {F = restr-painting n p k e P₁ E₂ q Hq ε}
-    {G = restr-painting n p k e P₁ E₂ r (le-trans r q k Hr Hq) ω}
+    {G = restr-painting n p k e P₁ E₂ r (Hr ↕ Hq) ω}
     (coh-painting n p k e P₂ E₃ q Hq r Hr ε ω _ (l θ))
     (coh2-frame n p k e P₃ q Hq r Hr 0 tt ε ω θ d)
 
