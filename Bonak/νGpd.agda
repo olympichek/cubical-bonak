@@ -26,14 +26,14 @@
 
 module Bonak.νGpd (arity : Set) where
 
-open import Bonak.Prelude
-open import Bonak.LeProp
+open import Bonak.Lib.Prelude
+open import Bonak.Lib.LeProp
 open import Bonak.Coherence.Pasting using (subst-filler; isGroupoid→Cube)
 open import Bonak.Coherence.Application using (ΠappSquare)
 open import Bonak.Coherence.Pairing using (module Σ≡hex)
 open import Bonak.Coherence.Hexagon using (Hexagon; HexagonP; cohLayerP; layerSquare)
 open import Bonak.Coherence.Permutahedron using (module LayerCoherence)
-open import Bonak.NatRew
+open import Bonak.Lib.NatRew
 
 HGpd₀ : Set₁
 HGpd₀ = HGpd lzero

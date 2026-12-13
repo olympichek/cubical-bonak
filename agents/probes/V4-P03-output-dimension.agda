@@ -30,9 +30,9 @@
 
 module agents.probes.V4-P03-output-dimension where
 
-open import Bonak.Prelude
-open import Bonak.LeProp using (⊥)
-open import Bonak.NatRew
+open import Bonak.Lib.Prelude
+open import Bonak.Lib.LeProp using (⊥)
+open import Bonak.Lib.NatRew
 
 postulate arity : Set
 

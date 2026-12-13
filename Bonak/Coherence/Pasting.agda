@@ -7,7 +7,7 @@
 
 module Bonak.Coherence.Pasting where
 
-open import Bonak.Prelude
+open import Bonak.Lib.Prelude
 
 private variable
   ℓ ℓ' : Level

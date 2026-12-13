@@ -10,12 +10,12 @@
 -- Index discipline: relative, (p , k). The dimension n = p + k appears
 -- only as the length of the prefix, never as an index of the tower's
 -- notions, and every bound is 2-place and relative (q ≤ k, r ≤ q) with
--- dot-irrelevant proofs (Bonak.LeProp). Because `suc q ≤ suc k` reduces
+-- dot-irrelevant proofs (Bonak.Lib.LeProp). Because `suc q ≤ suc k` reduces
 -- to `q ≤ k`, a bound is passed to the next level verbatim: there are no
 -- raise/lower lemmas, no stored differences, and no `recover-nat-eq`.
 --
 -- The prefix's length is where the two disciplines meet: `frame p k`
--- needs p + k fillers, and both indices move. See Bonak.NatRew for the
+-- needs p + k fillers, and both indices move. See Bonak.Lib.NatRew for the
 -- resulting obstruction and the two rewrite rules that remove it.
 --
 -- The prefix is the only record the construction has, and it is
@@ -46,7 +46,7 @@
 --
 -- Termination is checked through one extra argument per member: the
 -- base dimension `n`, a ℕ tied to the member's indices by an irrelevant
--- proof of the recursive equality `EqN n (p + k)` (Bonak.LeProp), so
+-- proof of the recursive equality `EqN n (p + k)` (Bonak.Lib.LeProp), so
 -- that the prefix's length — the well-founded measure the termination
 -- checker cannot read off a recursively defined `Pre` — becomes a
 -- plain structural argument. No `{-# TERMINATING #-}`.
@@ -93,11 +93,11 @@
 
 module Bonak.νSet (arity : Set) where
 
-open import Bonak.Prelude
-open import Bonak.LeProp
+open import Bonak.Lib.Prelude
+open import Bonak.Lib.LeProp
 open import Bonak.Coherence.Pasting using (subst-filler; isSet→Square)
 open import Bonak.Coherence.Hexagon using (cohLayerP)
-open import Bonak.NatRew
+open import Bonak.Lib.NatRew
 
 HSet₀ : Set₁
 HSet₀ = HSet lzero

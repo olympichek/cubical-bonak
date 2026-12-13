@@ -2,8 +2,8 @@
 
 module examples.ExamplesGpd where
 
-open import Bonak.Prelude
-open import Bonak.NatRew
+open import Bonak.Lib.Prelude
+open import Bonak.Lib.NatRew
 import Bonak.νGpd
 
 module Simplicial = Bonak.νGpd ⊤

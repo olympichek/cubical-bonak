@@ -1,12 +1,12 @@
 ------------------------------------------------------------------------
--- Bonak.Prelude — self-contained mini cubical prelude.
+-- Bonak.Lib.Prelude — self-contained mini cubical prelude.
 --
 -- Builtin primitives only; provides exactly what the νSet and νGpd towers
 -- need: paths, transport, funExt, Σ with η, and the h-level kit
 -- (isProp/isSet, closure under ⊤, Σ, Π).
 ------------------------------------------------------------------------
 
-module Bonak.Prelude where
+module Bonak.Lib.Prelude where
 
 open import Agda.Primitive public
   using (Level; lzero; lsuc; _⊔_; Set)

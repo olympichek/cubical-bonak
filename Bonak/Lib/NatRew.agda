@@ -1,5 +1,5 @@
 ------------------------------------------------------------------------
--- Bonak.NatRew — addition made definitional on both arguments.
+-- Bonak.Lib.NatRew — addition made definitional on both arguments.
 --
 -- The fillers-only construction stores a prefix of fillers whose length
 -- is p + k, while the tower's steps move p and k in opposite directions
@@ -29,9 +29,9 @@
 
 {-# OPTIONS --rewriting #-}
 
-module Bonak.NatRew where
+module Bonak.Lib.NatRew where
 
-open import Bonak.Prelude using (ℕ; zero; suc; _≡_; refl)
+open import Bonak.Lib.Prelude using (ℕ; zero; suc; _≡_; refl)
 open import Agda.Builtin.Nat public using (_+_)
 
 {-# BUILTIN REWRITE _≡_ #-}

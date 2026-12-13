@@ -1,5 +1,5 @@
 ------------------------------------------------------------------------
--- Bonak.LeProp — recursive ≤ and equality relations on ℕ.
+-- Bonak.Lib.LeProp — recursive ≤ and equality relations on ℕ.
 --
 -- Prop-valued ≤ breaks Cubical Agda's transport-clause generation for
 -- indexed matches (CannotGenerateTransportClause), so ≤ is Set-valued —
@@ -12,9 +12,9 @@
 -- so lowering or raising both bounds needs no auxiliary lemma.
 ------------------------------------------------------------------------
 
-module Bonak.LeProp where
+module Bonak.Lib.LeProp where
 
-open import Bonak.Prelude using (ℕ; zero; suc; ⊤; tt)
+open import Bonak.Lib.Prelude using (ℕ; zero; suc; ⊤; tt)
 
 data ⊥ : Set where
 

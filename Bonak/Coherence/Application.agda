@@ -4,7 +4,7 @@
 
 module Bonak.Coherence.Application where
 
-open import Bonak.Prelude
+open import Bonak.Lib.Prelude
 open import Bonak.Coherence.Pasting
 
 -- Evaluation at t preserves dependent path composition up to a

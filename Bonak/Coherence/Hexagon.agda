@@ -4,7 +4,7 @@
 
 module Bonak.Coherence.Hexagon where
 
-open import Bonak.Prelude
+open import Bonak.Lib.Prelude
 open import Bonak.Coherence.Pasting
 
 -- A hexagon in Square form: three mapped paths p1, p2, p3 alternate
