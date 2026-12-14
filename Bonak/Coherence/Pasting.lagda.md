@@ -171,7 +171,7 @@ squareCubeP A top bot left right σ i j =
 
 ## Composition of squares
 
-Vertical composition stacks two squares along the first direction. The two sides of the result are composites.
+Vertical composition fixes the second coordinate and composes the two paths in the first direction. At the endpoints of the second coordinate this gives the composites of the side edges.
 
 ```agda
 module _ {ℓ : Level} {X : Set ℓ}
@@ -182,9 +182,7 @@ module _ {ℓ : Level} {X : Set ℓ}
   where
 
   squareStack-fill : (o m j : I) → X
-  squareStack-fill o m j =
-    squareCube-fill (λ _ → top) (λ k → B₂ k)
-      (λ k → compPath-filler c₁ c₂ k) (λ k → compPath-filler d₁ d₂ k) B₁ o m j
+  squareStack-fill o m j = compPath-filler (λ i → B₁ i j) (λ i → B₂ i j) o m
 
   squareStack : Square top bot (c₁ ∙ c₂) (d₁ ∙ d₂)
   squareStack m j = squareStack-fill i1 m j
@@ -236,10 +234,7 @@ module Over {ℓ ℓ' : Level} {X : Set ℓ} (P : X → Set ℓ') where
 
     squareStackP : SquareP (λ m j → P (squareStack B₁ B₂ m j)) ftop fbot
             (compPathP {P = P} γ₁ γ₂) (compPathP {P = P} δ₁ δ₂)
-    squareStackP = squareCubeP (λ o m j → P (squareStack-fill B₁ B₂ o m j))
-      (λ _ → ftop) (λ o → σ₂ o)
-      (λ o m → compPathP-filler {P = P} γ₁ γ₂ o m)
-      (λ o m → compPathP-filler {P = P} δ₁ δ₂ o m) σ₁
+    squareStackP m j = compPathP {P = P} (λ i → σ₁ i j) (λ i → σ₂ i j) m
 
     infixr 30 _∙vP_
     _∙vP_ = squareStackP
