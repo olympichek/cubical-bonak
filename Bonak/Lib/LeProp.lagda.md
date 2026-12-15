@@ -2,7 +2,7 @@
 
 The order `_≤_` is defined by recursion on both numbers, with values `⊤` and `⊥`. Hence `suc n ≤ suc m` reduces to `n ≤ m`, and a bound on two successors is a bound on their predecessors without any lemma.
 
-Every proof of a bound in the library is an irrelevant argument, so any two proofs of the same bound are definitionally equal. A `Prop`-valued order would give the same irrelevance, but with it Cubical Agda fails to generate the transport clauses of indexed matches (`CannotGenerateTransportClause`).
+The tower operations take bounds as irrelevant arguments. If `F` takes its proof argument irrelevantly, then `F h` and `F g` are definitionally equal for proofs `h` and `g` of the same bound. This rule applies at irrelevant argument positions. It does not identify arbitrary variables `h g : n ≤ m` in relevant positions. Using a `Set`-valued order lets Cubical Agda generate transport clauses when a definition combines a bound with an indexed match.
 
 ```agda
 module Bonak.Lib.LeProp where

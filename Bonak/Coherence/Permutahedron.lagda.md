@@ -19,7 +19,7 @@ module _ {ℓ : Level} {X A B C : Set ℓ} {a b c d e f : X}
 
   isGroupoid→Permutahedron : isGroupoid X → Chain (s₁ ▹ s₂ ▹ last s₃) x y
   isGroupoid→Permutahedron g =
-    closeChain (s₁ ▹ s₂ ▹ last s₃) x (isGroupoid→isPropHexagon g) y
+    closeChain _ x (isGroupoid→isPropHexagon g) y
 ```
 
 The two ends of the permutahedron are hexagons. Its lateral faces are six more hexagons and six naturality squares. Moving between the ends takes three stages. In each stage, all six edges vary together, with adjacent edges sharing their endpoints.
@@ -120,21 +120,21 @@ Each of the six instances of `cohLayerP-filler` supplies a pair of squares along
     where
 
     private
-      upper = snd (cohLayerP-filler {P = S} {rf0 = w⁺} {F = F̂sq} {G = F̂sr} HCPE1 hexE1)
-      upperC = snd (cohLayerP-filler {P = S} {rf0 = w⁺} {F = F̂r} {G = Ĝs} HCPC2 hexC2')
-      upperD = snd (cohLayerP-filler {P = S} {rf0 = w⁺} {F = F̂sq} {G = Ĝs} HCPD2 hexD2')
+      upper = snd (cohLayerP-filler {P = S} {F = F̂sq} {G = F̂sr} HCPE1 hexE1)
+      upperC = snd (cohLayerP-filler {P = S} {F = F̂r} {G = Ĝs} HCPC2 hexC2')
+      upperD = snd (cohLayerP-filler {P = S} {F = F̂sq} {G = Ĝs} HCPD2 hexD2')
 
-      lowK = snd (cohLayerP-filler {P = P} {rf0 = w} {F = Fq} {G = Fr}
+      lowK = snd (cohLayerP-filler {P = P} {F = Fq} {G = Fr}
         (Hqr bK (subst T̃ κ' cS̃)) hexK)
-      lowC = snd (cohLayerP-filler {P = P} {rf0 = w} {F = Fq} {G = Fs}
+      lowC = snd (cohLayerP-filler {P = P} {F = Fq} {G = Fs}
         (Hqs bC (subst T̃ κ'C c̃C)) hexC)
-      lowD = snd (cohLayerP-filler {P = P} {rf0 = w} {F = Fr} {G = Fs}
+      lowD = snd (cohLayerP-filler {P = P} {F = Fr} {G = Fs}
         (Hrs bD (subst T̃ κ'E c̃E)) hexD)
 
     coh2LayerP : {B₀ : stage1 i0}
       (σp : HexagonP P B₀ (Hqr mSb cS̃)
-              (λ i → Fq (KC2 i) (HCPC2 i)) (λ i → Fr (KD2 i) (HCPD2 i))
-              (Hqs nRb c̃C) (Hrs nEb c̃E) (λ i → Fs (KE1 i) (HCPE1 i)))
+              (congP Fq HCPC2) (congP Fr HCPD2)
+              (Hqs nRb c̃C) (Hrs nEb c̃E) (congP Fs HCPE1))
       (cell : Permutahedron B₀ B)
       → HexagonP (λ y → P (w y)) B
           (lowK .snd i1)
@@ -148,18 +148,18 @@ Each of the six instances of `cohLayerP-filler` supplies a pair of squares along
       over1 over2 over3 : I → Set ℓp
       over1 i = HexagonP P (ab i)
         (Hqr _ (subst-filler T̃ κ' cS̃ i))
-        (λ j → Fq _ (upperC .fst i j))
-        (λ j → Fr _ (upperD .fst i j))
+        (congP Fq (upperC .fst i))
+        (congP Fr (upperD .fst i))
         (Hqs _ (subst-filler T̃ κ'C c̃C i))
         (Hrs _ (subst-filler T̃ κ'E c̃E i))
-        (λ j → Fs _ (upper .fst i j))
+        (congP Fs (upper .fst i))
       over2 i = HexagonP P (bc i)
         (lowK .fst i)
-        (λ j → Fq _ (upperC .snd i j))
-        (λ j → Fr _ (upperD .snd i j))
+        (congP Fq (upperC .snd i))
+        (congP Fr (upperD .snd i))
         (lowC .fst i)
         (lowD .fst i)
-        (λ j → Fs _ (upper .snd i j))
+        (congP Fs (upper .snd i))
       over3 i = HexagonP P (cd i)
         (lowK .snd i)
         (λ j → subst-filler P (κqf (C2f' j)) (Fq _ (upperC .snd i1 j)) i)

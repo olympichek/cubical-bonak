@@ -6,7 +6,7 @@ The [project README](../README.md) is the site homepage. The build starts from t
 
 Each `.lagda.md` file follows a construction through its definitions and proofs. Agda reads the fenced `agda` blocks in order. A module can span several blocks because the code keeps its indentation across the intervening prose.
 
-Write Agda identifiers in backticks. The site links each name to the declaration that the checked code on the same page identifies. A qualified use such as `Layer.coh2LayerP` also supplies a target for the short name `coh2LayerP`. A link to a line of a source file, such as ``[`cohLayerP`](../Bonak/Coherence/Hexagon.lagda.md?plain=1#L86)``, becomes a link to the declaration on that line, and must be updated when the line moves. Mathematical notation uses LaTeX between single dollar signs, which Pandoc renders as MathML.
+Write Agda identifiers in backticks. The site links each name to the declaration that the checked code on the same page identifies. A qualified use such as `Layer.coh2LayerP` also supplies a target for the short name `coh2LayerP`. A link to a line of a source file, such as ``[`cohLayerP`](../Bonak/Coherence/Hexagon.lagda.md?plain=1#L108)``, becomes a link to the declaration on that line, and must be updated when the line moves. Mathematical notation uses LaTeX between single dollar signs, which Pandoc renders as MathML.
 
 ## Local preview
 

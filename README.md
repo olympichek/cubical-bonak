@@ -42,7 +42,7 @@ The layer coherence uses a [hexagon](Bonak/Coherence/Hexagon.lagda.md) expressin
 
 In `νSet`, set truncation fills the hexagon. In `νGpd`, the recursive proof `coh2-frame` supplies it. The endpoint of the lifted chain is the layer coherence `cohLayerP`. The whole chain `cohLayerP-filler` supplies the painting 2-coherence when the last face index is zero.
 
-Four restrictions give a [permutahedron](Bonak/Coherence/Permutahedron.lagda.md). It is a three-stage chain between hexagons, with two intermediate hexagons. Groupoid truncation makes the final hexagon type a proposition, so `isGroupoid→Permutahedron` can close the chain at the prescribed end. At each label, `coh2LayerP` transports a painting hexagon along the three stages of this chain. The layer 2-coherence assembles the resulting middle paths and squares pointwise over the labels.
+Four restrictions give a [permutahedron](Bonak/Coherence/Permutahedron.lagda.md). It is a three-stage chain between hexagons, with two intermediate hexagons. Groupoid truncation makes the final hexagon type a proposition, so `isGroupoid→Permutahedron` can close the chain at the prescribed end. At each label, `coh2LayerP` transports a painting hexagon along the three stages of this chain. `funExtHexagonP` assembles the resulting hexagons into the layer 2-coherence.
 
 The six recursive steps correspond to the following proofs in Rocq and Agda.
 
@@ -50,7 +50,7 @@ The six recursive steps correspond to the following proofs in Rocq and Agda.
 |---|---|---|
 | coh-frame | [`eq_existT_curried`](https://github.com/artagnon/bonak/blob/dacf471a53454e365cc3f2be6dfb13060d20a14a/theories/Lib/SigT.v#L20) | definitional pairing |
 | coh-painting | [`eq_existT_curried_dep`](https://github.com/artagnon/bonak/blob/dacf471a53454e365cc3f2be6dfb13060d20a14a/theories/Lib/SigT.v#L35) | definitional pairing |
-| coh-layer | [`rew_cohLayer_hex`](https://github.com/artagnon/bonak/blob/dacf471a53454e365cc3f2be6dfb13060d20a14a/theories/%CE%BDSet/Lemmas.v#L128) | [`cohLayerP`](Bonak/Coherence/Hexagon.lagda.md?plain=1#L86) |
+| coh-layer | [`rew_cohLayer_hex`](https://github.com/artagnon/bonak/blob/dacf471a53454e365cc3f2be6dfb13060d20a14a/theories/%CE%BDSet/Lemmas.v#L128) | [`cohLayerP`](Bonak/Coherence/Hexagon.lagda.md?plain=1#L108) |
 | coh2-frame | [`eq_existT_curried_hex`](https://github.com/artagnon/bonak/blob/dacf471a53454e365cc3f2be6dfb13060d20a14a/theories/%CE%BDGpd/Lemmas.v#L12) | definitional pairing |
 | coh2-painting | [`eq_existT_curried_hex_dep`](https://github.com/artagnon/bonak/blob/dacf471a53454e365cc3f2be6dfb13060d20a14a/theories/%CE%BDGpd/Lemmas.v#L45) | definitional pairing |
 | coh2-layer | [`rew_coh2Layer_perm4`](https://github.com/artagnon/bonak/blob/dacf471a53454e365cc3f2be6dfb13060d20a14a/theories/%CE%BDGpd/Lemmas.v#L203) | [`coh2LayerP`](Bonak/Coherence/Permutahedron.lagda.md?plain=1#L134) |

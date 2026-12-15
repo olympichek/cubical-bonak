@@ -26,8 +26,8 @@ For `ps : Stages n A B`, a witness of `Chain ps a b` consists of the intermediat
 ```agda
 Chain : {A B : Set ℓ} → Stages n A B → A → B → Set ℓ
 Chain (last p) a b = PathP (λ i → p i) a b
-Chain (_▹_ {B = M} p ps) a b =
-  Σ[ m ∈ M ] (PathP (λ i → p i) a m × Chain ps m b)
+Chain (p ▹ ps) a b =
+  Σ[ m ∈ p i1 ] (PathP (λ i → p i) a m × Chain ps m b)
 ```
 
 ## Filling a chain
@@ -43,14 +43,14 @@ fillChain (p ▹ ps) a =
   in fst rest , m , subst-filler (λ T → T) p a , snd rest
 
 closeChain : (ps : Stages n A B) (a : A) → isProp B → (b : B) → Chain ps a b
-closeChain (last p) a h b = toPathP {P = λ i → p i} (h (transport p a) b)
+closeChain (last p) a h b = toPathP (h (transport p a) b)
 closeChain (p ▹ ps) a h b =
   transport p a , subst-filler (λ T → T) p a , closeChain ps (transport p a) h b
 ```
 
 ## Truncation
 
-For fixed endpoints a chain has the truncation level of a path in the final type, independently of the number of stages.
+If the final type has truncation level `suc k`, the chain with fixed endpoints has level `k` for every nonempty sequence of stages.
 
 The first point `m` and the path from the transported start to `m` form a singleton. Contracting it moves the remaining chain back to the transported start. Thus inserting a junction preserves the truncation bound on the remaining chain.
 
@@ -67,9 +67,9 @@ private
 truncatedChain : (k : ℕ) (ps : Stages n A B) (a : A) (b : B)
                  → isNType (suc k) B → isNType k (Chain ps a b)
 truncatedChain k (last p) a b h = isNTypePathP k (λ i → p i) h a b
-truncatedChain k (_▹_ {B = M} p ps) a b h =
+truncatedChain k (p ▹ ps) a b h =
   subst (isNType k)
-    (λ i → Σ[ m ∈ M ] (PathP≡Path (λ j → p j) a m (~ i) × Chain ps m b))
+    (λ i → Σ[ m ∈ p i1 ] (PathP≡Path (λ j → p j) a m (~ i) × Chain ps m b))
     (truncatedJunction k (transport p a) (λ m → Chain ps m b)
       (truncatedChain k ps (transport p a) b h))
 ```

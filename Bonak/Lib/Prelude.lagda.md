@@ -1,6 +1,6 @@
 # Cubical prelude
 
-The library uses only Agda’s built-in cubical primitives. This module collects the path operations, the h-level lemmas, and the types of sets and groupoids that the towers need.
+This module collects path operations, truncation lemmas and the types of sets and groupoids using Agda’s built-in cubical primitives.
 
 ```agda
 module Bonak.Lib.Prelude where
@@ -134,6 +134,12 @@ _∙_ {x = x} p q i =
 ## Function extensionality
 
 ```agda
+funExtP : {T : Set ℓ} {P : I → T → Set ℓ'}
+          {u : (t : T) → P i0 t} {v : (t : T) → P i1 t}
+          → ((t : T) → PathP (λ i → P i t) (u t) (v t))
+          → PathP (λ i → (t : T) → P i t) u v
+funExtP h i t = h t i
+
 funExt : {B : A → Set ℓ'} {f g : (a : A) → B a}
          → ((a : A) → f a ≡ g a) → f ≡ g
 funExt h i a = h a i
@@ -201,7 +207,7 @@ PathP≡Path P p q i =
 
 toPathP : {P : I → Set ℓ} {x : P i0} {y : P i1}
           → transport (λ i → P i) x ≡ y → PathP P x y
-toPathP {P = P} {x} {y} h = transport (sym (PathP≡Path P x y)) h
+toPathP h = transport (sym (PathP≡Path _ _ _)) h
 
 fromPathP : {P : I → Set ℓ} {x : P i0} {y : P i1}
             → PathP P x y → transport (λ i → P i) x ≡ y
@@ -221,7 +227,7 @@ isProp→PathP : {P : I → Set ℓ} (h : (i : I) → isProp (P i))
 isProp→PathP {P = P} h x y = toPathP (h i1 (transport (λ i → P i) x) y)
 ```
 
-Sets are closed under the type formers that the towers use.
+Sets are closed under dependent products and sums.
 
 ```agda
 isProp⊤ : isProp ⊤

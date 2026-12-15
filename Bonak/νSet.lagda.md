@@ -6,19 +6,19 @@ A ν-set over a type `arity` of face labels is an infinite sequence of families 
 
 Only the fillers are stored. `Pre n` is the list of the first `n` of them. Frames, layers, paintings, their restrictions and the coherences of the restrictions are functions of this prefix, defined in one mutual block.
 
-A frame has two indices `p` and `k`. The frame at `p` and `k` consists of the first `p` layers of a frame of dimension $p + k$, and a painting supplies the remaining `k` layers and the filler. The dimension appears only as the length of the prefix. Bounds on face indices are relative, as in `q ≤ k` and `r ≤ q`. Since `suc q ≤ suc k` reduces to `q ≤ k`, a proof of a bound passes to the next level unchanged.
+A frame has two indices `p` and `k`. The frame at `p` and `k` consists of the first `p` layers of a frame of dimension $p + k$, and a painting supplies the remaining `k` layers and the filler. The dimension argument `n` equals the length of the prefix. Bounds on face indices are relative, as in `q ≤ k` and `r ≤ q`. Since `suc q ≤ suc k` reduces to `q ≤ k`, a proof of a bound passes to the next level unchanged.
 
 Adding a layer to a frame increases `p` and decreases `k`, and the prefix stays the same. Its type `Pre (p + k)` must then agree definitionally at different splittings of its length. The rewrite rules of [`Bonak.Lib.NatRew`](Lib/NatRew.lagda.md) provide this.
 
-The prefix is a record without η-equality. With η, a comparison of two prefixes would expand into a comparison of their fields, and conversion checking would repeat this work at every level of the prefix. The choice affects only performance. Without η, a clause that matches a prefix reduces only on a prefix in constructor form, so some clauses of the coherences match `D ∷ E` without using the components. The built-in Σ-type always has η, which is why the prefix has its own record `Snoc`.
+The prefix is a record without η-equality. With η, a comparison of two prefixes would expand into a comparison of their fields, and conversion checking would repeat this work at every level of the prefix. Without η, a clause that matches a prefix reduces only on a prefix in constructor form, so some clauses of the coherences match `D ∷ E` without using the components. The built-in Σ-type always has η, which is why the prefix has its own record `Snoc`.
 
-A layer is a function on `arity`, so restriction to face zero is function application: at `q = 0`, `restr-painting` returns `l ε`. This reduction holds for variable `p` and `k`.
+Once the prefix is in constructor form, a layer is a function on `arity`. At `q = 0`, `restr-painting` returns `l ε` even for variable `p` and `k`.
 
 The coherences of layers and paintings are dependent paths over the frame coherence. For frames and paintings, a path in a Σ-type is a pair of paths, and the proof pairs the coherences of the components. A dependent path between functions is a function into dependent paths, so the layer coherence is proved at each label. There `restr-layer` transports a painting along a frame coherence, and `cohLayerP` relates the two transported paintings. It uses a hexagon of frame coherences, which `isSet→Hexagon` provides because frames form a set.
 
 ### Termination
 
-Every definition of the block takes the dimension `n` as its first argument, with an irrelevant proof of `EqN n (p + k)`. The recursion decreases the length of the prefix, but the termination checker cannot read that length from the recursively defined type `Pre`. The argument `n` makes it a structural argument.
+Each frame, layer and painting operation takes the dimension `n` first. An irrelevant proof relates `n` to `p + k` for frames and paintings and to `p + k +1` for layers. The explicit argument `n` exposes decreases in prefix length to the termination checker, which cannot read the length from the recursively defined type `Pre`.
 
 A definition has a single dimension variable, which is the lowest dimension in its type. The frames, layers and paintings of higher dimensions in the same type are at `n +1` and `n +2`. An independent variable for a higher dimension would not typecheck: a layer reduces only at a successor dimension, so the right-hand side of a clause has the dimensions that its patterns determine, and an independent variable is not convertible with them. Fillers are the exception. `Fil` quantifies over the dimension of the frame, so that `painting` applies a stored filler at `k = 0` without a coercion.
 
@@ -54,9 +54,9 @@ open Snoc public
 
 ## Signatures
 
-Every definition takes its arguments in the same order: the dimension `n`, the indices `p` and `k`, the proof of `EqN`, the prefix, and then its own arguments. With the dimension in the same position everywhere, the termination checker compares it across all the calls of the block.
+The frame, layer and painting operations share the argument order `n p k e D` for dimension, indices, equality proof and prefix.
 
-The three indices satisfy $n = p + k$, and each controls one recursion. Frames recurse on `p` and paintings on `k`. Layers recurse on `n`, removing the last filler of the prefix. A clause cannot match an index that is determined by the others, so all three are arguments.
+Frames recurse on `p` and paintings on `k`. Layers recurse on `n`, removing the last filler of the prefix. A clause cannot match an index that is determined by the others, so all three are arguments.
 
 `Pre n` is the type of prefixes of length `n`. `Fil p k D` is the type of families of sets over the frames at `p` and `k`, and a prefix is extended by such a family over the full frame, where `k = 0`.
 
@@ -91,7 +91,7 @@ painting : (n p k : ℕ) .(e : EqN n (p + k)) (D : Pre (p + k))
            (d : Dom (frame n p k e D)) → HSet₀
 ```
 
-The three restrictions take the face with index `q ≤ k` and label `ε`, from dimension $p + k + 1$ to dimension $p + k$. The dimension argument is that of the result.
+Restriction at index `q ≤ k` with label `ε` lowers the dimension from `n +1` to `n`. The result has dimension $p+k$ for frames and paintings and $p+k+1$ for layers.
 
 ```agda
 restr-frame : (n p k : ℕ) .(e : EqN n (p + k))
@@ -136,11 +136,9 @@ coh-layer : (n p k : ℕ) .(e : EqN n (p + k +1))
             (l : Dom (layer (n +2) p (k +2) e D d))
             → PathP (λ i → Dom (layer n p k e (pre (pre D))
                        (coh-frame n p (k +1) e D (q +1) Hq (r +1) Hr ε ω d i)))
-                (restr-layer n p k e (pre D) q Hq ε
-                   (restr-frame (n +1) p (k +2) e D (r +1) (Hr ↕ ↑ Hq) ω d)
+                (restr-layer n p k e (pre D) q Hq ε _
                    (restr-layer (n +1) p (k +1) e D r (Hr ↕ ↑ Hq) ω d l))
-                (restr-layer n p k e (pre D) r (Hr ↕ Hq) ω
-                   (restr-frame (n +1) p (k +2) e D (q +2) Hq ε d)
+                (restr-layer n p k e (pre D) r (Hr ↕ Hq) ω _
                    (restr-layer (n +1) p (k +1) e D (q +1) Hq ε d l))
 
 coh-painting : (n p k : ℕ) .(e : EqN n (p + k))
@@ -151,11 +149,9 @@ coh-painting : (n p k : ℕ) .(e : EqN n (p + k))
                (c : Dom (painting (n +2) p (k +2) e D E d))
                → PathP (λ i → Dom (painting n p k e (pre (pre D)) (fil (pre D))
                           (coh-frame n p k e D q Hq r Hr ε ω d i)))
-                   (restr-painting n p k e (pre D) (fil D) q Hq ε
-                      (restr-frame (n +1) p (k +1) e D r (Hr ↕ ↑ Hq) ω d)
+                   (restr-painting n p k e (pre D) (fil D) q Hq ε _
                       (restr-painting (n +1) p (k +1) e D E r (Hr ↕ ↑ Hq) ω d c))
-                   (restr-painting n p k e (pre D) (fil D) r (Hr ↕ Hq) ω
-                      (restr-frame (n +1) p (k +1) e D (q +1) Hq ε d)
+                   (restr-painting n p k e (pre D) (fil D) r (Hr ↕ Hq) ω _
                       (restr-painting (n +1) p (k +1) e D E (q +1) Hq ε d c))
 ```
 
@@ -188,10 +184,9 @@ restr-layer zero   p k ()
 restr-layer (n +1) p k e P@((D ∷ E₁) ∷ E₂) q Hq ε d l ω =
   subst (λ x → Dom (painting n p k e D E₁ x))
     (coh-frame n p k e P q Hq 0 tt ε ω d)
-    (restr-painting n p k e (D ∷ E₁) E₂ q Hq ε
-      (restr-frame (n +1) p (k +1) e P 0 tt ω d) (l ω))
+    (restr-painting n p k e (D ∷ E₁) E₂ q Hq ε _ (l ω))
 
-restr-painting n p k      e (D ∷ E₁) E zero   Hq ε d (l , c) = l ε
+restr-painting n p k      e (_ ∷ _) _ zero   _  ε _ (l , _) = l ε
 restr-painting n p zero   e D        E (q +1) ()
 restr-painting n p (k +1) e (D ∷ E₁) E (q +1) Hq ε d (l , c) =
   restr-layer n p k e (D ∷ E₁) q Hq ε d l ,
@@ -203,26 +198,18 @@ coh-frame n (p +1) k e D q Hq r Hr ε ω (d , l) = λ i →
   coh-layer n p k e D q Hq r Hr ε ω d l i
 ```
 
-The layer coherence is proved at each label `θ`. Its two sides are the transported paintings of `restr-layer`. `cohLayerP` relates them, given the painting coherence and a hexagon of frame coherences.
+The expected path at each label `θ` determines the frame edges of the hexagon. The use of `funExtP` gives `cohLayerP` this expected type before the path is evaluated.
 
 ```agda
 coh-layer zero   p k ()
 coh-layer (n +1) p k e P₃@(P₂@(P₁@(D ∷ E₁) ∷ E₂) ∷ E₃)
-          q Hq r Hr ε ω d l = λ i θ →
+          q Hq r Hr ε ω d l = funExtP λ θ →
   cohLayerP
     {P = λ x → Dom (painting n p k e D E₁ x)}
-    {rf0 = restr-frame n p k e P₁ 0 tt θ}
     {F = restr-painting n p k e P₁ E₂ q Hq ε}
     {G = restr-painting n p k e P₁ E₂ r (Hr ↕ Hq) ω}
-    {E1 = coh-frame (n +1) p (k +1) e P₃ (q +1) Hq (r +1) Hr ε ω d}
-    {C2 = coh-frame (n +1) p (k +1) e P₃ r (Hr ↕ ↑ Hq) 0 tt ω θ d}
-    {D2 = coh-frame (n +1) p (k +1) e P₃ (q +1) Hq 0 tt ε θ d}
-    {C1 = coh-frame n p k e P₂ q Hq 0 tt ε θ
-            (restr-frame (n +2) p (k +2) e P₃ (r +1) (Hr ↕ ↑ Hq) ω d)}
-    {D1 = coh-frame n p k e P₂ r (Hr ↕ Hq) 0 tt ω θ
-            (restr-frame (n +2) p (k +2) e P₃ (q +2) Hq ε d)}
     (coh-painting n p k e P₂ E₃ q Hq r Hr ε ω _ (l θ))
-    (isSet→Hexagon (isSetDom (frame n p k e D))) i
+    (isSet→Hexagon (isSetDom (frame n p k e D)))
 ```
 
 The painting coherence has two cases. At `r = 0` both sides reduce to the same restricted painting, transported on one side, and the coherence is the filler of the transport in `restr-layer`. This clause matches the prefix so that `restr-painting` reduces at face zero. For positive `q` and `r`, the proof pairs the layer coherence with the painting coherence at the next layer. The pair lies over the frame coherence because the corresponding clause of `coh-frame` unfolds to a pair with the same first component.
@@ -231,11 +218,10 @@ The painting coherence has two cases. At `r = 0` both sides reduce to the same r
 coh-painting n p k      e P@((D ∷ E₁) ∷ E₂) E q      Hq zero   Hr ε ω d (l , c) =
   subst-filler (λ x → Dom (painting n p k e D E₁ x))
     (coh-frame n p k e P q Hq 0 tt ε ω d)
-    (restr-painting n p k e (D ∷ E₁) E₂ q Hq ε
-      (restr-frame (n +1) p (k +1) e P 0 tt ω d) (l ω))
+    (restr-painting n p k e (D ∷ E₁) E₂ q Hq ε _ (l ω))
 coh-painting n p k      e D                 E zero   Hq (r +1) ()
 coh-painting n p zero   e D                 E (q +1) ()
-coh-painting n p (k +1) e P@((D ∷ E₁) ∷ E₂) E (q +1) Hq (r +1) Hr ε ω d (l , c) = λ i →
+coh-painting n p (k +1) e P@((_ ∷ _) ∷ _) E (q +1) Hq (r +1) Hr ε ω d (l , c) = λ i →
   coh-layer n p k e P q Hq r Hr ε ω d l i ,
   coh-painting n (p +1) k e P E q Hq r Hr ε ω (d , l) c i
 ```

@@ -8,7 +8,7 @@ A type indexed by a sum $p + k$ can be used at several splittings of the same nu
 
 The built-in addition recurses on its first argument and gives only the third. This module proves the first two and registers them as rewrite rules. Nothing is postulated: the rules extend definitional equality, which requires the flag `--rewriting`.
 
-Agda’s confluence checker does not support `--cubical` and skips these rules with a warning. When requested with `--local-confluence-check`, it reports the overlap of `+-zero` with the built-in clause `suc n + m = suc (n + m)`, because it does not apply a rule while checking that same rule. The critical pair is joinable: `suc n + 0` reduces to `suc n` either directly or through `suc (n + 0)`.
+Agda 2.9.0 warns that confluence checking in cubical mode may be incomplete. With `--local-confluence-check` these rules pass with that warning. With `--confluence-check` Agda reports three overlaps with built-in addition. For instance, `suc n + 0` can reduce to `suc n` or to `suc (n + 0)`. The latter reduces to the former by `+-zero`.
 
 ```agda
 {-# OPTIONS --rewriting #-}
