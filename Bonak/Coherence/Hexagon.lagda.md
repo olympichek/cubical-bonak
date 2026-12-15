@@ -4,12 +4,12 @@
 module Bonak.Coherence.Hexagon where
 
 open import Bonak.Lib.Prelude
-open import Bonak.Coherence.Chain
+open import Bonak.Coherence.MoorePath
 ```
 
 The top edge `k` and the bottom edge `z` are joined by two paths on each side. The pattern `hexagon m s t` names the middle edge `m` and the two squares `s` and `t` that share it. The same pattern works for the lifts of these three components.
 
-The final type of the chain is `e ≡ f`. In a set this type is a proposition, so the chain can be closed at `z`. In a groupoid it is a set, so any two chains with this boundary agree.
+The hexagon is a dependent Moore path of length two from `k` to `z`. Its final type is `e ≡ f`. In a set this type is a proposition, so the path can be closed at `z`. In a groupoid it is a set, so any two hexagons with this boundary agree.
 
 ```agda
 pattern hexagon m s t = m , s , t
@@ -17,20 +17,20 @@ pattern hexagon m s t = m , s , t
 Hexagon : {ℓ : Level} {X : Set ℓ} {a b c d e f : X}
   (k : a ≡ b) (l : a ≡ c) (r : b ≡ d) (u : c ≡ e) (v : d ≡ f) (z : e ≡ f)
   → Set ℓ
-Hexagon k l r u v z = Chain ((λ i → l i ≡ r i) ▹ last (λ i → u i ≡ v i)) k z
+Hexagon k l r u v z = MoorePathP ((λ i → l i ≡ r i) ▹ last (λ i → u i ≡ v i)) k z
 
 module _ {ℓ : Level} {X : Set ℓ} {a b c d e f : X}
   {k : a ≡ b} {l : a ≡ c} {r : b ≡ d} {u : c ≡ e} {v : d ≡ f} {z : e ≡ f}
   where
 
   isSet→Hexagon : isSet X → Hexagon k l r u v z
-  isSet→Hexagon h = closeChain _ k (h e f) z
+  isSet→Hexagon h = closeMoorePathP _ k (h e f) z
 
   isGroupoid→isPropHexagon : isGroupoid X → isProp (Hexagon k l r u v z)
-  isGroupoid→isPropHexagon h = truncatedChain 0 _ k z (h e f)
+  isGroupoid→isPropHexagon h = isNTypeMoorePathP 0 _ k z (h e f)
 ```
 
-A dependent hexagon lifts all six edges over a fixed base hexagon. Its two stages are paths between types of lifts, one for each square in the base.
+A dependent hexagon lifts all six edges over a fixed base hexagon. Its Moore line consists of two paths between types of lifts, one for each square in the base.
 
 ```agda
   HexagonP : {ℓp : Level} (P : X → Set ℓp) (H : Hexagon k l r u v z)
@@ -40,7 +40,7 @@ A dependent hexagon lifts all six edges over a fixed base hexagon. Its two stage
     (u' : PathP (λ i → P (u i)) c' e') (v' : PathP (λ i → P (v i)) d' f')
     (z' : PathP (λ i → P (z i)) e' f') → Set ℓp
   HexagonP P (hexagon _ f g) k' l' r' u' v' z' =
-    Chain ((λ i → PathP (λ j → P (f i j)) (l' i) (r' i)) ▹
+    MoorePathP ((λ i → PathP (λ j → P (f i j)) (l' i) (r' i)) ▹
       last (λ i → PathP (λ j → P (g i j)) (u' i) (v' i))) k' z'
 ```
 
@@ -103,7 +103,7 @@ module _
     right' = subst-filler P D1 (right i1)
 
     fill : Σ[ z ∈ _ ] HexagonP P H HCP left right left' right' z
-    fill = fillChain _ HCP
+    fill = fillMoorePathP _ HCP
 
   cohLayerP : PathP (λ i → P (E1 i))
       (subst P C1 (F m2 (subst S2 C2 aL)))

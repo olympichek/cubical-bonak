@@ -4,11 +4,11 @@
 module Bonak.Coherence.Permutahedron where
 
 open import Bonak.Lib.Prelude
-open import Bonak.Coherence.Chain
+open import Bonak.Coherence.MoorePath
 open import Bonak.Coherence.Hexagon
 ```
 
-A three-stage chain can end at any prescribed hexagon in a groupoid. Only the final type matters for this step. The expected chain type determines all three stages and both endpoints of `isGroupoid→Permutahedron`.
+A dependent Moore path of length three can end at any prescribed hexagon in a groupoid because the final type is a proposition. The expected type determines the Moore line and both endpoints of `isGroupoid→Permutahedron`.
 
 ```agda
 module _ {ℓ : Level} {X A B C : Set ℓ} {a b c d e f : X}
@@ -17,12 +17,12 @@ module _ {ℓ : Level} {X A B C : Set ℓ} {a b c d e f : X}
   {x : A} {y : Hexagon k l r u v z}
   where
 
-  isGroupoid→Permutahedron : isGroupoid X → Chain (s₁ ▹ s₂ ▹ last s₃) x y
+  isGroupoid→Permutahedron : isGroupoid X → MoorePathP (s₁ ▹ s₂ ▹ last s₃) x y
   isGroupoid→Permutahedron g =
-    closeChain _ x (isGroupoid→isPropHexagon g) y
+    closeMoorePathP _ x (isGroupoid→isPropHexagon g) y
 ```
 
-The two ends of the permutahedron are hexagons. Its lateral faces are six more hexagons and six naturality squares. Moving between the ends takes three stages. In each stage, all six edges vary together, with adjacent edges sharing their endpoints.
+The two ends of the permutahedron are hexagons. Its lateral faces are six more hexagons and six naturality squares. The Moore line between the ends has three segments. In each segment, all six edges vary together, with adjacent edges sharing their endpoints.
 
 ```agda
 module _ {ℓx ℓy ℓz : Level} {X : Set ℓx} {Y : Set ℓy} {Z : Set ℓz}
@@ -62,34 +62,35 @@ module _ {ℓx ℓy ℓz : Level} {X : Set ℓx} {Y : Set ℓy} {Z : Set ℓz}
   where
 ```
 
-The three hexagons over `Y` are mapped into `X`. Their two squares occur in stages 1 and 2. The other three hexagons already lie in `X` and contribute their squares in stages 2 and 3. Naturality supplies the remaining three squares in each of stages 1 and 3.
+The three hexagons over `Y` are mapped into `X`. Their two squares occur in segments 1 and 2. The other three hexagons already lie in `X` and contribute their squares in segments 2 and 3. Naturality supplies the remaining three squares in each of segments 1 and 3.
 
 ```agda
   private
-    stage1 stage2 stage3 : I → Set ℓx
-    stage1 i = Hexagon (Kqr (κ' i))
+    segment1 segment2 segment3 : I → Set ℓx
+    segment1 i = Hexagon (Kqr (κ' i))
       (cong rfq (hexC2' .snd .fst i)) (cong rfr (hexD2' .snd .fst i))
       (Kqs (κ'C i)) (Krs (κ'E i)) (cong rfs (hexE1 .snd .fst i))
-    stage2 i = Hexagon (hexK .snd .fst i)
+    segment2 i = Hexagon (hexK .snd .fst i)
       (cong rfq (hexC2' .snd .snd i)) (cong rfr (hexD2' .snd .snd i))
       (hexC .snd .fst i) (hexD .snd .fst i) (cong rfs (hexE1 .snd .snd i))
-    stage3 i = Hexagon (hexK .snd .snd i)
+    segment3 i = Hexagon (hexK .snd .snd i)
       (λ j → κqf (C2f' j) i) (λ j → κrf (D2f' j) i)
       (hexC .snd .snd i) (hexD .snd .snd i) (λ j → κsf (E1f j) i)
 
-  Permutahedron : stage1 i0
+  Permutahedron : segment1 i0
     → Hexagon E1K (cong r̂fsq C2f') (cong r̂fsr D2f') qCb qDb (cong r̂ss E1f)
     → Set ℓx
   Permutahedron B₀ (hexagon m f g) =
-    Chain ((λ i → stage1 i) ▹ (λ i → stage2 i) ▹ last (λ i → stage3 i)) B₀ final
+    MoorePathP
+      ((λ i → segment1 i) ▹ (λ i → segment2 i) ▹ last (λ i → segment3 i)) B₀ final
     where
-    final : stage3 i1
+    final : segment3 i1
     final = hexagon (cong w m) (λ i → cong w (f i)) (λ i → cong w (g i))
 ```
 
 ## Transporting the painting hexagon
 
-The two inputs of `coh2LayerP` share a frame hexagon `B₀`. The painting coherence `σp` lies over `B₀`, and the frame permutahedron `cell` runs from `B₀` to the image of `B` under `w`. Transporting `σp` along the three stages of `cell` gives the layer coherence over `B`.
+The two inputs of `coh2LayerP` share a frame hexagon `B₀`. The painting coherence `σp` lies over `B₀`, and the frame permutahedron `cell` runs from `B₀` to the image of `B` under `w`. Transporting `σp` along the three segments of `cell` gives the layer coherence over `B`.
 
 Each of the six instances of `cohLayerP-filler` supplies a pair of squares along the sides. The pairs `upper`, `upperC` and `upperD` lie over the hexagons in `Y`, and `lowK`, `lowC` and `lowD` lie over the hexagons in `X`. Their shared edges agree by construction.
 
@@ -131,7 +132,7 @@ Each of the six instances of `cohLayerP-filler` supplies a pair of squares along
       lowD = snd (cohLayerP-filler {P = P} {F = Fr} {G = Fs}
         (Hrs bD (subst T̃ κ'E c̃E)) hexD)
 
-    coh2LayerP : {B₀ : stage1 i0}
+    coh2LayerP : {B₀ : segment1 i0}
       (σp : HexagonP P B₀ (Hqr mSb cS̃)
               (congP Fq HCPC2) (congP Fr HCPD2)
               (Hqs nRb c̃C) (Hrs nEb c̃E) (congP Fs HCPE1))
@@ -143,7 +144,7 @@ Each of the six instances of `cohLayerP-filler` supplies a pair of squares along
           (lowC .snd i1) (lowD .snd i1)
           (λ i → subst P (κsf (E1f i)) (Fs _ (upper .snd i1 i)))
     coh2LayerP σp (_ , ab , _ , bc , cd) =
-      fst (fillChain ((λ i → over1 i) ▹ (λ i → over2 i) ▹ last (λ i → over3 i)) σp)
+      fst (fillMoorePathP ((λ i → over1 i) ▹ (λ i → over2 i) ▹ last (λ i → over3 i)) σp)
       where
       over1 over2 over3 : I → Set ℓp
       over1 i = HexagonP P (ab i)

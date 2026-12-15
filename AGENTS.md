@@ -12,8 +12,8 @@ branches, build discipline, and writing preferences.
 - `Bonak/Lib/` — `Prelude` collects the cubical primitives and the
   h-level lemmas, `LeProp` defines the recursive order and equality
   on ℕ, and `NatRew` registers the rewrite rules for addition.
-- `Bonak/Coherence/` — `Chain` defines nonempty chains of dependent
-  paths. Both towers use `Hexagon` for three-face coherence.
+- `Bonak/Coherence/` — `MoorePath` defines dependent Moore paths of
+  positive integer length. Both towers use `Hexagon` for three-face coherence.
   The groupoid tower also uses `Permutahedron` for four-face coherence.
 - `examples/` — the computation checks. `Examples` checks
   `frame4-shape` for νSet and `ExamplesGpd` checks `frame5-shape` for

@@ -5,7 +5,7 @@ This module repeats the construction of [`Bonak.νSet`](νSet.lagda.md) with gro
 - Frames, layers and paintings are groupoids, built with `gunit`, `gΣ` and `gΠ`.
 - The layer coherence uses a hexagon of frame coherences, which truncation no longer provides. The hexagon is a member `coh2-frame` of the mutual block, with `coh2-layer` and `coh2-painting`. These 2-coherences are built like the coherences, with hexagons in place of paths.
 - The painting 2-coherence at `s = 0` is the filler `cohLayerP-filler` of the layer coherence, as the painting coherence at `r = 0` is the filler of the transport in `restr-layer`.
-- The only use of truncation is in `coh2-layer`. There `isGroupoid→Permutahedron` closes the chain of hexagons in the groupoid of frames.
+- The only use of truncation is in `coh2-layer`. There `isGroupoid→Permutahedron` closes the dependent Moore path of hexagons in the groupoid of frames.
 - The block is accepted with `--termination-depth=3` and rejected at depth 2.
 
 ```agda
