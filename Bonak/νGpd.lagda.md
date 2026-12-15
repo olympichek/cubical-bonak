@@ -15,9 +15,8 @@ module Bonak.νGpd (arity : Set) where
 
 open import Bonak.Lib.Prelude
 open import Bonak.Lib.LeProp
-open import Bonak.Coherence.Chain using (chain₂; module Chain₂)
-open Chain₂
-open import Bonak.Coherence.Hexagon using (Hexagon; HexagonP; cohLayerP; cohLayerP-filler)
+open import Bonak.Coherence.Hexagon
+  using (Hexagon; HexagonP; hexagon; cohLayerP; cohLayerP-filler)
 open import Bonak.Coherence.Permutahedron
   using (module LayerCoherence; isGroupoid→Permutahedron)
 open import Bonak.Lib.NatRew
@@ -275,13 +274,13 @@ At a successor layer, `coh2-frame` pairs the middle paths and the two squares co
 
 ```agda
 coh2-frame n zero k e D q Hq r Hr s Hs ε ω θ d =
-  chain₂ (λ _ → tt) (λ _ _ → tt) (λ _ _ → tt)
+  hexagon (λ _ → tt) (λ _ _ → tt) (λ _ _ → tt)
 coh2-frame n (p +1) k e D q Hq r Hr s Hs ε ω θ (d , l) =
-  let H = coh2-frame n p (k +1) e D (q +1) Hq (r +1) Hr (s +1) Hs ε ω θ d
-      L = coh2-layer n p k e D q Hq r Hr s Hs ε ω θ d l
-  in chain₂ (λ i → mid H i , mid L i)
-            (λ i j → first H i j , first L i j)
-            (λ i j → second H i j , second L i j)
+  let hexagon mH fH gH = coh2-frame n p (k +1) e D (q +1) Hq (r +1) Hr (s +1) Hs ε ω θ d
+      hexagon mL fL gL = coh2-layer n p k e D q Hq r Hr s Hs ε ω θ d l
+  in hexagon (λ i → mH i , mL i)
+             (λ i j → fH i j , fL i j)
+             (λ i j → gH i j , gL i j)
 ```
 
 At each label, `coh2-layer` follows the same pattern as `coh-layer`. The module `Layer` fixes the boundary. The two arguments to `coh2LayerP` are the recursive painting 2-coherence and the frame permutahedron supplied by groupoid truncation. The middle path and both squares assemble pointwise over the labels.
@@ -317,9 +316,9 @@ coh2-layer (n +1) p k e P₄@(P₃@(P₂@(P₁@(D ∷ E₁) ∷ E₂) ∷ E₃) 
       Layer.coh2LayerP t
         (coh2-painting n p k e P₃ E₄ q Hq r Hr s Hs ε ω θ _ (l t))
         (isGroupoid→Permutahedron (isGroupoidDom (frame n p k e D)))
-  in chain₂ (λ i t → mid (atLabel t) i)
-            (λ i j t → first (atLabel t) i j)
-            (λ i j t → second (atLabel t) i j)
+  in hexagon (λ i t → atLabel t .fst i)
+             (λ i j t → atLabel t .snd .fst i j)
+             (λ i j t → atLabel t .snd .snd i j)
 
 coh2-painting n p k      e P₃@(P₂@(P₁@(D ∷ E₁) ∷ E₂) ∷ E₃) E
               q Hq r Hr zero Hs ε ω θ d (l , c) =
@@ -336,11 +335,11 @@ coh2-painting n p k      e D E zero   Hq (r +1) ()
 coh2-painting n p zero   e D E (q +1) ()
 coh2-painting n p (k +1) e P@(((D ∷ E₁) ∷ E₂) ∷ E₃) E
               (q +1) Hq (r +1) Hr (s +1) Hs ε ω θ d (l , c) =
-  let L = coh2-layer n p k e P q Hq r Hr s Hs ε ω θ d l
-      C = coh2-painting n (p +1) k e P E q Hq r Hr s Hs ε ω θ (d , l) c
-  in chain₂ (λ i → mid L i , mid C i)
-            (λ i j → first L i j , first C i j)
-            (λ i j → second L i j , second C i j)
+  let hexagon mL fL gL = coh2-layer n p k e P q Hq r Hr s Hs ε ω θ d l
+      hexagon mC fC gC = coh2-painting n (p +1) k e P E q Hq r Hr s Hs ε ω θ (d , l) c
+  in hexagon (λ i → mL i , mC i)
+             (λ i j → fL i j , fC i j)
+             (λ i j → gL i j , gC i j)
 ```
 
 ## The tower

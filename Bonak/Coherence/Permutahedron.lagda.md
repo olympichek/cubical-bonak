@@ -6,9 +6,6 @@ module Bonak.Coherence.Permutahedron where
 open import Bonak.Lib.Prelude
 open import Bonak.Coherence.Chain
 open import Bonak.Coherence.Hexagon
-
-open Chain₂
-open Chain₃ using (ab; bc; cd)
 ```
 
 A three-stage chain can end at any prescribed hexagon in a groupoid. Only the final type matters for this step. The expected chain type determines all three stages and both endpoints of `isGroupoid→Permutahedron`.
@@ -20,8 +17,9 @@ module _ {ℓ : Level} {X A B C : Set ℓ} {a b c d e f : X}
   {x : A} {y : Hexagon k l r u v z}
   where
 
-  isGroupoid→Permutahedron : isGroupoid X → Chain₃ s₁ s₂ s₃ x y
-  isGroupoid→Permutahedron g = close₃ s₁ s₂ s₃ x (isGroupoid→isPropHexagon g) y
+  isGroupoid→Permutahedron : isGroupoid X → Chain (s₁ ▹ s₂ ▹ last s₃) x y
+  isGroupoid→Permutahedron g =
+    closeChain (s₁ ▹ s₂ ▹ last s₃) x (isGroupoid→isPropHexagon g) y
 ```
 
 The two ends of the permutahedron are hexagons. Its lateral faces are six more hexagons and six naturality squares. Moving between the ends takes three stages. In each stage, all six edges vary together, with adjacent edges sharing their endpoints.
@@ -70,31 +68,30 @@ The three hexagons over `Y` are mapped into `X`. Their two squares occur in stag
   private
     stage1 stage2 stage3 : I → Set ℓx
     stage1 i = Hexagon (Kqr (κ' i))
-      (λ j → rfq (first hexC2' i j)) (λ j → rfr (first hexD2' i j))
-      (Kqs (κ'C i)) (Krs (κ'E i)) (λ j → rfs (first hexE1 i j))
-    stage2 i = Hexagon (first hexK i)
-      (λ j → rfq (second hexC2' i j)) (λ j → rfr (second hexD2' i j))
-      (first hexC i) (first hexD i) (λ j → rfs (second hexE1 i j))
-    stage3 i = Hexagon (second hexK i)
+      (cong rfq (hexC2' .snd .fst i)) (cong rfr (hexD2' .snd .fst i))
+      (Kqs (κ'C i)) (Krs (κ'E i)) (cong rfs (hexE1 .snd .fst i))
+    stage2 i = Hexagon (hexK .snd .fst i)
+      (cong rfq (hexC2' .snd .snd i)) (cong rfr (hexD2' .snd .snd i))
+      (hexC .snd .fst i) (hexD .snd .fst i) (cong rfs (hexE1 .snd .snd i))
+    stage3 i = Hexagon (hexK .snd .snd i)
       (λ j → κqf (C2f' j) i) (λ j → κrf (D2f' j) i)
-      (second hexC i) (second hexD i) (λ j → κsf (E1f j) i)
+      (hexC .snd .snd i) (hexD .snd .snd i) (λ j → κsf (E1f j) i)
 
   Permutahedron : stage1 i0
     → Hexagon E1K (cong r̂fsq C2f') (cong r̂fsr D2f') qCb qDb (cong r̂ss E1f)
     → Set ℓx
-  Permutahedron B₀ B =
-    Chain₃ (λ i → stage1 i) (λ i → stage2 i) (λ i → stage3 i) B₀ final
+  Permutahedron B₀ (hexagon m f g) =
+    Chain ((λ i → stage1 i) ▹ (λ i → stage2 i) ▹ last (λ i → stage3 i)) B₀ final
     where
     final : stage3 i1
-    final = chain₂ (cong w (mid B))
-      (λ i j → w (first B i j)) (λ i j → w (second B i j))
+    final = hexagon (cong w m) (λ i → cong w (f i)) (λ i → cong w (g i))
 ```
 
 ## Transporting the painting hexagon
 
 The two inputs of `coh2LayerP` share a frame hexagon `B₀`. The painting coherence `σp` lies over `B₀`, and the frame permutahedron `cell` runs from `B₀` to the image of `B` under `w`. Transporting `σp` along the three stages of `cell` gives the layer coherence over `B`.
 
-The six instances of `cohLayerP-filler` supply the lifted squares along the sides, including the middle edges shared by consecutive stages.
+Each of the six instances of `cohLayerP-filler` supplies a pair of squares along the sides. The pairs `upper`, `upperC` and `upperD` lie over the hexagons in `Y`, and `lowK`, `lowC` and `lowD` lie over the hexagons in `X`. Their shared edges agree by construction.
 
 ```agda
   module LayerCoherence {ℓp : Level} {P : X → Set ℓp} {S : Y → Set ℓp} {T̃ : Z → Set ℓp}
@@ -123,16 +120,16 @@ The six instances of `cohLayerP-filler` supply the lifted squares along the side
     where
 
     private
-      upper = cohLayerP-filler {P = S} {rf0 = w⁺} {F = F̂sq} {G = F̂sr} HCPE1 hexE1
-      upperC = cohLayerP-filler {P = S} {rf0 = w⁺} {F = F̂r} {G = Ĝs} HCPC2 hexC2'
-      upperD = cohLayerP-filler {P = S} {rf0 = w⁺} {F = F̂sq} {G = Ĝs} HCPD2 hexD2'
+      upper = snd (cohLayerP-filler {P = S} {rf0 = w⁺} {F = F̂sq} {G = F̂sr} HCPE1 hexE1)
+      upperC = snd (cohLayerP-filler {P = S} {rf0 = w⁺} {F = F̂r} {G = Ĝs} HCPC2 hexC2')
+      upperD = snd (cohLayerP-filler {P = S} {rf0 = w⁺} {F = F̂sq} {G = Ĝs} HCPD2 hexD2')
 
-      lowK = cohLayerP-filler {P = P} {rf0 = w} {F = Fq} {G = Fr}
-        (Hqr bK (subst T̃ κ' cS̃)) hexK
-      lowC = cohLayerP-filler {P = P} {rf0 = w} {F = Fq} {G = Fs}
-        (Hqs bC (subst T̃ κ'C c̃C)) hexC
-      lowD = cohLayerP-filler {P = P} {rf0 = w} {F = Fr} {G = Fs}
-        (Hrs bD (subst T̃ κ'E c̃E)) hexD
+      lowK = snd (cohLayerP-filler {P = P} {rf0 = w} {F = Fq} {G = Fr}
+        (Hqr bK (subst T̃ κ' cS̃)) hexK)
+      lowC = snd (cohLayerP-filler {P = P} {rf0 = w} {F = Fq} {G = Fs}
+        (Hqs bC (subst T̃ κ'C c̃C)) hexC)
+      lowD = snd (cohLayerP-filler {P = P} {rf0 = w} {F = Fr} {G = Fs}
+        (Hrs bD (subst T̃ κ'E c̃E)) hexD)
 
     coh2LayerP : {B₀ : stage1 i0}
       (σp : HexagonP P B₀ (Hqr mSb cS̃)
@@ -140,34 +137,34 @@ The six instances of `cohLayerP-filler` supply the lifted squares along the side
               (Hqs nRb c̃C) (Hrs nEb c̃E) (λ i → Fs (KE1 i) (HCPE1 i)))
       (cell : Permutahedron B₀ B)
       → HexagonP (λ y → P (w y)) B
-          (second lowK i1)
-          (λ i → subst P (κqf (C2f' i)) (Fq _ (second upperC i1 i)))
-          (λ i → subst P (κrf (D2f' i)) (Fr _ (second upperD i1 i)))
-          (second lowC i1) (second lowD i1)
-          (λ i → subst P (κsf (E1f i)) (Fs _ (second upper i1 i)))
-    coh2LayerP σp cell =
-      fst (fill₃ (λ i → over1 i) (λ i → over2 i) (λ i → over3 i) σp)
+          (lowK .snd i1)
+          (λ i → subst P (κqf (C2f' i)) (Fq _ (upperC .snd i1 i)))
+          (λ i → subst P (κrf (D2f' i)) (Fr _ (upperD .snd i1 i)))
+          (lowC .snd i1) (lowD .snd i1)
+          (λ i → subst P (κsf (E1f i)) (Fs _ (upper .snd i1 i)))
+    coh2LayerP σp (_ , ab , _ , bc , cd) =
+      fst (fillChain ((λ i → over1 i) ▹ (λ i → over2 i) ▹ last (λ i → over3 i)) σp)
       where
       over1 over2 over3 : I → Set ℓp
-      over1 i = HexagonP P (ab cell i)
+      over1 i = HexagonP P (ab i)
         (Hqr _ (subst-filler T̃ κ' cS̃ i))
-        (λ j → Fq _ (first upperC i j))
-        (λ j → Fr _ (first upperD i j))
+        (λ j → Fq _ (upperC .fst i j))
+        (λ j → Fr _ (upperD .fst i j))
         (Hqs _ (subst-filler T̃ κ'C c̃C i))
         (Hrs _ (subst-filler T̃ κ'E c̃E i))
-        (λ j → Fs _ (first upper i j))
-      over2 i = HexagonP P (bc cell i)
-        (first lowK i)
-        (λ j → Fq _ (second upperC i j))
-        (λ j → Fr _ (second upperD i j))
-        (first lowC i)
-        (first lowD i)
-        (λ j → Fs _ (second upper i j))
-      over3 i = HexagonP P (cd cell i)
-        (second lowK i)
-        (λ j → subst-filler P (κqf (C2f' j)) (Fq _ (second upperC i1 j)) i)
-        (λ j → subst-filler P (κrf (D2f' j)) (Fr _ (second upperD i1 j)) i)
-        (second lowC i)
-        (second lowD i)
-        (λ j → subst-filler P (κsf (E1f j)) (Fs _ (second upper i1 j)) i)
+        (λ j → Fs _ (upper .fst i j))
+      over2 i = HexagonP P (bc i)
+        (lowK .fst i)
+        (λ j → Fq _ (upperC .snd i j))
+        (λ j → Fr _ (upperD .snd i j))
+        (lowC .fst i)
+        (lowD .fst i)
+        (λ j → Fs _ (upper .snd i j))
+      over3 i = HexagonP P (cd i)
+        (lowK .snd i)
+        (λ j → subst-filler P (κqf (C2f' j)) (Fq _ (upperC .snd i1 j)) i)
+        (λ j → subst-filler P (κrf (D2f' j)) (Fr _ (upperD .snd i1 j)) i)
+        (lowC .snd i)
+        (lowD .snd i)
+        (λ j → subst-filler P (κsf (E1f j)) (Fs _ (upper .snd i1 j)) i)
 ```

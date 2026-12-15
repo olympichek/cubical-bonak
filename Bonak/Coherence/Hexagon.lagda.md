@@ -5,26 +5,32 @@ module Bonak.Coherence.Hexagon where
 
 open import Bonak.Lib.Prelude
 open import Bonak.Coherence.Chain
-open Chain₂
 ```
 
-The top edge `k` and the bottom edge `z` are joined by two paths on each side. The middle edge `mid` connects the junctions of the two pairs. Both squares use this same edge, so all six boundary paths remain available separately. The final type of the chain is `e ≡ f`. In a set this type is a proposition, so the chain can be closed at `z`. In a groupoid it is a set, so any two chains with this boundary agree.
+The top edge `k` and the bottom edge `z` are joined by two paths on each side. The pattern `hexagon m s t` names the middle edge `m` and the two squares `s` and `t` that share it. The same pattern works for the lifts of these three components.
+
+The final type of the chain is `e ≡ f`. In a set this type is a proposition, so the chain can be closed at `z`. In a groupoid it is a set, so any two chains with this boundary agree.
 
 ```agda
+pattern hexagon m s t = m , s , t
+
 Hexagon : {ℓ : Level} {X : Set ℓ} {a b c d e f : X}
   (k : a ≡ b) (l : a ≡ c) (r : b ≡ d) (u : c ≡ e) (v : d ≡ f) (z : e ≡ f)
   → Set ℓ
-Hexagon k l r u v z = Chain₂ (λ i → l i ≡ r i) (λ i → u i ≡ v i) k z
+Hexagon k l r u v z = Chain ((λ i → l i ≡ r i) ▹ last (λ i → u i ≡ v i)) k z
 
 module _ {ℓ : Level} {X : Set ℓ} {a b c d e f : X}
   {k : a ≡ b} {l : a ≡ c} {r : b ≡ d} {u : c ≡ e} {v : d ≡ f} {z : e ≡ f}
   where
 
+  private
+    sides = (λ i → l i ≡ r i) ▹ last (λ i → u i ≡ v i)
+
   isSet→Hexagon : isSet X → Hexagon k l r u v z
-  isSet→Hexagon h = close₂ (λ i → l i ≡ r i) (λ i → u i ≡ v i) k (h e f) z
+  isSet→Hexagon h = closeChain sides k (h e f) z
 
   isGroupoid→isPropHexagon : isGroupoid X → isProp (Hexagon k l r u v z)
-  isGroupoid→isPropHexagon h = isSet→isPropChain₂ (h e f)
+  isGroupoid→isPropHexagon h = truncatedChain 0 sides k z (h e f)
 ```
 
 A dependent hexagon lifts all six edges over a fixed base hexagon. Its two stages are paths between types of lifts, one for each square in the base.
@@ -36,9 +42,9 @@ A dependent hexagon lifts all six edges over a fixed base hexagon. Its two stage
     (l' : PathP (λ i → P (l i)) a' c') (r' : PathP (λ i → P (r i)) b' d')
     (u' : PathP (λ i → P (u i)) c' e') (v' : PathP (λ i → P (v i)) d' f')
     (z' : PathP (λ i → P (z i)) e' f') → Set ℓp
-  HexagonP P H k' l' r' u' v' z' =
-    Chain₂ (λ i → PathP (λ j → P (first H i j)) (l' i) (r' i))
-           (λ i → PathP (λ j → P (second H i j)) (u' i) (v' i)) k' z'
+  HexagonP P (hexagon _ f g) k' l' r' u' v' z' =
+    Chain ((λ i → PathP (λ j → P (f i j)) (l' i) (r' i)) ▹
+      last (λ i → PathP (λ j → P (g i j)) (u' i) (v' i))) k' z'
 ```
 
 ## The layer coherence
@@ -72,9 +78,10 @@ module _
     left' = subst-filler P C1 (left i1)
     right' = subst-filler P D1 (right i1)
 
-    fill = fill₂
-      (λ i → PathP (λ j → P (first H i j)) (left i) (right i))
-      (λ i → PathP (λ j → P (second H i j)) (left' i) (right' i)) HCP
+    fill =
+      let hexagon _ f g = H
+      in fillChain ((λ i → PathP (λ j → P (f i j)) (left i) (right i)) ▹
+              last (λ i → PathP (λ j → P (g i j)) (left' i) (right' i))) HCP
 
   cohLayerP : PathP (λ i → P (rf0 (E1 i)))
       (subst P C1 (F m2 (subst S2 C2 aL)))

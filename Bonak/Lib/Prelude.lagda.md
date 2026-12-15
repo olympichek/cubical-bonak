@@ -143,15 +143,45 @@ funExt⁻ : {B : A → Set ℓ'} {f g : (a : A) → B a}
 funExt⁻ p a i = p i a
 ```
 
-## Propositions and sets
+## Truncation levels
+
+The index of `isNType` counts from propositions at zero. Each successor requires the preceding level for every path type, so sets have index 1 and groupoids have index 2.
 
 ```agda
 isProp : Set ℓ → Set ℓ
 isProp A = (x y : A) → x ≡ y
 
-isSet : Set ℓ → Set ℓ
-isSet A = (x y : A) → isProp (x ≡ y)
+isNType : ℕ → Set ℓ → Set ℓ
+isNType zero = isProp
+isNType (suc n) A = (x y : A) → isNType n (x ≡ y)
 
+isSet : Set ℓ → Set ℓ
+isSet = isNType 1
+
+isGroupoid : Set ℓ → Set ℓ
+isGroupoid = isNType 2
+```
+
+A retract inherits the truncation level of its ambient type. At each successor level, `back` and `law` exhibit the corresponding retraction on paths.
+
+```agda
+truncatedRetract : (k : ℕ) (f : A → B) (g : B → A) (h : (x : A) → g (f x) ≡ x)
+                   → isNType k B → isNType k A
+truncatedRetract zero f g h t x y = sym (h x) ∙ cong g (t (f x) (f y)) ∙ h y
+truncatedRetract (suc k) f g h t x y =
+  truncatedRetract k (cong f) back law (t (f x) (f y))
+  where
+  back : f x ≡ f y → x ≡ y
+  back p i = hcomp′ (λ j → λ { (i = i0) → h x j ; (i = i1) → h y j }) (g (p i))
+
+  law : (p : x ≡ y) → back (cong f p) ≡ p
+  law p m i = hcomp′ (λ j → λ { (i = i0) → h x j ; (i = i1) → h y j
+                               ; (m = i1) → h (p i) j }) (g (f (p i)))
+```
+
+## Propositions and sets
+
+```agda
 isProp→isSet : isProp A → isSet A
 isProp→isSet h a b p q j i =
   hcomp′ (λ k → λ { (i = i0) → h a a k
@@ -177,10 +207,14 @@ fromPathP : {P : I → Set ℓ} {x : P i0} {y : P i1}
             → PathP P x y → transport (λ i → P i) x ≡ y
 fromPathP {P = P} p i = transp (λ j → P (i ∨ j)) i (p i)
 
+isNTypePathP : (n : ℕ) (P : I → Set ℓ) → isNType (suc n) (P i1)
+               → (x : P i0) (y : P i1) → isNType n (PathP P x y)
+isNTypePathP n P h x y =
+  subst (isNType n) (sym (PathP≡Path P x y)) (h (transport (λ i → P i) x) y)
+
 isSet→isPropPathP : (P : I → Set ℓ) → isSet (P i1)
                     → (x : P i0) (y : P i1) → isProp (PathP P x y)
-isSet→isPropPathP P sP1 x y =
-  subst isProp (sym (PathP≡Path P x y)) (sP1 (transport (λ i → P i) x) y)
+isSet→isPropPathP = isNTypePathP 0
 
 isProp→PathP : {P : I → Set ℓ} (h : (i : I) → isProp (P i))
                (x : P i0) (y : P i1) → PathP P x y
@@ -217,9 +251,6 @@ isSetΣ {B = B} sA sB u v p q = λ j i → α j i , β j i
 ## Groupoids
 
 ```agda
-isGroupoid : Set ℓ → Set ℓ
-isGroupoid A = (x y : A) → isSet (x ≡ y)
-
 isSet→isGroupoid : isSet A → isGroupoid A
 isSet→isGroupoid h x y = isProp→isSet (h x y)
 
@@ -234,8 +265,7 @@ isGroupoidΠ gB f g p q α β j i k a =
 
 isGroupoid→isSetPathP : (P : I → Set ℓ) → isGroupoid (P i1)
                         → (x : P i0) (y : P i1) → isSet (PathP P x y)
-isGroupoid→isSetPathP P gP1 x y =
-  subst isSet (sym (PathP≡Path P x y)) (gP1 (transport (λ i → P i) x) y)
+isGroupoid→isSetPathP = isNTypePathP 1
 
 isGroupoidΣ : {B : A → Set ℓ'} → isGroupoid A
               → ((a : A) → isGroupoid (B a)) → isGroupoid (Σ A B)
