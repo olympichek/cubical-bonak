@@ -12,10 +12,9 @@ branches, build discipline, and writing preferences.
 - `Bonak/Lib/` — `Prelude` collects the cubical primitives and the
   h-level lemmas, `LeProp` defines the recursive order and equality
   on ℕ, and `NatRew` registers the rewrite rules for addition.
-- `Bonak/Coherence/` — both towers use `Pasting` for general cubical
-  operations and `Hexagon` for three-face coherence. `νGpd` also uses
-  `Pairing` for Σ-types, `Application` for Π-types and `Permutahedron`
-  for four-face coherence.
+- `Bonak/Coherence/` — `Chain` defines two- and three-stage chains of
+  dependent paths. Both towers use `Hexagon` for three-face coherence.
+  The groupoid tower also uses `Permutahedron` for four-face coherence.
 - `examples/` — the computation checks. `Examples` checks
   `frame4-shape` for νSet and `ExamplesGpd` checks `frame5-shape` for
   νGpd. Both use `refl` to check the first layer, restriction to face
@@ -100,8 +99,7 @@ branches; port findings back via `agents/notes/PORTING-NOTES.md`.
   Keep the final arguments of an application on the same line as the
   rest of the call rather than dangling on a short continuation line;
   when an expression must break, break before a subexpression (an
-  opening parenthesis starts its own line, as with `(compPathP` in
-  νGpd's coh-layer), never after one.
+  opening parenthesis starts its own line), never after one.
 - Iterated successors are written with the postfix pattern synonyms
   `_+1` … `_+4` from Bonak.Lib.Prelude: `(n +3)`, `(p + k +2)`. They must
   stay pattern synonyms — a defined function in their place hides the

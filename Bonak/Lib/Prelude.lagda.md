@@ -67,6 +67,13 @@ cong : {B : A → Set ℓ'} (f : (a : A) → B a) {x y : A}
        (p : x ≡ y) → PathP (λ i → B (p i)) (f x) (f y)
 cong f p i = f (p i)
 
+congP : {B : A → Set ℓ'} {C : A → Set ℓ''}
+        (f : (x : A) → B x → C x)
+        {x y : A} {p : x ≡ y} {u : B x} {v : B y}
+        → PathP (λ i → B (p i)) u v
+        → PathP (λ i → C (p i)) (f x u) (f y v)
+congP f {p = p} q i = f (p i) (q i)
+
 cong₂ : (f : A → B → C) {x y : A} {u v : B}
         → x ≡ y → u ≡ v → f x u ≡ f y v
 cong₂ f p q i = f (p i) (q i)
@@ -76,6 +83,11 @@ transport p a = transp (λ i → p i) i0 a
 
 subst : (P : A → Set ℓ') {x y : A} → x ≡ y → P x → P y
 subst P p u = transport (λ i → P (p i)) u
+
+subst-filler : (P : A → Set ℓ') {x y : A} (p : x ≡ y) (u : P x)
+               → PathP (λ i → P (p i)) u (subst P p u)
+subst-filler P p u i =
+  transp (λ j → P (p (i ∧ j))) (~ i) u
 
 transportRefl : {A : Set ℓ} (x : A) → transport refl x ≡ x
 transportRefl {A = A} x i = transp (λ _ → A) i x
@@ -93,7 +105,17 @@ record Unit* {ℓ} : Set ℓ where
 
 ## Composition
 
+`fill′` extends the initial value `u0` along the family `A`, agreeing with `u` on the specified faces. At `i1` it computes to `comp′ A u u0`. The homogeneous filler `hfill` uses `hcomp′` in a fixed type.
+
 ```agda
+fill′ : (A : I → Set ℓ) {φ : I} (u : (i : I) → Partial φ (A i))
+        (u0 : Sub (A i0) φ (u i0)) (i : I) → A i
+fill′ A {φ} u u0 i =
+  comp′ (λ j → A (i ∧ j))
+        (λ j → λ { (φ = i1) → u (i ∧ j) itIsOne
+                 ; (i = i0) → outS u0 })
+        (outS u0)
+
 hfill : {A : Set ℓ} {φ : I} (u : (i : I) → Partial φ A)
         (u0 : Sub A φ (u i0)) (i : I) → A
 hfill {φ = φ} u u0 i =

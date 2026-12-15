@@ -14,7 +14,7 @@ The prefix is a record without η-equality. With η, a comparison of two prefixe
 
 A layer is a function on `arity`, so restriction to face zero is function application: at `q = 0`, `restr-painting` returns `l ε`. This reduction holds for variable `p` and `k`.
 
-The coherences of layers and paintings are dependent paths over the frame coherence. For frames and paintings, a path in a Σ-type is a pair of paths, and the proof pairs the coherences of the components. A dependent path between functions is a function into dependent paths, so the layer coherence is proved at each label. There `restr-layer` transports a painting along a frame coherence, and `cohLayerP` relates the two transported paintings. It uses a square of frame coherences, which `isSet→Square` provides because frames form a set.
+The coherences of layers and paintings are dependent paths over the frame coherence. For frames and paintings, a path in a Σ-type is a pair of paths, and the proof pairs the coherences of the components. A dependent path between functions is a function into dependent paths, so the layer coherence is proved at each label. There `restr-layer` transports a painting along a frame coherence, and `cohLayerP` relates the two transported paintings. It uses a hexagon of frame coherences, which `isSet→Hexagon` provides because frames form a set.
 
 ### Termination
 
@@ -33,8 +33,7 @@ module Bonak.νSet (arity : Set) where
 
 open import Bonak.Lib.Prelude
 open import Bonak.Lib.LeProp
-open import Bonak.Coherence.Pasting using (subst-filler; isSet→Square)
-open import Bonak.Coherence.Hexagon using (cohLayerP)
+open import Bonak.Coherence.Hexagon using (cohLayerP; isSet→Hexagon)
 open import Bonak.Lib.NatRew
 
 HSet₀ : Set₁
@@ -204,7 +203,7 @@ coh-frame n (p +1) k e D q Hq r Hr ε ω (d , l) = λ i →
   coh-layer n p k e D q Hq r Hr ε ω d l i
 ```
 
-The layer coherence is proved at each label `θ`. Its two sides are the transported paintings of `restr-layer`. `cohLayerP` relates them, given the painting coherence and a square of frame coherences.
+The layer coherence is proved at each label `θ`. Its two sides are the transported paintings of `restr-layer`. `cohLayerP` relates them, given the painting coherence and a hexagon of frame coherences.
 
 ```agda
 coh-layer zero   p k ()
@@ -223,7 +222,7 @@ coh-layer (n +1) p k e P₃@(P₂@(P₁@(D ∷ E₁) ∷ E₂) ∷ E₃)
     {D1 = coh-frame n p k e P₂ r (Hr ↕ Hq) 0 tt ω θ
             (restr-frame (n +2) p (k +2) e P₃ (q +2) Hq ε d)}
     (coh-painting n p k e P₂ E₃ q Hq r Hr ε ω _ (l θ))
-    (isSet→Square (isSetDom (frame n p k e D)) _ _ _ _) i
+    (isSet→Hexagon (isSetDom (frame n p k e D))) i
 ```
 
 The painting coherence has two cases. At `r = 0` both sides reduce to the same restricted painting, transported on one side, and the coherence is the filler of the transport in `restr-layer`. This clause matches the prefix so that `restr-painting` reduces at face zero. For positive `q` and `r`, the proof pairs the layer coherence with the painting coherence at the next layer. The pair lies over the frame coherence because the corresponding clause of `coh-frame` unfolds to a pair with the same first component.
