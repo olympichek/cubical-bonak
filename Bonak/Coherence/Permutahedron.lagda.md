@@ -4,7 +4,7 @@
 module Bonak.Coherence.Permutahedron where
 
 open import Bonak.Lib.Prelude
-open import Bonak.Coherence.MoorePath
+open import Bonak.Lib.MoorePath
 open import Bonak.Coherence.Hexagon
 ```
 

@@ -1,7 +1,7 @@
 # Dependent Moore paths
 
 ```agda
-module Bonak.Coherence.MoorePath where
+module Bonak.Lib.MoorePath where
 
 open import Bonak.Lib.Prelude
 ```

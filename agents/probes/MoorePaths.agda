@@ -1,7 +1,7 @@
 module agents.probes.MoorePaths where
 
 open import Bonak.Lib.Prelude
-open import Bonak.Coherence.MoorePath
+open import Bonak.Lib.MoorePath
 
 module _ {ℓ : Level} {A B : Set ℓ} (p : A ≡ B) (a : A) where
   one-segment : (b : B) → MoorePathP (last p) a b ≡ PathP (λ i → p i) a b

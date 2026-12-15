@@ -9,12 +9,13 @@ branches, build discipline, and writing preferences.
 
 - `Bonak/` — the library, in literate Agda (`.lagda.md`), including
   the arity-parametric towers `νSet` and `νGpd`.
-- `Bonak/Lib/` — `Prelude` collects the cubical primitives and the
-  h-level lemmas, `LeProp` defines the recursive order and equality
-  on ℕ, and `NatRew` registers the rewrite rules for addition.
-- `Bonak/Coherence/` — `MoorePath` defines dependent Moore paths of
-  positive integer length. Both towers use `Hexagon` for three-face coherence.
-  The groupoid tower also uses `Permutahedron` for four-face coherence.
+- `Bonak/Lib/` — `Prelude` collects cubical primitives and h-level
+  lemmas. `MoorePath` defines dependent Moore paths of positive integer
+  length. `LeProp` defines recursive order and equality on ℕ, and
+  `NatRew` registers the rewrite rules for addition.
+- `Bonak/Coherence/` — both towers use `Hexagon` for three-face
+  coherence. The groupoid tower also uses `Permutahedron` for
+  four-face coherence.
 - `examples/` — the computation checks. `Examples` checks
   `frame4-shape` for νSet and `ExamplesGpd` checks `frame5-shape` for
   νGpd. Both use `refl` to check the first layer, restriction to face

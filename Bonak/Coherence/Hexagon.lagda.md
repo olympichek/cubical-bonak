@@ -4,7 +4,7 @@
 module Bonak.Coherence.Hexagon where
 
 open import Bonak.Lib.Prelude
-open import Bonak.Coherence.MoorePath
+open import Bonak.Lib.MoorePath
 ```
 
 The top edge `k` and the bottom edge `z` are joined by two paths on each side. The pattern `hexagon m s t` names the middle edge `m` and the two squares `s` and `t` that share it. The same pattern works for the lifts of these three components.
