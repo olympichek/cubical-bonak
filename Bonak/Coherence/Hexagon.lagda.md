@@ -44,6 +44,50 @@ A dependent hexagon lifts all six edges over a fixed base hexagon. Each square i
       last (λ i → PathP (λ j → P (g i j)) (u' i) (v' i))) k' z'
 ```
 
+## Hexagons of dependent sums
+
+Let `H` be a hexagon of types and `G` a hexagon of families over `H`. The first argument `h` of `ΣHexagonP` chooses an element at each point of `H`. Evaluating `G` at these elements gives the types of the second argument. Pairing the two lifts pointwise gives a lift over the hexagon of dependent sums.
+
+```agda
+module _ {ℓ ℓ' : Level} {a b c d e f : Set ℓ}
+  {k : a ≡ b} {l : a ≡ c} {r : b ≡ d} {u : c ≡ e} {v : d ≡ f} {z : e ≡ f}
+  {H : Hexagon k l r u v z}
+  {A : a → Set ℓ'} {B : b → Set ℓ'} {C : c → Set ℓ'}
+  {D : d → Set ℓ'} {E : e → Set ℓ'} {F : f → Set ℓ'}
+  {K : PathP (λ i → k i → Set ℓ') A B}
+  {L : PathP (λ i → l i → Set ℓ') A C} {R : PathP (λ i → r i → Set ℓ') B D}
+  {U : PathP (λ i → u i → Set ℓ') C E} {V : PathP (λ i → v i → Set ℓ') D F}
+  {Z : PathP (λ i → z i → Set ℓ') E F}
+  {G : HexagonP (λ X → X → Set ℓ') H K L R U V Z}
+  where
+
+  ΣHexagonP :
+    {a' : Σ a A} {b' : Σ b B} {c' : Σ c C}
+    {d' : Σ d D} {e' : Σ e E} {f' : Σ f F}
+    {k' : PathP (λ i → Σ (k i) (K i)) a' b'}
+    {l' : PathP (λ i → Σ (l i) (L i)) a' c'} {r' : PathP (λ i → Σ (r i) (R i)) b' d'}
+    {u' : PathP (λ i → Σ (u i) (U i)) c' e'} {v' : PathP (λ i → Σ (v i) (V i)) d' f'}
+    {z' : PathP (λ i → Σ (z i) (Z i)) e' f'}
+    (h : HexagonP (λ X → X) H
+           (λ i → k' i .fst) (λ i → l' i .fst) (λ i → r' i .fst)
+           (λ i → u' i .fst) (λ i → v' i .fst) (λ i → z' i .fst))
+    → HexagonP (λ X → X)
+        (hexagon (λ i → G .fst i (h .fst i))
+                 (λ i j → G .snd .fst i j (h .snd .fst i j))
+                 (λ i j → G .snd .snd i j (h .snd .snd i j)))
+        (λ i → k' i .snd) (λ i → l' i .snd) (λ i → r' i .snd)
+        (λ i → u' i .snd) (λ i → v' i .snd) (λ i → z' i .snd)
+    → HexagonP (λ X → X)
+        (hexagon (λ i → Σ (H .fst i) (G .fst i))
+                 (λ i j → Σ (H .snd .fst i j) (G .snd .fst i j))
+                 (λ i j → Σ (H .snd .snd i j) (G .snd .snd i j)))
+        k' l' r' u' v' z'
+  ΣHexagonP (hexagon m₁ s₁ t₁) (hexagon m₂ s₂ t₂) =
+    hexagon (λ i → m₁ i , m₂ i)
+            (λ i j → s₁ i j , s₂ i j)
+            (λ i j → t₁ i j , t₂ i j)
+```
+
 ## Hexagons of dependent products
 
 Let `H` be a hexagon of families `T → Set ℓp`. Evaluating each family at `t` gives the types of a pointwise lift. Taking the dependent product over `T` gives the types of the assembled lift. Both use the same `H`, so `ΠHexagonP` can apply `funExtP` to the middle path and to each row of the two squares.
