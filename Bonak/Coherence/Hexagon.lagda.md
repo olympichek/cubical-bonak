@@ -44,16 +44,16 @@ A dependent hexagon lifts all six edges over a fixed base hexagon. Each square i
       last (λ i → PathP (λ j → P (g i j)) (u' i) (v' i))) k' z'
 ```
 
-## Function extensionality for hexagons
+## Hexagons of dependent products
 
-Let `H` be a hexagon of families `T → Set ℓp`. Evaluating each family at `t` gives the types of a pointwise lift. Taking the dependent product over `T` gives the types of the assembled lift. Both use the same `H`, so `funExtHexagonP` can apply `funExtP` to the middle path and to each row of the two squares.
+Let `H` be a hexagon of families `T → Set ℓp`. Evaluating each family at `t` gives the types of a pointwise lift. Taking the dependent product over `T` gives the types of the assembled lift. Both use the same `H`, so `ΠHexagonP` can apply `funExtP` to the middle path and to each row of the two squares.
 
 ```agda
 module _ {ℓt ℓp : Level} {T : Set ℓt} {a b c d e f : T → Set ℓp}
   {k : a ≡ b} {l : a ≡ c} {r : b ≡ d} {u : c ≡ e} {v : d ≡ f} {z : e ≡ f}
   where
 
-  funExtHexagonP :
+  ΠHexagonP :
     {H : Hexagon k l r u v z}
     {a' : (t : T) → a t} {b' : (t : T) → b t}
     {c' : (t : T) → c t} {d' : (t : T) → d t}
@@ -68,7 +68,7 @@ module _ {ℓt ℓp : Level} {T : Set ℓt} {a b c d e f : T → Set ℓp}
         (λ i → k' i t) (λ i → l' i t) (λ i → r' i t)
         (λ i → u' i t) (λ i → v' i t) (λ i → z' i t))
     → HexagonP (λ x → (t : T) → x t) H k' l' r' u' v' z'
-  funExtHexagonP h = hexagon (funExtP λ t → h t .fst)
+  ΠHexagonP h = hexagon (funExtP λ t → h t .fst)
     (λ i → funExtP λ t → h t .snd .fst i)
     (λ i → funExtP λ t → h t .snd .snd i)
 ```

@@ -1,7 +1,7 @@
 module agents.probes.FunExtHexagon where
 
 open import Bonak.Lib.Prelude
-open import Bonak.Coherence.Hexagon using (Hexagon; HexagonP; hexagon; funExtHexagonP)
+open import Bonak.Coherence.Hexagon using (Hexagon; HexagonP; hexagon; ΠHexagonP)
 
 module _ {ℓt ℓp : Level} {T : Set ℓt} {a b c d e f : T → Set ℓp}
   {k : a ≡ b} {l : a ≡ c} {r : b ≡ d} {u : c ≡ e} {v : d ≡ f} {z : e ≡ f}
@@ -22,7 +22,7 @@ module _ {ℓt ℓp : Level} {T : Set ℓt} {a b c d e f : T → Set ℓp}
 
   -- The expected result determines the whole boundary.
   assembled : HexagonP (λ x → (t : T) → x t) H k' l' r' u' v' z'
-  assembled = funExtHexagonP h
+  assembled = ΠHexagonP h
 
   -- All three components compute pointwise for a variable lift.
   computes : assembled ≡ hexagon (λ i t → h t .fst i)

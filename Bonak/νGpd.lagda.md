@@ -16,7 +16,7 @@ module Bonak.νGpd (arity : Set) where
 open import Bonak.Lib.Prelude
 open import Bonak.Lib.LeProp
 open import Bonak.Coherence.Hexagon
-  using (Hexagon; HexagonP; hexagon; funExtHexagonP; cohLayerP; cohLayerP-filler)
+  using (Hexagon; HexagonP; hexagon; ΠHexagonP; cohLayerP; cohLayerP-filler)
 open import Bonak.Coherence.Permutahedron
   using (module LayerCoherence; isGroupoid→Permutahedron)
 open import Bonak.Lib.NatRew
@@ -266,7 +266,7 @@ coh2-frame n (p +1) k e D q Hq r Hr s Hs ε ω θ (d , l) =
              (λ i j → gH i j , gL i j)
 ```
 
-At each label, `coh2-layer` follows the same pattern as `coh-layer`. The module `Layer` fixes the boundary. The two arguments to `coh2LayerP` are the recursive painting 2-coherence and the frame permutahedron supplied by groupoid truncation. `funExtHexagonP` assembles these pointwise hexagons into a hexagon of layers.
+At each label, `coh2-layer` follows the same pattern as `coh-layer`. The module `Layer` fixes the boundary. The two arguments to `coh2LayerP` are the recursive painting 2-coherence and the frame permutahedron supplied by groupoid truncation. `ΠHexagonP` assembles these pointwise hexagons into a hexagon of layers.
 
 ```agda
 coh2-layer zero   p k ()
@@ -293,7 +293,7 @@ coh2-layer (n +1) p k e P₄@(P₃@(P₂@(P₁@(D ∷ E₁) ∷ E₂) ∷ E₃) 
       (coh-painting n p k e P₂ E₃ q Hq r Hr ε ω)
       (coh-painting n p k e P₂ E₃ q Hq s (Hs ↕ Hr) ε θ)
       (coh-painting n p k e P₂ E₃ r (Hr ↕ Hq) s Hs ω θ)
-  in funExtHexagonP λ t →
+  in ΠHexagonP λ t →
     Layer.coh2LayerP t
       (coh2-painting n p k e P₃ E₄ q Hq r Hr s Hs ε ω θ _ (l t))
       (isGroupoid→Permutahedron (isGroupoidDom (frame n p k e D)))

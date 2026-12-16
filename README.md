@@ -42,7 +42,7 @@ The layer coherence uses a [hexagon](Bonak/Coherence/Hexagon.lagda.md) expressin
 
 In `νSet`, set truncation fills the hexagon. In `νGpd`, the recursive proof `coh2-frame` supplies it. The endpoint of the lifted path is the layer coherence `cohLayerP`. The whole path `cohLayerP-filler` supplies the painting 2-coherence when the last face index is zero.
 
-Four restrictions give a [permutahedron](Bonak/Coherence/Permutahedron.lagda.md). It is a dependent Moore path of length three between hexagons, with two intermediate hexagons. Groupoid truncation makes the final hexagon type a proposition, so `isGroupoid→Permutahedron` can close the path at the prescribed end. At each label, `coh2LayerP` transports a painting hexagon along the three segments of this path. `funExtHexagonP` assembles the resulting hexagons into the layer 2-coherence.
+Four restrictions give a [permutahedron](Bonak/Coherence/Permutahedron.lagda.md). It is a dependent Moore path of length three between hexagons, with two intermediate hexagons. Groupoid truncation makes the final hexagon type a proposition, so `isGroupoid→Permutahedron` can close the path at the prescribed end. At each label, `coh2LayerP` transports a painting hexagon along the three segments of this path. `ΠHexagonP` assembles the resulting hexagons into the layer 2-coherence.
 
 The six recursive steps correspond to the following proofs in Rocq and Agda.
 
