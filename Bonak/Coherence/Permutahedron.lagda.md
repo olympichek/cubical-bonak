@@ -8,7 +8,7 @@ open import Bonak.Lib.MoorePath
 open import Bonak.Coherence.Hexagon
 ```
 
-A dependent Moore path of length three can end at any prescribed hexagon in a groupoid because the final type is a proposition. The expected type determines the Moore line and both endpoints of `isGroupoid→Permutahedron`.
+A dependent Moore path of length three can end at any prescribed hexagon in a groupoid because the final type is a proposition. The expected type determines the Moore path of types and both endpoints of `isGroupoid→Permutahedron`.
 
 ```agda
 module _ {ℓ : Level} {X A B C : Set ℓ} {a b c d e f : X}
@@ -22,7 +22,7 @@ module _ {ℓ : Level} {X A B C : Set ℓ} {a b c d e f : X}
     closeMoorePathP _ x (isGroupoid→isPropHexagon g) y
 ```
 
-The two ends of the permutahedron are hexagons. Its lateral faces are six more hexagons and six naturality squares. The Moore line between the ends has three segments. In each segment, all six edges vary together, with adjacent edges sharing their endpoints.
+The two ends of the permutahedron are hexagons. Its lateral faces are six more hexagons and six naturality squares. The Moore path between the two hexagon types has three segments. In each segment, all six edges vary together, with adjacent edges sharing their endpoints.
 
 ```agda
 module _ {ℓx ℓy ℓz : Level} {X : Set ℓx} {Y : Set ℓy} {Z : Set ℓz}

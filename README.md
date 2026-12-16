@@ -36,7 +36,7 @@ A layer contains one painting for each label. Restriction to face zero at label 
 
 A frame coherence pairs the preceding frame coherence with a layer coherence. A painting coherence pairs a layer coherence with the remaining painting coherence. Paths in a Σ-type pair definitionally.
 
-We use [dependent Moore paths](Bonak/Lib/MoorePath.lagda.md) to represent the integer lengths in [Kolomatskaia’s construction](https://arxiv.org/pdf/2407.10891v2#page=6). A Moore line `ps : MooreLine n A B` specifies a family of types in `n` unit segments. The type `MoorePathP ps a b` records a dependent path on each segment and the points where they meet. Agda infers the length from `ps`. This representation covers positive lengths and leaves concatenation and its laws outside the construction.
+We use [dependent Moore paths](Bonak/Lib/MoorePath.lagda.md) to represent the integer lengths in [Kolomatskaia’s construction](https://arxiv.org/pdf/2407.10891v2#page=6). For types `A` and `B`, a Moore path `ps : MoorePath n A B` consists of `n` composable paths of types. The type `MoorePathP ps a b` records a dependent path on each segment and the points where they meet. Agda infers the length from `ps`. This representation covers positive lengths and leaves concatenation and its laws outside the construction.
 
 The layer coherence uses a [hexagon](Bonak/Coherence/Hexagon.lagda.md) expressing the commutation of three face restrictions. A hexagon is a dependent Moore path of length two between edges. The intermediate edge belongs to both squares. A dependent hexagon uses the same two segments in the family of lifts. The middle edges and both squares pair definitionally.
 

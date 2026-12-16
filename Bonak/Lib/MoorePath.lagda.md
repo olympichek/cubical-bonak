@@ -6,14 +6,14 @@ module Bonak.Lib.MoorePath where
 open import Bonak.Lib.Prelude
 ```
 
-A Moore line of length `n` from `A` to `B` consists of `n` composable paths of types. Each segment uses the cubical unit interval. The constructor `last` gives a line of length one, and `p ▹ ps` adds a segment at the beginning. All lengths are positive integers.
+A Moore path of length `n` from `x` to `y` in a type `X` consists of `n` composable cubical paths. The constructor `last` gives a path of length one, and `p ▹ ps` adds a segment at the beginning. All lengths are positive integers.
 
 ```agda
 infixr 20 _▹_
 
-data MooreLine {ℓ : Level} : ℕ → Set ℓ → Set ℓ → Set (lsuc ℓ) where
-  last : {A B : Set ℓ} → A ≡ B → MooreLine 1 A B
-  _▹_ : {n : ℕ} {A B C : Set ℓ} → A ≡ B → MooreLine n B C → MooreLine (suc n) A C
+data MoorePath {ℓ : Level} {X : Set ℓ} : ℕ → X → X → Set ℓ where
+  last : {x y : X} → x ≡ y → MoorePath 1 x y
+  _▹_ : {n : ℕ} {x y z : X} → x ≡ y → MoorePath n y z → MoorePath (suc n) x z
 
 private variable
   ℓ : Level
@@ -21,10 +21,10 @@ private variable
   n : ℕ
 ```
 
-For `ps : MooreLine n A B`, a dependent Moore path `MoorePathP ps a b` runs from `a : A` to `b : B`. Each segment before the last contributes a junction point and a dependent path reaching it. The last segment ends at the prescribed point `b`, so a path of length one reduces to a single `PathP`. The path lives in the same universe as the endpoint types.
+Given a path of types `ps : MoorePath n A B` in `Set ℓ`, a dependent Moore path `MoorePathP ps a b` runs from `a : A` to `b : B`. Each segment before the last contributes a junction point and a dependent path reaching it. The last segment ends at the prescribed point `b`, so a path of length one reduces to a single `PathP`. The path lives in the same universe as the endpoint types.
 
 ```agda
-MoorePathP : {A B : Set ℓ} → MooreLine n A B → A → B → Set ℓ
+MoorePathP : {A B : Set ℓ} → MoorePath n A B → A → B → Set ℓ
 MoorePathP (last p) a b = PathP (λ i → p i) a b
 MoorePathP (p ▹ ps) a b =
   Σ[ m ∈ p i1 ] (PathP (λ i → p i) a m × MoorePathP ps m b)
@@ -35,14 +35,14 @@ MoorePathP (p ▹ ps) a b =
 Given the initial point, `fillMoorePathP` returns the endpoint computed by successive transports together with the dependent Moore path reaching it. When the final type is a proposition, `closeMoorePathP` can reach any prescribed endpoint. Only the last segment needs the proof of propositionality.
 
 ```agda
-fillMoorePathP : (ps : MooreLine n A B) (a : A) → Σ[ b ∈ B ] MoorePathP ps a b
+fillMoorePathP : (ps : MoorePath n A B) (a : A) → Σ[ b ∈ B ] MoorePathP ps a b
 fillMoorePathP (last p) a = transport p a , subst-filler (λ T → T) p a
 fillMoorePathP (p ▹ ps) a =
   let m = transport p a
       rest = fillMoorePathP ps m
   in fst rest , m , subst-filler (λ T → T) p a , snd rest
 
-closeMoorePathP : (ps : MooreLine n A B) (a : A) → isProp B → (b : B) → MoorePathP ps a b
+closeMoorePathP : (ps : MoorePath n A B) (a : A) → isProp B → (b : B) → MoorePathP ps a b
 closeMoorePathP (last p) a h b = toPathP (h (transport p a) b)
 closeMoorePathP (p ▹ ps) a h b =
   transport p a , subst-filler (λ T → T) p a , closeMoorePathP ps (transport p a) h b
@@ -64,7 +64,7 @@ private
     (λ { (m , p , u) i → p i , (λ j → p (i ∧ j)) ,
                           transp (λ j → F (p (i ∨ ~ j))) i u })
 
-isNTypeMoorePathP : (k : ℕ) (ps : MooreLine n A B) (a : A) (b : B)
+isNTypeMoorePathP : (k : ℕ) (ps : MoorePath n A B) (a : A) (b : B)
                     → isNType (suc k) B → isNType k (MoorePathP ps a b)
 isNTypeMoorePathP k (last p) a b h = isNTypePathP k (λ i → p i) h a b
 isNTypeMoorePathP k (p ▹ ps) a b h =

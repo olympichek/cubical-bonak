@@ -30,7 +30,7 @@ module _ {ℓ : Level} {X : Set ℓ} {a b c d e f : X}
   isGroupoid→isPropHexagon h = isNTypeMoorePathP 0 _ k z (h e f)
 ```
 
-A dependent hexagon lifts all six edges over a fixed base hexagon. Its Moore line consists of two paths between types of lifts, one for each square in the base.
+A dependent hexagon lifts all six edges over a fixed base hexagon. Each square in the base gives one segment of the Moore path between types of lifts.
 
 ```agda
   HexagonP : {ℓp : Level} (P : X → Set ℓp) (H : Hexagon k l r u v z)

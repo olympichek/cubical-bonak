@@ -15,8 +15,8 @@ module _ {ℓ : Level} {A B C D E : Set ℓ}
   (p : A ≡ B) (q : B ≡ C) (r : C ≡ D) (s : D ≡ E) (a : A) where
 
   private
-    line : MooreLine 4 A E
-    line = p ▹ q ▹ r ▹ last s
+    ps : MoorePath 4 A E
+    ps = p ▹ q ▹ r ▹ last s
 
     b = transport p a
     c = transport q b
@@ -28,9 +28,9 @@ module _ {ℓ : Level} {A B C D E : Set ℓ}
     cd = subst-filler (λ T → T) r c
     de = subst-filler (λ T → T) s d
 
-  four-fill : fillMoorePathP line a ≡ (e , b , ab , c , bc , d , cd , de)
+  four-fill : fillMoorePathP ps a ≡ (e , b , ab , c , bc , d , cd , de)
   four-fill = refl
 
-  four-close : (h : isProp E) (x : E) → closeMoorePathP line a h x
+  four-close : (h : isProp E) (x : E) → closeMoorePathP ps a h x
     ≡ (b , ab , c , bc , d , cd , toPathP {P = λ i → s i} (h e x))
   four-close h x = refl
