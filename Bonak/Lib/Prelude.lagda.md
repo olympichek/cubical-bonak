@@ -139,14 +139,6 @@ funExtP : {T : Set ℓ} {P : I → T → Set ℓ'}
           → ((t : T) → PathP (λ i → P i t) (u t) (v t))
           → PathP (λ i → (t : T) → P i t) u v
 funExtP h i t = h t i
-
-funExt : {B : A → Set ℓ'} {f g : (a : A) → B a}
-         → ((a : A) → f a ≡ g a) → f ≡ g
-funExt h i a = h a i
-
-funExt⁻ : {B : A → Set ℓ'} {f g : (a : A) → B a}
-          → f ≡ g → (a : A) → f a ≡ g a
-funExt⁻ p a i = p i a
 ```
 
 ## Truncation levels
