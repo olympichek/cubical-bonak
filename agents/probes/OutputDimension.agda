@@ -28,11 +28,11 @@
 
 {-# OPTIONS --rewriting --termination-depth=2 #-}
 
-module agents.probes.V4-P03-output-dimension where
+module agents.probes.OutputDimension where
 
 open import Bonak.Lib.Prelude
 open import Bonak.Lib.LeProp using (⊥)
-open import agents.probes.NatRew
+open import agents.probes.AdditionRewriting
 
 postulate arity : Set
 

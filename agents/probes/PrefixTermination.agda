@@ -22,10 +22,10 @@
 
 {-# OPTIONS --rewriting --termination-depth=2 -WnoUnsupportedIndexedMatch #-}
 
-module agents.probes.V4-P01-termination where
+module agents.probes.PrefixTermination where
 
 open import Bonak.Lib.Prelude
-open import agents.probes.NatRew
+open import agents.probes.AdditionRewriting
 
 data Box : Set₁ where
   box  : Box

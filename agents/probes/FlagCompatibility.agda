@@ -1,12 +1,11 @@
 {-# OPTIONS --cubical --prop --guardedness #-}
 
--- Can one module combine the three flags the library enables?
+-- Can a single module combine these three flags?
 -- (a) --cubical: cubical primitives
 -- (b) --prop: leR : ℕ → ℕ → Prop with definitional proof irrelevance
 -- (c) --guardedness: coinductive record for νSetFrom
--- Each gate is annotated PASS/FAIL after running.
 
-module agents.probes.P00-flags where
+module agents.probes.FlagCompatibility where
 
 open import Agda.Primitive
 open import Agda.Builtin.Nat renaming (Nat to ℕ)

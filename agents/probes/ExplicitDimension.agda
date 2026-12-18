@@ -10,7 +10,7 @@
 -- on every descent edge. The equation is what makes the bookkeeping
 -- total: `injSuc e` peels it in step with `n`, and it refutes the
 -- `n ≡ zero` clauses that the extra match would otherwise leave open.
--- The rewrite rules of agents.probes.NatRew keep the equation's type normal
+-- The addition rules keep the equation's type normal
 -- (`suc p + k`, `p + suc k` and `suc n` all display as `suc (p + k)` /
 -- `suc n`), so `e` is passed along unchanged on the p↔k trading edges
 -- and peeled exactly where `n` is.
@@ -29,10 +29,10 @@
 
 {-# OPTIONS --rewriting --termination-depth=2 #-}
 
-module agents.probes.V4-P02-dimension where
+module agents.probes.ExplicitDimension where
 
 open import Bonak.Lib.Prelude
-open import agents.probes.NatRew
+open import agents.probes.AdditionRewriting
 
 data Box : Set₁ where
   box  : Box

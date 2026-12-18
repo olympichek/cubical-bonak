@@ -27,10 +27,10 @@
 
 {-# OPTIONS --rewriting --termination-depth=4 #-}
 
-module agents.probes.V4-P04-depth where
+module agents.probes.TerminationDepth where
 
 open import Bonak.Lib.Prelude
-open import agents.probes.NatRew
+open import agents.probes.AdditionRewriting
 
 data Box : Set₁ where
   box  : Box

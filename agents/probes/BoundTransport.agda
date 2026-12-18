@@ -5,7 +5,7 @@
 -- clauses)? This probe isolates CannotGenerateTransportClause and tests
 -- the alternatives.
 
-module agents.probes.P01-le-transport where
+module agents.probes.BoundTransport where
 
 open import Agda.Builtin.Nat renaming (Nat to ℕ)
 open import Agda.Primitive.Cubical renaming (primTransp to transp)
