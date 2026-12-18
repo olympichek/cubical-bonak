@@ -6,6 +6,7 @@ The arity `⊤` gives augmented semi-simplicial sets, and the arity `Bool` gives
 module Bonak.Examples.νSet where
 
 open import Bonak.Lib.Prelude
+open import Bonak.Examples.Regularise using (regularise)
 import Bonak.νSet
 
 module Simplicial = Bonak.νSet ⊤

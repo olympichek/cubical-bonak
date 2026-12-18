@@ -25,6 +25,11 @@ open import Agda.Builtin.Bool public
   using (Bool; true; false)
 open import Agda.Builtin.Nat public
   using (zero; suc) renaming (Nat to ℕ)
+
+infixr 2 _or_
+_or_ : Bool → Bool → Bool
+true  or _ = true
+false or b = b
 ```
 
 Iterated successors are written postfix, as in `n +2`. They are pattern synonyms, so each use elaborates to `suc` constructors and stays visible to the termination checker in the arguments of recursive calls.
