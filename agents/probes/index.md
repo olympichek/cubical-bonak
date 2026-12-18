@@ -43,6 +43,20 @@ These experiments stay outside both `Checks.agda` and `Everything.agda`.
   transport of a `Prop` bound problematic. Its first case is commented
   out. Compare the irrelevant `Set` bound in cases 3 and 4.
 
+### Regularised normal forms
+
+The [ν-set examples](../../Bonak/Examples/νSet.lagda.md) use the
+[regularise macro](../../Bonak/Examples/Regularise.lagda.md) for edges
+and triangles. Two further checks run separately.
+
+- [RegulariseControls](RegulariseControls.agda) checks with `refl`
+  that the macro removes constant transports and compositions and
+  preserves examples with a varying family or varying sides.
+- [RegulariseGpd](RegulariseGpd.agda) checks the generated type of
+  the first five groupoid fillers in `Set₁`. Computing the original
+  normal form can take several minutes. Load the probe in Agda mode
+  and use `C-c C-n` on `SemiSimplicial5′` to see the result.
+
 ### The V4 dimension experiments
 
 Read these with the [first V4 build](../history/fillers-only-build.md)
