@@ -16,6 +16,31 @@ module _ (T : Set) where
     prefix : D ≡ ((nil ∷ E₁) ∷ E₂)
     prefix = refl
 
+    first-layer : GDom (layer 0 1 D tt) ≡ (T → Σ[ a ∈ (T → GDom A) ] GDom (V a))
+    first-layer = refl
+
+    face-zero : (t : T) (a : T → GDom A) (v : GDom (V a))
+      → restr-painting 0 0 nil E₁ E₂ 0 tt t tt (a , v) ≡ a t
+    face-zero t a v = refl
+
+  -- With unit fillers the full frame reduces to a product of layers.
+  private
+    point : (n : ℕ) → PreAt n
+    point zero = tt*
+    point (suc n) = point n , λ _ → gunit
+
+    -- One painting per label, followed by the remaining painting.
+    tree : ℕ → Set
+    tree zero = ⊤
+    tree (suc k) = (T → tree k) × tree k
+
+  frame5 : Set
+  frame5 = GDom (fullframe (toPre 5 (point 5)))
+
+  frame5-shape : frame5 ≡
+    (((((⊤ × (T → tree 4)) × (T → tree 3)) × (T → tree 2)) × (T → tree 1)) × (T → tree 0))
+  frame5-shape = refl
+
   -- The painting step moves a layer to the frame while keeping the
   -- same prefix and filler at arbitrary indices.
   module _ {n : ℕ} (p k : ℕ) (D : Pre n) (E : Fil D) where

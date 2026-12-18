@@ -15,10 +15,8 @@ branches, build discipline, and writing preferences.
 - `Bonak/Coherence/` — both towers use `Hexagon` for three-face
   coherence. The groupoid tower also uses `Permutahedron` for
   four-face coherence.
-- `Bonak/Examples/` — the computation checks. `νSet` checks
-  `frame4-shape` for νSet and `νGpd` checks `frame5-shape` for
-  νGpd. Both use `refl` to check the first layer, restriction to face
-  zero and the full frame over terminal fillers for arbitrary arity.
+- `Bonak/Examples/` — semi-simplicial and semi-cubical examples for
+  sets and groupoids, including `SemiSimplicial4` and `SemiSimplicial5`.
 - `Everything.agda` — imports both examples, and through them every
   module of the library. It is the entry point of the typecheck and
   of the documentation build.
@@ -28,7 +26,9 @@ branches, build discipline, and writing preferences.
 - `agents/probes/` — feasibility probes: small self-contained files
   that isolate one design question each (flag coexistence, `≤`
   transport, the V4 termination and dimension-column experiments).
-  The V4 probes use their own `NatRew` for addition.
+  `SetComputation` and `GpdComputation` check the first layer,
+  restriction to face zero and the full frame over terminal fillers
+  for arbitrary arity. The V4 probes use their own `NatRew` for addition.
   Add new probes here rather than experimenting inside `Bonak/`.
 - `agents/notes/` — working notes and status reports.
   `PORTING-NOTES.md` is the running record and resume kit — read it

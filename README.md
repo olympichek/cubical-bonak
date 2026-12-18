@@ -24,7 +24,7 @@ python3 docs/build.py
 
 Open `_build/html/index.html` to read it offline. [Documentation guide](/docs/README.md)
 
-The [set example](/Bonak/Examples/νSet.lagda.md) checks [`νSet`](/Bonak/νSet.lagda.md), and the [groupoid example](/Bonak/Examples/νGpd.lagda.md) checks [`νGpd`](/Bonak/νGpd.lagda.md). Each example uses `refl` to check the first layer, restriction to face zero and the shape of the full frame over terminal fillers. The frame checks reach level 4 for sets and level 5 for groupoids. All these reductions hold for arbitrary arity.
+The [set example](/Bonak/Examples/νSet.lagda.md) and [groupoid example](/Bonak/Examples/νGpd.lagda.md) specialize [`νSet`](/Bonak/νSet.lagda.md) and [`νGpd`](/Bonak/νGpd.lagda.md) to semi-simplicial and semi-cubical types. They also define the finite prefixes `SemiSimplicial4` and `SemiSimplicial5`, respectively.
 
 ## The construction
 
