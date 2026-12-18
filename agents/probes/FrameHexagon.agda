@@ -1,7 +1,7 @@
 module agents.probes.FrameHexagon where
 
 open import Bonak.Lib.Prelude
-open import Bonak.Coherence.Hexagon using (hexagon)
+open import Bonak.Coherence.Hexagon using (hexagon; diagonal; squares)
 import Bonak.νGpd
 
 -- Projecting the hexagon of an extended frame recovers the frame
@@ -21,13 +21,15 @@ module _ (T : Set) where
         H = coh2-frame (p +1) k D A B C 0 tt 0 tt 0 tt ε ω θ (d , l)
 
       frame-projection : coh2-frame p (k +1) D A B C 1 tt 1 tt 1 tt ε ω θ d
-        ≡ hexagon (λ i → fst (H .fst i))
-                  (λ i j → fst (H .snd .fst i j)) (λ i j → fst (H .snd .snd i j))
+        ≡ hexagon (λ i j → fst (H .squares .fst i j))
+                  (λ i → fst (H .diagonal i))
+                  (λ i j → fst (H .squares .snd i j))
       frame-projection = refl
 
       layer-projection : coh2-layer p k D A B C 0 tt 0 tt 0 tt ε ω θ d l
-        ≡ hexagon (λ i → snd (H .fst i))
-                  (λ i j → snd (H .snd .fst i j)) (λ i j → snd (H .snd .snd i j))
+        ≡ hexagon (λ i j → snd (H .squares .fst i j))
+                  (λ i → snd (H .diagonal i))
+                  (λ i j → snd (H .squares .snd i j))
       layer-projection = refl
 
       module _ (E : Fil P) (c : GDom (painting (p +1) (k +3) P E (d , l))) where
@@ -35,12 +37,14 @@ module _ (T : Set) where
           K = coh2-painting p (k +1) D A B C E 1 tt 1 tt 1 tt ε ω θ d (l , c)
 
         painting-layer-projection : coh2-layer p k D A B C 0 tt 0 tt 0 tt ε ω θ d l
-          ≡ hexagon (λ i → fst (K .fst i))
-                    (λ i j → fst (K .snd .fst i j)) (λ i j → fst (K .snd .snd i j))
+          ≡ hexagon (λ i j → fst (K .squares .fst i j))
+                    (λ i → fst (K .diagonal i))
+                    (λ i j → fst (K .squares .snd i j))
         painting-layer-projection = refl
 
         painting-projection :
           coh2-painting (p +1) k D A B C E 0 tt 0 tt 0 tt ε ω θ (d , l) c
-          ≡ hexagon (λ i → snd (K .fst i))
-                    (λ i j → snd (K .snd .fst i j)) (λ i j → snd (K .snd .snd i j))
+          ≡ hexagon (λ i j → snd (K .squares .fst i j))
+                    (λ i → snd (K .diagonal i))
+                    (λ i j → snd (K .squares .snd i j))
         painting-projection = refl
