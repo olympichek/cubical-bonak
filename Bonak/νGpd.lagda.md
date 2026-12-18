@@ -1,6 +1,6 @@
 # The tower of groupoids
 
-This module repeats the construction of [`Bonak.νSet`](νSet.lagda.md) with groupoids in place of sets. The storage of fillers, the indices and the implicit prefix length are as described there. The groupoid tower differs as follows.
+This module repeats the construction of [`Bonak.νSet`](/Bonak/νSet.lagda.md) with groupoids in place of sets. The storage of fillers, the indices and the implicit prefix length are as described there. The groupoid tower differs as follows.
 
 - Frames, layers and paintings are groupoids, built with `gunit`, `gΣ` and `gΠ`.
 - The layer coherence uses a hexagon of frame coherences, which truncation no longer provides. The hexagon is a member `coh2-frame` of the mutual block, with `coh2-layer` and `coh2-painting`. These 2-coherences are built like the coherences, with hexagons in place of paths.

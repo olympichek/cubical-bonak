@@ -34,6 +34,14 @@ header nav {
 }
 .home { color: var(--heading); font-weight: 650; }
 main { padding-block: 1.4rem; }
+main img[src^="figures/"] { display: block; margin-inline: auto; max-width: 100%; }
+main > table { display: block; overflow-x: auto; border-collapse: collapse; }
+main > table :is(th, td) { padding: .2rem .65rem; }
+main > table th { border-bottom: 1px solid var(--border); }
+@media (max-width: 30rem) {
+  main > table { font-size: .82rem; }
+  main > table :is(th, td) { padding-inline: .12rem; }
+}
 p:has(> math[display="block"]) { overflow-x: auto; }
 main math { font-size: 1.1em; }
 math[display="block"] { margin-block: .5rem; }

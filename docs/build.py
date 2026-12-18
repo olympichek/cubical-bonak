@@ -74,6 +74,9 @@ def build(library_file):
         for asset in ("reading.css", "dependency-licenses.txt"):
             shutil.copyfile(DOCS / asset, site / asset)
 
+        if (DOCS / "figures").is_dir():
+            shutil.copytree(DOCS / "figures", site / "figures")
+
         for path in sorted(highlighted.iterdir()):
             if path.suffix not in {".md", ".html"}:
                 continue

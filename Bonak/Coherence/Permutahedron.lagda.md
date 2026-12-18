@@ -8,7 +8,7 @@ open import Bonak.Lib.MoorePath
 open import Bonak.Coherence.Hexagon
 ```
 
-A permutahedron is a dependent Moore path of length three between [hexagons](Hexagon.lagda.md). In each segment all six edges vary together. At each point of the segment the type of the section is a `Hexagon`.
+A permutahedron is a dependent Moore path of length three between [hexagons](/Bonak/Coherence/Hexagon.lagda.md). In each segment all six edges vary together. At each point of the segment the type of the section is a `Hexagon`.
 
 The pattern `permutahedron p₁ B₁ p₂ B₂ p₃` follows the path from the initial hexagon `B₀` to the final hexagon `B₃`. The intermediate hexagons are shared endpoints. For example, `p₁ i1` and `p₂ i0` are both `B₁` by definition.
 

@@ -6,13 +6,16 @@ local function encode(text)
   end))
 end
 
-function Link(link)
-  local file, suffix = link.target:match("^([^?#]+)(.*)$")
-  if not file or file:match("^%a[%w+.-]*:") or file:match("^/") then return end
-  local base = pandoc.path.directory(os.getenv("AGDA_DOC_SOURCE"))
-  -- Module names follow the repository tree, including relative links to siblings.
+-- GitHub resolves a leading slash from the repository root. The site
+-- puts all pages in one directory, which may be served under a prefix.
+local function repository_path(target)
+  local file, suffix = target:match("^([^?#]+)(.*)$")
+  if not file or file:match("^%a[%w+.-]*:") or file:match("^//") then return end
+  if not file:match("^/") then
+    file = pandoc.path.join({pandoc.path.directory(os.getenv("AGDA_DOC_SOURCE")), file})
+  end
   local parts = {}
-  for part in pandoc.path.join({base, file}):gmatch("[^/]+") do
+  for part in file:gmatch("[^/]+") do
     if part == ".." then
       if #parts == 0 then return end
       table.remove(parts)
@@ -20,10 +23,29 @@ function Link(link)
       table.insert(parts, part)
     end
   end
-  local source = table.concat(parts, "/")
+  return table.concat(parts, "/"), suffix
+end
+
+local function figure_path(source)
+  return source and source:match("^docs/(figures/.+)$")
+end
+
+function Image(image)
+  local source, suffix = repository_path(image.src)
+  local figure = figure_path(source)
+  if figure then
+    image.src = figure .. suffix
+    return image
+  end
+end
+
+function Link(link)
+  local source, suffix = repository_path(link.target)
+  if not source then return end
   local pages = { ["README.md"] = "index.html", ["docs/README.md"] = "documentation.html" }
-  if pages[source] then
-    link.target = pages[source] .. suffix
+  local page = pages[source] or figure_path(source)
+  if page then
+    link.target = page .. suffix
     return link
   end
   local name = source:match("^(.+)%.lagda%.md$") or source:match("^(.+)%.agda$")
