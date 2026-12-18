@@ -9,9 +9,13 @@ open import Bonak.Lib.MoorePath
 
 The six orders of three face restrictions give the vertices of a hexagon. Each boundary edge interchanges two adjacent restrictions. The two routes between opposite vertices follow `l`, `u`, `z` and `k`, `r`, `v`, respectively.
 
+![Hexagon with upper route a → c → e → f and lower route a → b → d → f. The diagonal m runs from c to d.](/docs/figures/hexagon.svg)
+
 To fill the hexagon we give a diagonal `m` from `c` to `d` and a square on each side of it. Draw `k`, `m` and `z` vertically. The diagonal becomes the right edge of `s₁` and the left edge of `s₂`.
 
-The maps `Q`, `R`, `S` send the paths `l`, `r`, `z` from `Y` into `X`, respectively. The connecting edges `k`, `u`, `v` already lie in `X`.
+![Two squares side by side. On the left, s₁ runs from k to m with l above and r below. On the right, s₂ runs from m to z with u above and v below.](/docs/figures/hexagon-squares.svg)
+
+The maps `Q`, `R`, `S` send the paths `l`, `r`, `z` from `Y` into `X`, respectively. The diagrams use the source labels for the images. For instance, the left edge goes from `Q a` to `R b`, and the right edge is `cong S z`. The connecting edges `k`, `u`, `v` already lie in `X`.
 
 Read the squares from left to right. In the first square each vertical slice is a path `s₁ i : Q (l i) ≡ R (r i)`. In the second it is a path `s₂ i : u i ≡ v i`. At the shared edge, `s₁ i1` and `s₂ i0` are both `m : Q c ≡ R d` by definition.
 

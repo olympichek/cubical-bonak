@@ -73,9 +73,7 @@ def build(library_file):
         shutil.copyfile(highlighted / "Agda.css", site / "Agda.css")
         for asset in ("reading.css", "dependency-licenses.txt"):
             shutil.copyfile(DOCS / asset, site / asset)
-
-        if (DOCS / "figures").is_dir():
-            shutil.copytree(DOCS / "figures", site / "figures")
+        shutil.copytree(DOCS / "figures", site / "figures")
 
         for path in sorted(highlighted.iterdir()):
             if path.suffix not in {".md", ".html"}:

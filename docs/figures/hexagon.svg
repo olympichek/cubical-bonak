@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="416" height="228" viewBox="0 0 416 228">
+  <title>Three-face coherence with diagonal m</title>
+  <style>
+    svg { color: #f8f8f2; }
+    text { font: 20px monospace; text-anchor: middle; fill: currentColor; }
+    .first { color: #a6e22e; }
+    .second { color: #bc96ff; }
+    .diagonal { color: #66d9ef; }
+    .edges path { fill: none; stroke: currentColor; stroke-width: 1.7; }
+  </style>
+  <defs>
+    <marker id="first" class="first" orient="auto" markerWidth="6" markerHeight="6" refX="5" refY="3">
+      <path d="M0 0 6 3 0 6Z" fill="currentColor"/>
+    </marker>
+    <marker id="second" class="second" orient="auto" markerWidth="6" markerHeight="6" refX="5" refY="3">
+      <path d="M0 0 6 3 0 6Z" fill="currentColor"/>
+    </marker>
+    <marker id="diagonal" class="diagonal" orient="auto" markerWidth="6" markerHeight="6" refX="5" refY="3">
+      <path d="M0 0 6 3 0 6Z" fill="currentColor"/>
+    </marker>
+  </defs>
+  <rect width="100%" height="100%" rx="10" fill="#20211c"/>
+  <g class="edges">
+    <g class="first" marker-end="url(#first)">
+      <path d="M32 106 120 44"/>
+      <path d="M146 36H270"/>
+      <path d="M296 44 384 106"/>
+    </g>
+    <g class="second" marker-end="url(#second)">
+      <path d="M32 122 120 184"/>
+      <path d="M146 192H270"/>
+      <path d="M296 184 384 122"/>
+    </g>
+    <path class="diagonal" marker-end="url(#diagonal)" d="M143 47 273 181" stroke-dasharray="6 4"/>
+  </g>
+  <text x="20" y="120">a</text>
+  <text x="132" y="42">c</text>
+  <text x="284" y="42">e</text>
+  <text x="396" y="120">f</text>
+  <text x="132" y="198">b</text>
+  <text x="284" y="198">d</text>
+  <text x="64" y="65" class="first">l</text>
+  <text x="208" y="22" class="first">u</text>
+  <text x="352" y="65" class="first">z</text>
+  <text x="64" y="175" class="second">k</text>
+  <text x="208" y="218" class="second">r</text>
+  <text x="352" y="175" class="second">v</text>
+  <text x="222" y="106" class="diagonal">m</text>
+  <text x="137" y="127">s₁</text>
+  <text x="279" y="113">s₂</text>
+</svg>

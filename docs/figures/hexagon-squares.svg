@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="416" height="240" viewBox="0 0 416 240">
+  <title>Squares s₁ and s₂ side by side with shared edge m</title>
+  <style>
+    svg { color: #f8f8f2; }
+    text { font: 20px monospace; text-anchor: middle; fill: currentColor; }
+    .first { color: #a6e22e; }
+    .second { color: #bc96ff; }
+    .diagonal { color: #66d9ef; }
+    .edges path { fill: none; stroke: currentColor; stroke-width: 1.7; }
+  </style>
+  <defs>
+    <marker id="first" class="first" orient="auto" markerWidth="6" markerHeight="6" refX="5" refY="3">
+      <path d="M0 0 6 3 0 6Z" fill="currentColor"/>
+    </marker>
+    <marker id="second" class="second" orient="auto" markerWidth="6" markerHeight="6" refX="5" refY="3">
+      <path d="M0 0 6 3 0 6Z" fill="currentColor"/>
+    </marker>
+    <marker id="diagonal" class="diagonal" orient="auto" markerWidth="6" markerHeight="6" refX="5" refY="3">
+      <path d="M0 0 6 3 0 6Z" fill="currentColor"/>
+    </marker>
+  </defs>
+  <rect width="100%" height="100%" rx="10" fill="#20211c"/>
+  <g class="edges">
+    <g class="first" marker-end="url(#first)">
+      <path d="M54 36H194"/>
+      <path d="M222 36H362"/>
+      <path d="M376 50V190"/>
+    </g>
+    <g class="second" marker-end="url(#second)">
+      <path d="M40 50V190"/>
+      <path d="M54 204H194"/>
+      <path d="M222 204H362"/>
+    </g>
+    <path class="diagonal" marker-end="url(#diagonal)" d="M208 50V190" stroke-dasharray="6 4"/>
+  </g>
+  <text x="40" y="42">a</text>
+  <text x="40" y="210">b</text>
+  <text x="208" y="42">c</text>
+  <text x="208" y="210">d</text>
+  <text x="376" y="42">e</text>
+  <text x="376" y="210">f</text>
+  <text x="18" y="126" class="second">k</text>
+  <text x="124" y="22" class="first">l</text>
+  <text x="124" y="230" class="second">r</text>
+  <text x="190" y="126" class="diagonal">m</text>
+  <text x="292" y="22" class="first">u</text>
+  <text x="292" y="230" class="second">v</text>
+  <text x="398" y="126" class="first">z</text>
+  <text x="124" y="126">s₁</text>
+  <text x="292" y="126">s₂</text>
+</svg>

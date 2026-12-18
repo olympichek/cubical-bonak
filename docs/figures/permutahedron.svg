@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="420" viewBox="0 0 840 420">
+  <title>Four hexagonal sections of the permutahedron</title>
+  <desc>The blue and gold sections each contain three dashed diagonals. Aligning the vertices turns the three bands into prisms.</desc>
+  <style>
+    svg { color: #f8f8f2; }
+    text { font: 19px "Source Sans 3", system-ui, sans-serif; text-anchor: middle; fill: currentColor; stroke: none; }
+    path { stroke-linejoin: round; }
+    .first { color: #70aaff; }
+    .second { color: #ffc270; }
+    .section { fill: currentColor; fill-opacity: .32; stroke: none; }
+    .diagonals { fill: none; stroke: currentColor; stroke-width: 3; stroke-dasharray: 6 5; }
+    .rear { opacity: .32; }
+  </style>
+  <rect width="840" height="420" rx="12" fill="#20211c"/>
+  <g fill="none" stroke="currentColor" stroke-width="2">
+    <g transform="translate(213 189)">
+      <path d="M-25 -161 78 -149 103 -112 25 -85 -78 -96 -103 -134Z"/>
+      <path d="M-103 112 -78 149 25 161 103 134"/>
+      <path class="rear" d="M103 134 78 96 -25 85 -103 112 M-25 -161 -7 -100 -68 -13 -25 85 M78 -149 96 -89 138 9 78 96"/>
+      <path d="M-103 -134 -163 -47 -146 13 -103 112 M-78 -96 -138 -9 -96 89 -78 149 M25 -85 68 13 7 100 25 161 M103 -112 146 -13 163 47 103 134"/>
+      <g class="first">
+        <path class="section" d="M-7 -100 96 -89 146 -13 68 13 -138 -9 -163 -47Z"/>
+        <path stroke="currentColor" stroke-width="3" d="M-7 -100 96 -89 M146 -13 68 13 M-138 -9 -163 -47"/>
+        <path class="diagonals" d="M96 -89 146 -13 M68 13 -138 -9 M-163 -47 -7 -100"/>
+      </g>
+      <g class="second">
+        <path class="section" d="M138 9 163 47 7 100 -96 89 -146 13 -68 -13Z"/>
+        <path stroke="currentColor" stroke-width="3" d="M138 9 163 47 M7 100 -96 89 M-146 13 -68 -13"/>
+        <path class="diagonals" d="M-68 -13 138 9 M163 47 7 100 M-96 89 -146 13"/>
+      </g>
+    </g>
+    <path d="M396 189H444 M433 178 444 189 433 200"/>
+    <g transform="translate(614 189)">
+      <path d="M-30 -169 95 -155 126 -109 30 -77 -95 -90 -126 -136Z"/>
+      <path d="M-126 109 -95 155 30 169 126 136 M-126 -136V109 M-95 -90V155 M30 -77V169 M126 -109V136"/>
+      <path class="rear" d="M126 136 95 90 -30 77 -126 109 M-30 -169V77 M95 -155V90"/>
+      <g class="first">
+        <path class="section" d="M-30 -87 95 -73 126 -27 30 5 -95 -8 -126 -54Z"/>
+        <path stroke="currentColor" stroke-width="3" d="M-30 -87 95 -73 M126 -27 30 5 M-95 -8 -126 -54"/>
+        <path class="diagonals" d="M95 -73 126 -27 M30 5 -95 -8 M-126 -54 -30 -87"/>
+      </g>
+      <g class="second">
+        <path class="section" d="M-30 -5 95 8 126 54 30 87 -95 73 -126 27Z"/>
+        <path stroke="currentColor" stroke-width="3" d="M95 8 126 54 M30 87 -95 73 M-126 27 -30 -5"/>
+        <path class="diagonals" d="M-30 -5 95 8 M126 54 30 87 M-95 73 -126 27"/>
+      </g>
+      <path d="M126 -109H153 M126 -27H153 M126 54H153 M126 136H153"/>
+      <text x="177" y="-103">B₀</text>
+      <text x="177" y="-21" class="first">B₁</text>
+      <text x="177" y="60" class="second">B₂</text>
+      <text x="177" y="142">B₃</text>
+    </g>
+  </g>
+  <text x="213" y="395">Permutahedron</text>
+  <text x="614" y="395">Three prisms</text>
+</svg>

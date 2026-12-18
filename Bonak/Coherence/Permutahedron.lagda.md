@@ -22,6 +22,19 @@ The 24 vertices represent the orders of four face restrictions `q`, `r`, `s` and
 
 The orders ending in `w` form the initial face `B₀`. Those beginning with `w` form the opposite face `B₃`. Between them lie six lateral hexagons and six squares. Draw a diagonal across each lateral hexagon. Three diagonals join three existing edges to form the first intermediate section `B₁`. The other three do the same for `B₂`.
 
+![The permutahedron and the same four sections aligned as three stacked prisms.](/docs/figures/permutahedron.svg)
+
+### Reversing four restrictions
+
+Aligning corresponding vertices gives three stacked prisms, one for each of `p₁`, `p₂` and `p₃`. Each step down moves `w` one place to the left and preserves the relative order of the other three restrictions. To reverse all four, we also need to reverse `qrs` within a hexagon. We can do this at either end of the stack.
+
+- **Move `w` first.** Follow `qrsw → qrws → qwrs → wqrs` down the three prisms. Then follow either route around `B₃` from `wqrs` to `wsrq`.
+- **Reverse `qrs` first.** Follow either route around `B₀` from `qrsw` to `srqw`. Then follow `srqw → srwq → swrq → wsrq` down the three prisms.
+
+Each route around an end hexagon takes three swaps. The filling of that hexagon proves that its two routes agree. Each segment of the Moore path carries the entire filled hexagon, so the proof of agreement varies along with the six vertices. Thus `qrsw` and `wsrq` are the endpoints of the routes along edges, while `B₀` and `B₃` are the endpoints of the Moore path.
+
+### The sides of the prisms
+
 The two squares of each lateral hexagon lie on consecutive prisms. Within each section, the diagonal from `c` to `d` splits the section into two squares. Following that diagonal through a prism divides it into two cubical cells.
 
 The six lateral hexagons are named after the edges of the sections they meet. For example, the diagonal of `hex-l` becomes the edge `l` of `B₁`. Its two squares lie on the first and second prisms.
