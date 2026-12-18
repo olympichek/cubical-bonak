@@ -11,8 +11,7 @@ branches, build discipline, and writing preferences.
   the arity-parametric towers `νSet` and `νGpd`.
 - `Bonak/Lib/` — `Prelude` collects cubical primitives and h-level
   lemmas. `MoorePath` defines dependent Moore paths of positive integer
-  length. `LeProp` defines recursive order and equality on ℕ, and
-  `NatRew` registers the rewrite rules for addition.
+  length. `LeProp` defines the recursive order on ℕ.
 - `Bonak/Coherence/` — both towers use `Hexagon` for three-face
   coherence. The groupoid tower also uses `Permutahedron` for
   four-face coherence.
@@ -29,6 +28,7 @@ branches, build discipline, and writing preferences.
 - `agents/probes/` — feasibility probes: small self-contained files
   that isolate one design question each (flag coexistence, `≤`
   transport, the V4 termination and dimension-column experiments).
+  The V4 probes use their own `NatRew` for addition.
   Add new probes here rather than experimenting inside `Bonak/`.
 - `agents/notes/` — working notes and status reports.
   `PORTING-NOTES.md` is the running record and resume kit — read it
@@ -102,7 +102,7 @@ branches; port findings back via `agents/notes/PORTING-NOTES.md`.
   when an expression must break, break before a subexpression (an
   opening parenthesis starts its own line), never after one.
 - Iterated successors are written with the postfix pattern synonyms
-  `_+1` … `_+4` from Bonak.Lib.Prelude: `(n +3)`, `(p + k +2)`. They must
+  `_+1` … `_+4` from Bonak.Lib.Prelude, as in `(k +3)`. They must
   stay pattern synonyms — a defined function in their place hides the
   constructors from the termination checker's call matrices and the
   mutual blocks stop checking.

@@ -25,7 +25,7 @@
 module agents.probes.V4-P01-termination where
 
 open import Bonak.Lib.Prelude
-open import Bonak.Lib.NatRew
+open import agents.probes.NatRew
 
 data Box : Set₁ where
   box  : Box

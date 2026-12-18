@@ -24,11 +24,13 @@ python3 docs/build.py
 
 Open `_build/html/index.html` to read it offline. [Documentation guide](docs/README.md)
 
-The [set example](examples/Examples.lagda.md) checks [`νSet`](Bonak/νSet.lagda.md), and the [groupoid example](examples/ExamplesGpd.lagda.md) checks [`νGpd`](Bonak/νGpd.lagda.md). Each example uses `refl` to check the first layer, restriction to face zero and the shape of the full frame over terminal fillers. The frame checks reach level 4 for sets and level 5 for groupoids. All these reductions hold for arbitrary arity.
+The [set example](examples/Examples.lagda.md) checks [`νSet`](Bonak/νSet.lagda.md), and the [groupoid example](examples/ExamplesGpd.lagda.md) checks [`νGpd`](Bonak/νGpd.lagda.md). Each example uses `refl` to check the first layer, restriction to face zero and the shape of the full frame over terminal fillers. The frame checks reach level 4 for sets and level 5 for groupoids. Each example also checks the recursive equations for frames, layers, paintings and frame coherence at variable indices. All these reductions hold for arbitrary arity.
 
 ## The construction
 
-A tower stores only its filler families. The prefix `Pre n` contains the first `n` families. The two indices `p` and `k` satisfy `n = p + k`. Extending a frame by one layer increases `p` and decreases `k`, so the prefix stays the same. A painting supplies the remaining layers and the final filler.
+A tower stores only its filler families. The prefix `PreAt n` contains the first `n` families, each defined on the full frames of its own dimension. The conversion `toPre` extends each family by the terminal family at other dimensions to obtain an internal prefix of type `Pre n`.
+
+A frame of dimension $p + k$ contains its first `p` layers, and a painting supplies the remaining `k` layers and the final filler. The recursive operations take `p` and `k` explicitly. Agda infers the length `n` from the prefix. Moving a layer from the painting to the frame changes both indices while keeping the same prefix. The tower uses `frame n 0` for the full frame over a prefix of length `n`.
 
 A layer contains one painting for each label. Restriction to face zero at label `t` selects the corresponding painting by function application. Restrictions to later faces must also transport the result along a path between frames.
 
@@ -58,7 +60,6 @@ The six recursive steps correspond to the following proofs in Rocq and Agda.
 ### Agda features
 
 - `--cubical` supplies dependent paths (`PathP`), transport and composition. The coherences of layers and paintings are dependent paths or dependent hexagons over frame coherences.
-- `--rewriting` lets [`NatRew`](Bonak/Lib/NatRew.lagda.md) register the proofs of `p + zero ≡ p` and `p + suc k ≡ suc (p + k)` as rewrite rules. These rules let the same prefix typecheck at different splits of its length.
 - `--no-require-unique-meta-solutions` lets Agda infer the numbers in a bound such as `Hr ↕ ↑ Hq` from the types of the proofs. The order [`_≤_`](Bonak/Lib/LeProp.lagda.md) is a recursive function, marked `INJECTIVE_FOR_INFERENCE` for this purpose.
 - `--guardedness` checks the coinductive records `νSet→` and `νGpd→` that extend a prefix one filler family at a time.
-- `--termination-depth` accounts for bounded increases in the dimension argument of recursive calls. The set tower checks at depth 2 and the groupoid tower at depth 3.
+- `--termination-depth` accounts for bounded increases in the implicit prefix length in recursive calls. The set tower checks at depth 2 and the groupoid tower at depth 3.

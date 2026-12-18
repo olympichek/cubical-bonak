@@ -1,4 +1,4 @@
-# Order and equality on natural numbers
+# Order on natural numbers
 
 The order `_≤_` is defined by recursion on both numbers, with values `⊤` and `⊥`. Hence `suc n ≤ suc m` reduces to `n ≤ m`, and a bound on two successors is a bound on their predecessors without any lemma.
 
@@ -61,31 +61,4 @@ infix 50 ↑_
 infix 50 ↓_
 ↓_ : {n m : ℕ} → .(suc n ≤ m) → n ≤ m
 ↓_ {n} {m} h = le-down n m h
-```
-
-## Equality
-
-The equality `EqN` follows the same design: `EqN (suc n) (suc m)` reduces to `EqN n m`. A proof therefore passes unchanged through a recursion that decreases both numbers, and a clause for two different numbers is closed by an absurd pattern.
-
-```agda
-EqN : ℕ → ℕ → Set
-EqN zero    zero    = ⊤
-EqN zero    (suc m) = ⊥
-EqN (suc n) zero    = ⊥
-EqN (suc n) (suc m) = EqN n m
-
-eqN-refl : (n : ℕ) → EqN n n
-eqN-refl zero    = tt
-eqN-refl (suc n) = eqN-refl n
-```
-
-A family over the numbers equal to `n` is determined by its member at `n`. The function `cast` moves a member at `m` to the member at `n`, and is the identity when `m` and `n` are numerals.
-
-```agda
-cast : {ℓ : _} (m n : ℕ) (P : (m' : ℕ) → .(EqN m' n) → Set ℓ)
-       .(f : EqN m n) → P m f → P n (eqN-refl n)
-cast zero    zero    P f x = x
-cast zero    (suc n) P ()
-cast (suc m) zero    P ()
-cast (suc m) (suc n) P f x = cast m n (λ m' g → P (suc m') g) f x
 ```

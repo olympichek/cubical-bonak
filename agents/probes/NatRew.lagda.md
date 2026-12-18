@@ -13,7 +13,7 @@ Agda 2.9.0 warns that confluence checking in cubical mode may be incomplete. Wit
 ```agda
 {-# OPTIONS --rewriting #-}
 
-module Bonak.Lib.NatRew where
+module agents.probes.NatRew where
 
 open import Bonak.Lib.Prelude using (ℕ; zero; suc; _≡_; refl)
 open import Agda.Builtin.Nat public using (_+_)

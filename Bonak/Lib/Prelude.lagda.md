@@ -42,6 +42,18 @@ private variable
   A B C : Set ℓ
 ```
 
+## Extending a family at one index
+
+Given a function on `F n`, `extendAt` extends it to all `F p` by returning a fixed value at other indices. At numeral indices the result computes by comparing the two numbers one successor at a time.
+
+```agda
+extendAt : {B : Set ℓ} → B → (n : ℕ) (F : ℕ → Set ℓ') → (F n → B) → (p : ℕ) → F p → B
+extendAt b zero    F f zero    = f
+extendAt b zero    F f (suc p) = λ _ → b
+extendAt b (suc n) F f zero    = λ _ → b
+extendAt b (suc n) F f (suc p) = extendAt b n (λ m → F (suc m)) f p
+```
+
 ## Σ-types
 
 ```agda
