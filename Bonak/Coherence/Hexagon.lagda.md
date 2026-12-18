@@ -7,12 +7,12 @@ open import Bonak.Lib.Prelude
 open import Bonak.Lib.MoorePath
 ```
 
-The top edge `k` and the bottom edge `z` are joined by two paths on each side. The pattern `hexagon m s t` names the middle edge `m` and the two squares `s` and `t` that share it. The same pattern works for the lifts of these three components.
+The top edge `k` and the bottom edge `z` are joined by two paths on each side. The pattern `hexagon s₁ m s₂` lists the two squares in order with their shared edge `m` between them. The same pattern works for the lifts of these three components.
 
 The hexagon is a dependent Moore path of length two from `k` to `z`. Its final type is `e ≡ f`. In a set this type is a proposition, so the path can be closed at `z`. In a groupoid it is a set, so any two hexagons with this boundary agree.
 
 ```agda
-pattern hexagon m s t = m , s , t
+pattern hexagon s₁ m s₂ = m , s₁ , s₂
 
 Hexagon : {ℓ : Level} {X : Set ℓ} {a b c d e f : X}
   (k : a ≡ b) (l : a ≡ c) (r : b ≡ d) (u : c ≡ e) (v : d ≡ f) (z : e ≡ f)
@@ -39,9 +39,15 @@ A dependent hexagon lifts all six edges over a fixed base hexagon. Each square i
     (l' : PathP (λ i → P (l i)) a' c') (r' : PathP (λ i → P (r i)) b' d')
     (u' : PathP (λ i → P (u i)) c' e') (v' : PathP (λ i → P (v i)) d' f')
     (z' : PathP (λ i → P (z i)) e' f') → Set ℓp
-  HexagonP P (hexagon _ f g) k' l' r' u' v' z' =
-    MoorePathP ((λ i → PathP (λ j → P (f i j)) (l' i) (r' i)) ▹
-      last (λ i → PathP (λ j → P (g i j)) (u' i) (v' i))) k' z'
+  HexagonP P (hexagon s₁ _ s₂) k' l' r' u' v' z' =
+    MoorePathP ((λ i → PathP (λ j → P (s₁ i j)) (l' i) (r' i)) ▹
+      last (λ i → PathP (λ j → P (s₂ i j)) (u' i) (v' i))) k' z'
+```
+
+For `H = hexagon s₁ m s₂`, the projections `H .diagonal` and `H .squares` give `m` and the pair `s₁ , s₂`. The same projections work for a lift.
+
+```agda
+open Σ public using () renaming (fst to diagonal; snd to squares)
 ```
 
 ## Hexagons of dependent sums
@@ -72,20 +78,20 @@ module _ {ℓ ℓ' : Level} {a b c d e f : Set ℓ}
            (λ i → k' i .fst) (λ i → l' i .fst) (λ i → r' i .fst)
            (λ i → u' i .fst) (λ i → v' i .fst) (λ i → z' i .fst))
     → HexagonP (λ X → X)
-        (hexagon (λ i → G .fst i (h .fst i))
-                 (λ i j → G .snd .fst i j (h .snd .fst i j))
-                 (λ i j → G .snd .snd i j (h .snd .snd i j)))
+        (hexagon (λ i j → G .squares .fst i j (h .squares .fst i j))
+                 (λ i → G .diagonal i (h .diagonal i))
+                 (λ i j → G .squares .snd i j (h .squares .snd i j)))
         (λ i → k' i .snd) (λ i → l' i .snd) (λ i → r' i .snd)
         (λ i → u' i .snd) (λ i → v' i .snd) (λ i → z' i .snd)
     → HexagonP (λ X → X)
-        (hexagon (λ i → Σ (H .fst i) (G .fst i))
-                 (λ i j → Σ (H .snd .fst i j) (G .snd .fst i j))
-                 (λ i j → Σ (H .snd .snd i j) (G .snd .snd i j)))
+        (hexagon (λ i j → Σ (H .squares .fst i j) (G .squares .fst i j))
+                 (λ i → Σ (H .diagonal i) (G .diagonal i))
+                 (λ i j → Σ (H .squares .snd i j) (G .squares .snd i j)))
         k' l' r' u' v' z'
-  ΣHexagonP (hexagon m₁ s₁ t₁) (hexagon m₂ s₂ t₂) =
-    hexagon (λ i → m₁ i , m₂ i)
-            (λ i j → s₁ i j , s₂ i j)
-            (λ i j → t₁ i j , t₂ i j)
+  ΣHexagonP (hexagon s₁ m s₂) (hexagon s₁' m' s₂') =
+    hexagon (λ i j → s₁ i j , s₁' i j)
+            (λ i → m i , m' i)
+            (λ i j → s₂ i j , s₂' i j)
 ```
 
 ## Hexagons of dependent products
@@ -112,9 +118,10 @@ module _ {ℓt ℓp : Level} {T : Set ℓt} {a b c d e f : T → Set ℓp}
         (λ i → k' i t) (λ i → l' i t) (λ i → r' i t)
         (λ i → u' i t) (λ i → v' i t) (λ i → z' i t))
     → HexagonP (λ x → (t : T) → x t) H k' l' r' u' v' z'
-  ΠHexagonP h = hexagon (funExtP λ t → h t .fst)
-    (λ i → funExtP λ t → h t .snd .fst i)
-    (λ i → funExtP λ t → h t .snd .snd i)
+  ΠHexagonP h = hexagon
+    (λ i → funExtP λ t → h t .squares .fst i)
+    (funExtP λ t → h t .diagonal)
+    (λ i → funExtP λ t → h t .squares .snd i)
 ```
 
 ## The layer coherence

@@ -245,7 +245,7 @@ At a successor layer, `coh2-frame` uses `ΣHexagonP` to pair the frame and layer
 
 ```agda
 coh2-frame zero k D E₁ E₂ E₃ q Hq r Hr s Hs ε ω θ d =
-  hexagon (λ _ → tt) (λ _ _ → tt) (λ _ _ → tt)
+  hexagon (λ _ _ → tt) (λ _ → tt) (λ _ _ → tt)
 coh2-frame (p +1) k D E₁ E₂ E₃ q Hq r Hr s Hs ε ω θ (d , l) =
   ΣHexagonP
     (coh2-frame p (k +1) D E₁ E₂ E₃ (q +1) Hq (r +1) Hr (s +1) Hs ε ω θ d)
@@ -256,7 +256,7 @@ At each label, `coh2-layer` follows the same pattern as `coh-layer`. The module 
 
 ```agda
 coh2-layer p k nil E₁ E₂ E₃ q Hq r Hr s Hs ε ω θ d l =
-  hexagon (λ _ → tt) (λ _ _ → tt) (λ _ _ → tt)
+  hexagon (λ _ _ → tt) (λ _ → tt) (λ _ _ → tt)
 coh2-layer p k (D ∷ E₁) E₂ E₃ E₄ q Hq r Hr s Hs ε ω θ d l =
   let
     lowerHex = coh2-frame p k D E₁ E₂ E₃

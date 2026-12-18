@@ -22,6 +22,12 @@ module _ {ℓ : Level} {X A B C : Set ℓ} {a b c d e f : X}
     closeMoorePathP _ x (isGroupoid→isPropHexagon g) y
 ```
 
+The pattern `permutahedron p₁ B₁ p₂ B₂ p₃` follows a dependent Moore path from the initial hexagon `B₀` to the final hexagon `B₃`. The two intermediate hexagons are shared endpoints. For example, `p₁ i1` and `p₂ i0` are both `B₁` by definition.
+
+```agda
+pattern permutahedron p₁ B₁ p₂ B₂ p₃ = B₁ , p₁ , B₂ , p₂ , p₃
+```
+
 The two ends of the permutahedron are hexagons. Its lateral faces are six more hexagons and six naturality squares. The Moore path between the two hexagon types has three segments. In each segment, all six edges vary together, with adjacent edges sharing their endpoints.
 
 ```agda
@@ -80,12 +86,12 @@ The three hexagons over `Y` are mapped into `X`. Their two squares occur in segm
   Permutahedron : segment1 i0
     → Hexagon E1K (cong r̂fsq C2f') (cong r̂fsr D2f') qCb qDb (cong r̂ss E1f)
     → Set ℓx
-  Permutahedron B₀ (hexagon m f g) =
+  Permutahedron B₀ (hexagon s₁ m s₂) =
     MoorePathP
       ((λ i → segment1 i) ▹ (λ i → segment2 i) ▹ last (λ i → segment3 i)) B₀ final
     where
     final : segment3 i1
-    final = hexagon (cong w m) (λ i → cong w (f i)) (λ i → cong w (g i))
+    final = hexagon (λ i → cong w (s₁ i)) (cong w m) (λ i → cong w (s₂ i))
 ```
 
 ## Transporting the painting hexagon
@@ -143,25 +149,25 @@ Each of the six instances of `cohLayerP-filler` supplies a pair of squares along
           (λ i → subst P (κrf (D2f' i)) (Fr _ (upperD .snd i1 i)))
           (lowC .snd i1) (lowD .snd i1)
           (λ i → subst P (κsf (E1f i)) (Fs _ (upper .snd i1 i)))
-    coh2LayerP σp (_ , ab , _ , bc , cd) =
+    coh2LayerP σp (permutahedron p₁ B₁ p₂ B₂ p₃) =
       fst (fillMoorePathP ((λ i → over1 i) ▹ (λ i → over2 i) ▹ last (λ i → over3 i)) σp)
       where
       over1 over2 over3 : I → Set ℓp
-      over1 i = HexagonP P (ab i)
+      over1 i = HexagonP P (p₁ i)
         (Hqr _ (subst-filler T̃ κ' cS̃ i))
         (congP Fq (upperC .fst i))
         (congP Fr (upperD .fst i))
         (Hqs _ (subst-filler T̃ κ'C c̃C i))
         (Hrs _ (subst-filler T̃ κ'E c̃E i))
         (congP Fs (upper .fst i))
-      over2 i = HexagonP P (bc i)
+      over2 i = HexagonP P (p₂ i)
         (lowK .fst i)
         (congP Fq (upperC .snd i))
         (congP Fr (upperD .snd i))
         (lowC .fst i)
         (lowD .fst i)
         (congP Fs (upper .snd i))
-      over3 i = HexagonP P (cd i)
+      over3 i = HexagonP P (p₃ i)
         (lowK .snd i)
         (λ j → subst-filler P (κqf (C2f' j)) (Fq _ (upperC .snd i1 j)) i)
         (λ j → subst-filler P (κrf (D2f' j)) (Fr _ (upperD .snd i1 j)) i)
