@@ -35,7 +35,7 @@ jobs:
           path: |
             _build/${{ env.AGDA_VERSION }}/agda
             ${{ steps.agda.outputs.data-dir }}/lib/prim/_build
-          key: ${{ env.CACHE_PREFIX }}-${{ hashFiles('Everything.agda', 'Bonak/**', 'examples/**') }}
+          key: ${{ env.CACHE_PREFIX }}-${{ hashFiles('Everything.agda', 'Bonak/**') }}
           restore-keys: ${{ env.CACHE_PREFIX }}-
       - name: Typecheck library and build documentation
         run: |

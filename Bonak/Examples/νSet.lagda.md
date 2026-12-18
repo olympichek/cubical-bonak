@@ -3,7 +3,7 @@
 The arity `⊤` gives augmented semi-simplicial sets, and the arity `Bool` gives semi-cubical sets. A semi-simplicial set is an augmented one whose first filler is the unit set. `SemiSimplicial4` is the type of the first four fillers, each over the full frames of its own dimension.
 
 ```agda
-module examples.Examples where
+module Bonak.Examples.νSet where
 
 open import Bonak.Lib.Prelude
 import Bonak.νSet

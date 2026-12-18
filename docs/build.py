@@ -14,17 +14,15 @@ from urllib.parse import quote, unquote
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
 ENTRY = "Everything.agda"
-SOURCES = ("Bonak", "examples")
 
 
 def project_modules():
     modules = {"Everything": Path(ENTRY)}
-    for directory in SOURCES:
-        for extension in (".lagda.md", ".agda"):
-            for path in (ROOT / directory).rglob(f"*{extension}"):
-                relative = path.relative_to(ROOT).as_posix()
-                name = relative.removesuffix(extension).replace("/", ".")
-                modules[name] = path.relative_to(ROOT)
+    for extension in (".lagda.md", ".agda"):
+        for path in (ROOT / "Bonak").rglob(f"*{extension}"):
+            relative = path.relative_to(ROOT)
+            name = relative.as_posix().removesuffix(extension).replace("/", ".")
+            modules[name] = relative
     return modules
 
 

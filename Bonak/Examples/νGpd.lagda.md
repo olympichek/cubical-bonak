@@ -3,7 +3,7 @@
 The arity `⊤` gives augmented semi-simplicial groupoids, and the arity `Bool` gives semi-cubical groupoids. A semi-simplicial groupoid is an augmented one whose first filler is the unit groupoid. `SemiSimplicial5` is the type of the first five fillers, each over the full frames of its own dimension.
 
 ```agda
-module examples.ExamplesGpd where
+module Bonak.Examples.νGpd where
 
 open import Bonak.Lib.Prelude
 import Bonak.νGpd

@@ -54,7 +54,7 @@ function Link(link)
     return link
   end
   local name = source:match("^(.+)%.lagda%.md$") or source:match("^(.+)%.agda$")
-  local documented = name and (name == "Everything" or name:match("^Bonak/") or name:match("^examples/"))
+  local documented = name and (name == "Everything" or name:match("^Bonak/"))
   if not documented then return end
 
   local fragment = suffix:match("(#.*)$") or ""
