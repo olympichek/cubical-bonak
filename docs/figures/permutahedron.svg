@@ -7,11 +7,15 @@
     path { stroke-linejoin: round; }
     .first { color: #70aaff; }
     .second { color: #ffc270; }
+    @media (prefers-color-scheme: light) {
+      svg { color: #1f2328; }
+      .first { color: #185dc3; }
+      .second { color: #995500; }
+    }
     .section { fill: currentColor; fill-opacity: .32; stroke: none; }
     .diagonals { fill: none; stroke: currentColor; stroke-width: 3; stroke-dasharray: 6 5; }
     .rear { opacity: .32; }
   </style>
-  <rect width="840" height="420" rx="12" fill="#20211c"/>
   <g fill="none" stroke="currentColor" stroke-width="2">
     <g transform="translate(213 189)">
       <path d="M-25 -161 78 -149 103 -112 25 -85 -78 -96 -103 -134Z"/>

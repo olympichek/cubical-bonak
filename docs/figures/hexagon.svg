@@ -6,6 +6,12 @@
     .first { color: #a6e22e; }
     .second { color: #bc96ff; }
     .diagonal { color: #66d9ef; }
+    @media (prefers-color-scheme: light) {
+      svg { color: #1f2328; }
+      .first { color: #39730a; }
+      .second { color: #7040be; }
+      .diagonal { color: #006a80; }
+    }
     .edges path { fill: none; stroke: currentColor; stroke-width: 1.7; }
   </style>
   <defs>
@@ -19,7 +25,6 @@
       <path d="M0 0 6 3 0 6Z" fill="currentColor"/>
     </marker>
   </defs>
-  <rect width="100%" height="100%" rx="10" fill="#20211c"/>
   <g class="edges">
     <g class="first" marker-end="url(#first)">
       <path d="M32 106 120 44"/>
