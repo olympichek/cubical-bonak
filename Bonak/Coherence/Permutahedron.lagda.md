@@ -13,11 +13,12 @@ A dependent Moore path of length three can end at any prescribed hexagon in a gr
 ```agda
 module _ {ℓ : Level} {X A B C : Set ℓ} {a b c d e f : X}
   {k : a ≡ b} {l : a ≡ c} {r : b ≡ d} {u : c ≡ e} {v : d ≡ f} {z : e ≡ f}
-  {s₁ : A ≡ B} {s₂ : B ≡ C} {s₃ : C ≡ Hexagon k l r u v z}
+  {segment₁ : A ≡ B} {segment₂ : B ≡ C} {segment₃ : C ≡ Hexagon k l r u v z}
   {x : A} {y : Hexagon k l r u v z}
   where
 
-  isGroupoid→Permutahedron : isGroupoid X → MoorePathP (s₁ ▹ s₂ ▹ last s₃) x y
+  isGroupoid→Permutahedron : isGroupoid X →
+    MoorePathP (segment₁ ▹ segment₂ ▹ last segment₃) x y
   isGroupoid→Permutahedron g =
     closeMoorePathP _ x (isGroupoid→isPropHexagon g) y
 ```
@@ -28,150 +29,160 @@ The pattern `permutahedron p₁ B₁ p₂ B₂ p₃` follows a dependent Moore p
 pattern permutahedron p₁ B₁ p₂ B₂ p₃ = B₁ , p₁ , B₂ , p₂ , p₃
 ```
 
-The two ends of the permutahedron are hexagons. Its lateral faces are six more hexagons and six naturality squares. The Moore path between the two hexagon types has three segments. In each segment, all six edges vary together, with adjacent edges sharing their endpoints.
+## The boundary
+
+The 24 vertices represent the orders of four face restrictions `q`, `r`, `s` and `w`. Each edge swaps two neighbors. Group the vertices by the position of `w`. For each of its four positions, the six orders of `q`, `r` and `s` give the vertices of a hexagonal section.
+
+The orders ending in `w` form the initial face `B₀`. Those beginning with `w` form the opposite face `B₃`. Between them lie six lateral hexagons and six squares. Draw a diagonal across each lateral hexagon. Three diagonals join three existing edges to form the first intermediate section `B₁`. The other three do the same for `B₂`.
+
+The two squares of each lateral hexagon lie on consecutive prisms. Within each section, the diagonal from `c` to `d` splits the section into two squares. Following that diagonal through a prism divides it into two cubical cells.
+
+The six lateral hexagons are named after the edges of the sections they meet. For example, the diagonal of `hex-l` becomes the edge `l` of `B₁`. Its two squares lie on the first and second prisms.
 
 ```agda
 module _ {ℓx ℓy ℓz : Level} {X : Set ℓx} {Y : Set ℓy} {Z : Set ℓz}
   (w : Y → X)
-  {rfq rfr rfs : Y → X} {w⁺ r̂fr r̂fs r̂fsq r̂fsr r̂ss : Z → Y}
-  (κqf : (z : Z) → rfq (w⁺ z) ≡ w (r̂fsq z))
-  (κrf : (z : Z) → rfr (w⁺ z) ≡ w (r̂fsr z))
-  (κsf : (z : Z) → rfs (w⁺ z) ≡ w (r̂ss z))
-  -- frame face-commutation coherences
-  {Kqr : (z : Z) → rfq (r̂fr z) ≡ rfr (r̂fsq z)}
-  {Kqs : (z : Z) → rfq (r̂fs z) ≡ rfs (r̂fsq z)}
-  {Krs : (z : Z) → rfr (r̂fs z) ≡ rfs (r̂fsr z)}
-  {mSb bK nRb bC nEb bD : Z}
-  {dRK dEK dRC dRD dEC dED : Z}
-  {κ'  : mSb ≡ bK}
-  {κ'C : nRb ≡ bC}
-  {κ'E : nEb ≡ bD}
-  -- the paths in Z and Y of the six layer hexagons
-  {C2f' : dRK ≡ dRC} {D2f' : dEK ≡ dRD} {E1f : dEC ≡ dED}
-  {C2K : r̂fr bK ≡ w⁺ dRK} {D2K : r̂fsq bK ≡ w⁺ dEK}
-  {sC : r̂fs bC ≡ w⁺ dRC} {sD : r̂fs bD ≡ w⁺ dRD}
-  {D2C : r̂fsq bC ≡ w⁺ dEC} {D1E1 : r̂fsr bD ≡ w⁺ dED}
-  {KC2 : r̂fr mSb ≡ r̂fs nRb} {KD2 : r̂fsq mSb ≡ r̂fs nEb}
-  {KE1 : r̂fsq nRb ≡ r̂fsr nEb}
-  {E1K : r̂fsq dRK ≡ r̂fsr dEK}
-  {qCb : r̂fsq dRC ≡ r̂ss dEC} {qDb : r̂fsr dRD ≡ r̂ss dED}
-  -- the six base hexagons
-  (hexK : Hexagon (Kqr bK) (cong rfq C2K) (cong rfr D2K)
-           (κqf dRK) (κrf dEK) (cong w E1K))
-  (hexE1 : Hexagon KE1 (cong r̂fsq κ'C) (cong r̂fsr κ'E) D2C D1E1 (cong w⁺ E1f))
-  (hexC2' : Hexagon KC2 (cong r̂fr κ') (cong r̂fs κ'C) C2K sC (cong w⁺ C2f'))
-  (hexD2' : Hexagon KD2 (cong r̂fsq κ') (cong r̂fs κ'E) D2K sD (cong w⁺ D2f'))
-  (hexC : Hexagon (Kqs bC) (cong rfq sC) (cong rfs D2C)
-           (κqf dRC) (κsf dEC) (cong w qCb))
-  (hexD : Hexagon (Krs bD) (cong rfr sD) (cong rfs D1E1)
-           (κrf dRD) (κsf dED) (cong w qDb))
+  {rfq rfr rfs : Y → X} {w⁺ rfr⁺ rfs⁺ rfq↑ rfr↑ rfs↑ : Z → Y}
+  (Kqw : (z : Z) → rfq (w⁺ z) ≡ w (rfq↑ z))
+  (Krw : (z : Z) → rfr (w⁺ z) ≡ w (rfr↑ z))
+  (Ksw : (z : Z) → rfs (w⁺ z) ≡ w (rfs↑ z))
+  {Kqr : (z : Z) → rfq (rfr⁺ z) ≡ rfr (rfq↑ z)}
+  {Kqs : (z : Z) → rfq (rfs⁺ z) ≡ rfs (rfq↑ z)}
+  {Krs : (z : Z) → rfr (rfs⁺ z) ≡ rfs (rfr↑ z)}
+  {sw ws rw wr qw wq : Z}
+  {rs qs sr sq qr rq : Z}
+  {sw≡ws : sw ≡ ws} {rw≡wr : rw ≡ wr} {qw≡wq : qw ≡ wq}
+  {rs≡sr : rs ≡ sr} {qs≡sq : qs ≡ sq} {qr≡rq : qr ≡ rq}
+  {rws≡wrs : rfr⁺ ws ≡ w⁺ rs} {qws≡wqs : rfq↑ ws ≡ w⁺ qs}
+  {swr≡wsr : rfs⁺ wr ≡ w⁺ sr} {swq≡wsq : rfs⁺ wq ≡ w⁺ sq}
+  {qwr≡wqr : rfq↑ wr ≡ w⁺ qr} {rwq≡wrq : rfr↑ wq ≡ w⁺ rq}
+  {rsw≡srw : rfr⁺ sw ≡ rfs⁺ rw}
+  {qsw≡sqw : rfq↑ sw ≡ rfs⁺ qw}
+  {qrw≡rqw : rfq↑ rw ≡ rfr↑ qw}
+  {qrs≡rqs : rfq↑ rs ≡ rfr↑ qs}
+  {qsr≡sqr : rfq↑ sr ≡ rfs↑ qr}
+  {rsq≡srq : rfr↑ sq ≡ rfs↑ rq}
+  (hex-l : Hexagon rsw≡srw (cong rfr⁺ sw≡ws) (cong rfs⁺ rw≡wr)
+             rws≡wrs swr≡wsr (cong w⁺ rs≡sr))
+  (hex-r : Hexagon qsw≡sqw (cong rfq↑ sw≡ws) (cong rfs⁺ qw≡wq)
+             qws≡wqs swq≡wsq (cong w⁺ qs≡sq))
+  (hex-z : Hexagon qrw≡rqw (cong rfq↑ rw≡wr) (cong rfr↑ qw≡wq)
+             qwr≡wqr rwq≡wrq (cong w⁺ qr≡rq))
+  (hex-k : Hexagon (Kqr ws) (cong rfq rws≡wrs) (cong rfr qws≡wqs)
+             (Kqw rs) (Krw qs) (cong w qrs≡rqs))
+  (hex-u : Hexagon (Kqs wr) (cong rfq swr≡wsr) (cong rfs qwr≡wqr)
+             (Kqw sr) (Ksw qr) (cong w qsr≡sqr))
+  (hex-v : Hexagon (Krs wq) (cong rfr swq≡wsq) (cong rfs rwq≡wrq)
+             (Krw sq) (Ksw rq) (cong w rsq≡srq))
   where
 ```
 
-The three hexagons over `Y` are mapped into `X`. Their two squares occur in segments 1 and 2. The other three hexagons already lie in `X` and contribute their squares in segments 2 and 3. Naturality supplies the remaining three squares in each of segments 1 and 3.
+The two squares of `hex-l`, `hex-r` and `hex-z` map from `Y` into `X` in segments 1 and 2. The squares of `hex-k`, `hex-u` and `hex-v` already lie in `X` and occur in segments 2 and 3. Naturality supplies the other three squares in each of segments 1 and 3.
 
 ```agda
   private
-    segment1 segment2 segment3 : I → Set ℓx
-    segment1 i = Hexagon (Kqr (κ' i))
-      (cong rfq (hexC2' .snd .fst i)) (cong rfr (hexD2' .snd .fst i))
-      (Kqs (κ'C i)) (Krs (κ'E i)) (cong rfs (hexE1 .snd .fst i))
-    segment2 i = Hexagon (hexK .snd .fst i)
-      (cong rfq (hexC2' .snd .snd i)) (cong rfr (hexD2' .snd .snd i))
-      (hexC .snd .fst i) (hexD .snd .fst i) (cong rfs (hexE1 .snd .snd i))
-    segment3 i = Hexagon (hexK .snd .snd i)
-      (λ j → κqf (C2f' j) i) (λ j → κrf (D2f' j) i)
-      (hexC .snd .snd i) (hexD .snd .snd i) (λ j → κsf (E1f j) i)
+    segment₁ segment₂ segment₃ : I → Set ℓx
+    segment₁ i = Hexagon (Kqr (sw≡ws i))
+      (cong rfq (hex-l .squares .fst i)) (cong rfr (hex-r .squares .fst i))
+      (Kqs (rw≡wr i)) (Krs (qw≡wq i)) (cong rfs (hex-z .squares .fst i))
+    segment₂ i = Hexagon (hex-k .squares .fst i)
+      (cong rfq (hex-l .squares .snd i)) (cong rfr (hex-r .squares .snd i))
+      (hex-u .squares .fst i) (hex-v .squares .fst i) (cong rfs (hex-z .squares .snd i))
+    segment₃ i = Hexagon (hex-k .squares .snd i)
+      (λ j → Kqw (rs≡sr j) i) (λ j → Krw (qs≡sq j) i)
+      (hex-u .squares .snd i) (hex-v .squares .snd i) (λ j → Ksw (qr≡rq j) i)
 
-  Permutahedron : segment1 i0
-    → Hexagon E1K (cong r̂fsq C2f') (cong r̂fsr D2f') qCb qDb (cong r̂ss E1f)
+  Permutahedron : segment₁ i0
+    → Hexagon qrs≡rqs (cong rfq↑ rs≡sr) (cong rfr↑ qs≡sq)
+        qsr≡sqr rsq≡srq (cong rfs↑ qr≡rq)
     → Set ℓx
   Permutahedron B₀ (hexagon s₁ m s₂) =
     MoorePathP
-      ((λ i → segment1 i) ▹ (λ i → segment2 i) ▹ last (λ i → segment3 i)) B₀ final
+      ((λ i → segment₁ i) ▹ (λ i → segment₂ i) ▹ last (λ i → segment₃ i)) B₀ B₃
     where
-    final : segment3 i1
-    final = hexagon (λ i → cong w (s₁ i)) (cong w m) (λ i → cong w (s₂ i))
+    B₃ : segment₃ i1
+    B₃ = hexagon (λ i → cong w (s₁ i)) (cong w m) (λ i → cong w (s₂ i))
 ```
 
 ## Transporting the painting hexagon
 
-The two inputs of `coh2LayerP` share a frame hexagon `B₀`. The painting coherence `σp` lies over `B₀`, and the frame permutahedron `cell` runs from `B₀` to the image of `B` under `w`. Transporting `σp` along the three segments of `cell` gives the layer coherence over `B`.
+The painting coherence `σp` lies over `B₀`. The frame permutahedron runs from `B₀` to `B₃`, the image of `B` under `w`. Transporting `σp` along `p₁`, `p₂` and `p₃` gives the layer coherence over `B`.
 
-Each of the six instances of `cohLayerP-filler` supplies a pair of squares along the sides. The pairs `upper`, `upperC` and `upperD` lie over the hexagons in `Y`, and `lowK`, `lowC` and `lowD` lie over the hexagons in `X`. Their shared edges agree by construction.
+Each instance of `cohLayerP-filler` lifts one lateral hexagon. For example, the two squares of `lift-l` lie over the squares of `hex-l` and share the lift of its diagonal.
 
 ```agda
   module LayerCoherence {ℓp : Level} {P : X → Set ℓp} {S : Y → Set ℓp} {T̃ : Z → Set ℓp}
-    (B : Hexagon E1K (cong r̂fsq C2f') (cong r̂fsr D2f') qCb qDb (cong r̂ss E1f))
+    (B : Hexagon qrs≡rqs (cong rfq↑ rs≡sr) (cong rfr↑ qs≡sq)
+           qsr≡sqr rsq≡srq (cong rfs↑ qr≡rq))
     (Fq : (y : Y) → S y → P (rfq y))
     (Fr : (y : Y) → S y → P (rfr y))
     (Fs : (y : Y) → S y → P (rfs y))
-    {F̂r  : (z : Z) → T̃ z → S (r̂fr z)}
-    {Ĝs  : (z : Z) → T̃ z → S (r̂fs z)}
-    {F̂sq : (z : Z) → T̃ z → S (r̂fsq z)}
-    {F̂sr : (z : Z) → T̃ z → S (r̂fsr z)}
+    {Fr⁺ : (z : Z) → T̃ z → S (rfr⁺ z)}
+    {Fs⁺ : (z : Z) → T̃ z → S (rfs⁺ z)}
+    {Fq↑ : (z : Z) → T̃ z → S (rfq↑ z)}
+    {Fr↑ : (z : Z) → T̃ z → S (rfr↑ z)}
     (Hqr : (z : Z) (c : T̃ z)
-           → PathP (λ i → P (Kqr z i)) (Fq (r̂fr z) (F̂r z c))
-               (Fr (r̂fsq z) (F̂sq z c)))
+           → PathP (λ i → P (Kqr z i)) (Fq (rfr⁺ z) (Fr⁺ z c))
+               (Fr (rfq↑ z) (Fq↑ z c)))
     (Hqs : (z : Z) (c : T̃ z)
-           → PathP (λ i → P (Kqs z i)) (Fq (r̂fs z) (Ĝs z c))
-               (Fs (r̂fsq z) (F̂sq z c)))
+           → PathP (λ i → P (Kqs z i)) (Fq (rfs⁺ z) (Fs⁺ z c))
+               (Fs (rfq↑ z) (Fq↑ z c)))
     (Hrs : (z : Z) (c : T̃ z)
-           → PathP (λ i → P (Krs z i)) (Fr (r̂fs z) (Ĝs z c))
-               (Fs (r̂fsr z) (F̂sr z c)))
-    {cS̃ : T̃ mSb} {c̃C : T̃ nRb} {c̃E : T̃ nEb}
+           → PathP (λ i → P (Krs z i)) (Fr (rfs⁺ z) (Fs⁺ z c))
+               (Fs (rfr↑ z) (Fr↑ z c)))
+    {sw′ : T̃ sw} {rw′ : T̃ rw} {qw′ : T̃ qw}
     -- the dependent paths from which the layer hexagons over Y start
-    {HCPC2 : PathP (λ i → S (KC2 i)) (F̂r mSb cS̃) (Ĝs nRb c̃C)}
-    {HCPD2 : PathP (λ i → S (KD2 i)) (F̂sq mSb cS̃) (Ĝs nEb c̃E)}
-    {HCPE1 : PathP (λ i → S (KE1 i)) (F̂sq nRb c̃C) (F̂sr nEb c̃E)}
+    {rsw≡srw′ : PathP (λ i → S (rsw≡srw i)) (Fr⁺ sw sw′) (Fs⁺ rw rw′)}
+    {qsw≡sqw′ : PathP (λ i → S (qsw≡sqw i)) (Fq↑ sw sw′) (Fs⁺ qw qw′)}
+    {qrw≡rqw′ : PathP (λ i → S (qrw≡rqw i)) (Fq↑ rw rw′) (Fr↑ qw qw′)}
     where
 
     private
-      upper = snd (cohLayerP-filler {P = S} {F = F̂sq} {G = F̂sr} HCPE1 hexE1)
-      upperC = snd (cohLayerP-filler {P = S} {F = F̂r} {G = Ĝs} HCPC2 hexC2')
-      upperD = snd (cohLayerP-filler {P = S} {F = F̂sq} {G = Ĝs} HCPD2 hexD2')
+      lift-l = cohLayerP-filler {P = S} {F = Fr⁺} {G = Fs⁺} rsw≡srw′ hex-l
+      lift-r = cohLayerP-filler {P = S} {F = Fq↑} {G = Fs⁺} qsw≡sqw′ hex-r
+      lift-z = cohLayerP-filler {P = S} {F = Fq↑} {G = Fr↑} qrw≡rqw′ hex-z
 
-      lowK = snd (cohLayerP-filler {P = P} {F = Fq} {G = Fr}
-        (Hqr bK (subst T̃ κ' cS̃)) hexK)
-      lowC = snd (cohLayerP-filler {P = P} {F = Fq} {G = Fs}
-        (Hqs bC (subst T̃ κ'C c̃C)) hexC)
-      lowD = snd (cohLayerP-filler {P = P} {F = Fr} {G = Fs}
-        (Hrs bD (subst T̃ κ'E c̃E)) hexD)
+      lift-k = cohLayerP-filler {P = P} {F = Fq} {G = Fr}
+        (Hqr ws (subst T̃ sw≡ws sw′)) hex-k
+      lift-u = cohLayerP-filler {P = P} {F = Fq} {G = Fs}
+        (Hqs wr (subst T̃ rw≡wr rw′)) hex-u
+      lift-v = cohLayerP-filler {P = P} {F = Fr} {G = Fs}
+        (Hrs wq (subst T̃ qw≡wq qw′)) hex-v
 
-    coh2LayerP : {B₀ : segment1 i0}
-      (σp : HexagonP P B₀ (Hqr mSb cS̃)
-              (congP Fq HCPC2) (congP Fr HCPD2)
-              (Hqs nRb c̃C) (Hrs nEb c̃E) (congP Fs HCPE1))
+    coh2LayerP : {B₀ : segment₁ i0}
+      (σp : HexagonP P B₀ (Hqr sw sw′)
+              (congP Fq rsw≡srw′) (congP Fr qsw≡sqw′)
+              (Hqs rw rw′) (Hrs qw qw′) (congP Fs qrw≡rqw′))
       (cell : Permutahedron B₀ B)
       → HexagonP (λ y → P (w y)) B
-          (lowK .snd i1)
-          (λ i → subst P (κqf (C2f' i)) (Fq _ (upperC .snd i1 i)))
-          (λ i → subst P (κrf (D2f' i)) (Fr _ (upperD .snd i1 i)))
-          (lowC .snd i1) (lowD .snd i1)
-          (λ i → subst P (κsf (E1f i)) (Fs _ (upper .snd i1 i)))
+          (lift-k .squares .snd i1)
+          (λ i → subst P (Kqw (rs≡sr i)) (Fq _ (lift-l .squares .snd i1 i)))
+          (λ i → subst P (Krw (qs≡sq i)) (Fr _ (lift-r .squares .snd i1 i)))
+          (lift-u .squares .snd i1) (lift-v .squares .snd i1)
+          (λ i → subst P (Ksw (qr≡rq i)) (Fs _ (lift-z .squares .snd i1 i)))
     coh2LayerP σp (permutahedron p₁ B₁ p₂ B₂ p₃) =
-      fst (fillMoorePathP ((λ i → over1 i) ▹ (λ i → over2 i) ▹ last (λ i → over3 i)) σp)
+      fst (fillMoorePathP ((λ i → over₁ i) ▹ (λ i → over₂ i) ▹ last (λ i → over₃ i)) σp)
       where
-      over1 over2 over3 : I → Set ℓp
-      over1 i = HexagonP P (p₁ i)
-        (Hqr _ (subst-filler T̃ κ' cS̃ i))
-        (congP Fq (upperC .fst i))
-        (congP Fr (upperD .fst i))
-        (Hqs _ (subst-filler T̃ κ'C c̃C i))
-        (Hrs _ (subst-filler T̃ κ'E c̃E i))
-        (congP Fs (upper .fst i))
-      over2 i = HexagonP P (p₂ i)
-        (lowK .fst i)
-        (congP Fq (upperC .snd i))
-        (congP Fr (upperD .snd i))
-        (lowC .fst i)
-        (lowD .fst i)
-        (congP Fs (upper .snd i))
-      over3 i = HexagonP P (p₃ i)
-        (lowK .snd i)
-        (λ j → subst-filler P (κqf (C2f' j)) (Fq _ (upperC .snd i1 j)) i)
-        (λ j → subst-filler P (κrf (D2f' j)) (Fr _ (upperD .snd i1 j)) i)
-        (lowC .snd i)
-        (lowD .snd i)
-        (λ j → subst-filler P (κsf (E1f j)) (Fs _ (upper .snd i1 j)) i)
+      over₁ over₂ over₃ : I → Set ℓp
+      over₁ i = HexagonP P (p₁ i)
+        (Hqr _ (subst-filler T̃ sw≡ws sw′ i))
+        (congP Fq (lift-l .squares .fst i))
+        (congP Fr (lift-r .squares .fst i))
+        (Hqs _ (subst-filler T̃ rw≡wr rw′ i))
+        (Hrs _ (subst-filler T̃ qw≡wq qw′ i))
+        (congP Fs (lift-z .squares .fst i))
+      over₂ i = HexagonP P (p₂ i)
+        (lift-k .squares .fst i)
+        (congP Fq (lift-l .squares .snd i))
+        (congP Fr (lift-r .squares .snd i))
+        (lift-u .squares .fst i)
+        (lift-v .squares .fst i)
+        (congP Fs (lift-z .squares .snd i))
+      over₃ i = HexagonP P (p₃ i)
+        (lift-k .squares .snd i)
+        (λ j → subst-filler P (Kqw (rs≡sr j)) (Fq _ (lift-l .squares .snd i1 j)) i)
+        (λ j → subst-filler P (Krw (qs≡sq j)) (Fr _ (lift-r .squares .snd i1 j)) i)
+        (lift-u .squares .snd i)
+        (lift-v .squares .snd i)
+        (λ j → subst-filler P (Ksw (qr≡rq j)) (Fs _ (lift-z .squares .snd i1 j)) i)
 ```

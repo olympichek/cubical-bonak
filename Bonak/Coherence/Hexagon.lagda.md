@@ -126,41 +126,40 @@ module _ {ℓt ℓp : Level} {T : Set ℓt} {a b c d e f : T → Set ℓp}
 
 ## The layer coherence
 
-The first fill takes the painting coherence `HCP` to a path over the middle edge. The second fill starts there and yields `cohLayerP`. The two fills together give `cohLayerP-filler`.
+The painting coherence `k'` lies over the top edge `k`. The first fill takes it to a path over the diagonal, and the second yields `cohLayerP` over `z`. Together the two fills give `cohLayerP-filler`.
 
 ```agda
 module _
   {ℓx ℓp ℓs : Level}
-  {T2 T3 : Set ℓs} {X : Set ℓx} {P : X → Set ℓp}
-  {S2 : T2 → Set ℓp} {S3 : T3 → Set ℓp}
-  {rfF : T2 → X} {rfG : T3 → X}
-  {F : (m : T2) → S2 m → P (rfF m)}
-  {G : (n : T3) → S3 n → P (rfG n)}
-  {d1 d2 : X} {E1 : d1 ≡ d2}
-  {m1 m2 : T2} {C2 : m1 ≡ m2}
-  {n1 n2 : T3} {D2 : n1 ≡ n2}
-  {C1 : rfF m2 ≡ d1}
-  {D1 : rfG n2 ≡ d2}
-  {K : rfF m1 ≡ rfG n1}
-  {aL : S2 m1} {aR : S3 n1}
-  (HCP : PathP (λ i → P (K i)) (F m1 aL) (G n1 aR))
-  (H : Hexagon K (cong rfF C2) (cong rfG D2) C1 D1 E1)
+  {L R : Set ℓs} {X : Set ℓx} {P : X → Set ℓp}
+  {SL : L → Set ℓp} {SR : R → Set ℓp}
+  {rfF : L → X} {rfG : R → X}
+  {F : (x : L) → SL x → P (rfF x)}
+  {G : (y : R) → SR y → P (rfG y)}
+  {e f : X} {z : e ≡ f}
+  {a c : L} {l : a ≡ c}
+  {b d : R} {r : b ≡ d}
+  {u : rfF c ≡ e} {v : rfG d ≡ f}
+  {k : rfF a ≡ rfG b}
+  {a' : SL a} {b' : SR b}
+  (k' : PathP (λ i → P (k i)) (F a a') (G b b'))
+  (H : Hexagon k (cong rfF l) (cong rfG r) u v z)
   where
 
   private
-    left = congP F (subst-filler S2 C2 aL)
-    right = congP G (subst-filler S3 D2 aR)
-    left' = subst-filler P C1 (left i1)
-    right' = subst-filler P D1 (right i1)
+    l' = congP F (subst-filler SL l a')
+    r' = congP G (subst-filler SR r b')
+    u' = subst-filler P u (l' i1)
+    v' = subst-filler P v (r' i1)
 
-    fill : Σ[ z ∈ _ ] HexagonP P H HCP left right left' right' z
-    fill = fillMoorePathP _ HCP
+    fill : Σ[ z' ∈ _ ] HexagonP P H k' l' r' u' v' z'
+    fill = fillMoorePathP _ k'
 
-  cohLayerP : PathP (λ i → P (E1 i))
-      (subst P C1 (F m2 (subst S2 C2 aL)))
-      (subst P D1 (G n2 (subst S3 D2 aR)))
+  cohLayerP : PathP (λ i → P (z i))
+      (subst P u (F c (subst SL l a')))
+      (subst P v (G d (subst SR r b')))
   cohLayerP = fst fill
 
-  cohLayerP-filler : HexagonP P H HCP left right left' right' cohLayerP
+  cohLayerP-filler : HexagonP P H k' l' r' u' v' cohLayerP
   cohLayerP-filler = snd fill
 ```

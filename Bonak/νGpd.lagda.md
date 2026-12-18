@@ -265,10 +265,10 @@ coh2-layer p k (D ∷ E₁) E₂ E₃ E₄ q Hq r Hr s Hs ε ω θ d l =
       (coh-frame p k D E₁ E₂ q Hq 0 tt ε θ')
       (coh-frame p k D E₁ E₂ r (Hr ↕ Hq) 0 tt ω θ')
       (coh-frame p k D E₁ E₂ s (Hs ↕ Hr ↕ Hq) 0 tt θ θ')
-      (lowerHex q Hq r Hr 0 tt ε ω θ' _)
-      (upperHex (q +1) Hq (r +1) Hr 0 tt ε ω θ' d)
       (upperHex r (Hr ↕ ↑ Hq) s Hs 0 tt ω θ θ' d)
       (upperHex (q +1) Hq s (Hs ↕ ↑ Hr) 0 tt ε θ θ' d)
+      (upperHex (q +1) Hq (r +1) Hr 0 tt ε ω θ' d)
+      (lowerHex q Hq r Hr 0 tt ε ω θ' _)
       (lowerHex q Hq s (Hs ↕ Hr) 0 tt ε θ θ' _)
       (lowerHex r (Hr ↕ Hq) s Hs 0 tt ω θ θ' _)
       {P = λ x → GDom (painting p k D E₁ x)}
