@@ -22,13 +22,15 @@ The 24 vertices represent the orders of four face restrictions `q`, `r`, `s` and
 
 The orders ending in `w` form the initial face `B₀`. Those beginning with `w` form the opposite face `B₃`. Between them lie six lateral hexagons and six squares. Draw a diagonal across each lateral hexagon. Three diagonals join three existing edges to form the first intermediate section `B₁`. The other three do the same for `B₂`.
 
-[![The permutahedron and the same four sections aligned as three stacked prisms.](/docs/figures/permutahedron.svg)][interactive-diagram]
+Aligning corresponding vertices gives three stacked prisms, one for each of `p₁`, `p₂` and `p₃`. Within each section, the diagonal from `c` to `d` splits the hexagon into two squares. Following that diagonal through each prism divides it into two cubes. The three pairs form the $1 \times 2 \times 3$ cube representing $P_4$ in [Astra Kolomatskaia’s construction](https://arxiv.org/pdf/2407.10891v2#page=5).
+
+[![The permutahedron, three stacked hexagonal prisms and six cubes. Each prism splits into two cubes. The blue and gold sections separate the three layers.](/docs/figures/permutahedron.svg)][interactive-diagram]
 
 [Open the interactive permutahedron][interactive-diagram] to follow the two routes around a face, inspect the restriction maps and highlight the intermediate sections.
 
 ### Reversing four restrictions
 
-Aligning corresponding vertices gives three stacked prisms, one for each of `p₁`, `p₂` and `p₃`. Each step down moves `w` one place to the left and preserves the relative order of the other three restrictions. To reverse all four, we also need to reverse `qrs` within a hexagon. We can do this at either end of the stack.
+Each step down moves `w` one place to the left and preserves the relative order of the other three restrictions. To reverse all four, we also need to reverse `qrs` within a hexagon. We can do this at either end of the stack.
 
 - **Move `w` first.** Follow `qrsw → qrws → qwrs → wqrs` down the three prisms. Then follow either route around `B₃` from `wqrs` to `wsrq`.
 - **Reverse `qrs` first.** Follow either route around `B₀` from `qrsw` to `srqw`. Then follow `srqw → srwq → swrq → wsrq` down the three prisms.
@@ -37,9 +39,7 @@ Each route around an end hexagon takes three swaps. The filling of that hexagon 
 
 ### The sides of the prisms
 
-The two squares of each lateral hexagon lie on consecutive prisms. Within each section, the diagonal from `c` to `d` splits the section into two squares. Following that diagonal through a prism divides it into two cubical cells.
-
-The six lateral hexagons are named after the edges of the sections they meet. For example, the diagonal of `hex-l` becomes the edge `l` of `B₁`. Its two squares lie on the first and second prisms.
+The two squares of each lateral hexagon lie on consecutive prisms. The six lateral hexagons are named after the edges of the sections they meet. For example, the diagonal of `hex-l` becomes the edge `l` of `B₁`. Its two squares lie on the first and second prisms.
 
 ```agda
 module _ {ℓx ℓy ℓz : Level} {X : Set ℓx} {Y : Set ℓy} {Z : Set ℓz}

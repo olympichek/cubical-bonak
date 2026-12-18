@@ -11,7 +11,7 @@ The six orders of three face restrictions give the vertices of a hexagon. Each b
 
 ![Hexagon with upper route a → c → e → f and lower route a → b → d → f. The diagonal m runs from c to d.](/docs/figures/hexagon.svg)
 
-To fill the hexagon we give a diagonal `m` from `c` to `d` and a square on each side of it. Draw `k`, `m` and `z` vertically. The diagonal becomes the right edge of `s₁` and the left edge of `s₂`.
+To fill the hexagon we give a diagonal `m` from `c` to `d` and a square on each side of it. Draw `k`, `m` and `z` vertically. The diagonal becomes the right edge of `s₁` and the left edge of `s₂`. In [Astra Kolomatskaia’s cubical description](https://arxiv.org/pdf/2407.10891v2#page=4), these two squares form the $1 \times 2$ rectangle representing $P_3$.
 
 ![Two squares side by side. On the left, s₁ runs from k to m with l above and r below. On the right, s₂ runs from m to z with u above and v below.](/docs/figures/hexagon-squares.svg)
 
