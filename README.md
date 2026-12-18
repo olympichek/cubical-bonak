@@ -24,7 +24,7 @@ python3 docs/build.py
 
 Open `_build/html/index.html` to read it offline. [Documentation guide](/docs/README.md)
 
-The [set example](/examples/Examples.lagda.md) checks [`νSet`](/Bonak/νSet.lagda.md), and the [groupoid example](/examples/ExamplesGpd.lagda.md) checks [`νGpd`](/Bonak/νGpd.lagda.md). Each example uses `refl` to check the first layer, restriction to face zero and the shape of the full frame over terminal fillers. The frame checks reach level 4 for sets and level 5 for groupoids. Each example also checks the recursive equations for frames, layers, paintings and frame coherence at variable indices. All these reductions hold for arbitrary arity.
+The [set example](/examples/Examples.lagda.md) checks [`νSet`](/Bonak/νSet.lagda.md), and the [groupoid example](/examples/ExamplesGpd.lagda.md) checks [`νGpd`](/Bonak/νGpd.lagda.md). Each example uses `refl` to check the first layer, restriction to face zero and the shape of the full frame over terminal fillers. The frame checks reach level 4 for sets and level 5 for groupoids. All these reductions hold for arbitrary arity.
 
 ## The construction
 
