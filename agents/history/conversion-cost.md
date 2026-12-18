@@ -3,9 +3,9 @@
 `main` worktree, Agda 2.8.0, 2026-08-20.  The subject is the final
 section of `Bonak/GpdLemmas.agda` — the anonymous module (~60
 dependent parameters) whose public member `coh2Layer-cubeP` closes
-`coh2-layer` — and where its checking time actually goes.  Interface
--pass overhead is a separate cost, documented in `DEADCODE-COST.md`;
-all numbers here are with that pass bypassed.
+`coh2-layer` — and where its checking time actually goes.
+The measurements here bypass the
+[interface pass](interface-generation.md), which has a separate cost.
 
 **Result: the dominant cost is per-binding section overhead — every
 definition inside the module is processed over the full telescope,
@@ -77,9 +77,10 @@ The staging does NOT transfer to the stock interface pass: a
 stock-behavior run of the staged file still spends 2,428 s in
 `DeadCodeReachable` (section-lifting reconstitutes the full
 telescope in the internal representation whatever the module
-nesting) — see `DEADCODE-COST.md`.  Typing and the pass share the
+nesting) — see [interface generation](interface-generation.md).  Typing and the pass share the
 telescope as driver but need separate remedies.
 
-Experiment records: branch `conv-cost` (CONV-EXP-NOTES.md and the
-probes `TelescopeOnly.agda`, `SectionPrefix.agda`,
-`JunctionFlat.agda`).
+The experiment used a checkout of `conv-cost`. The [branch snapshot](branches.md)
+at `e9f5c38` contains the baseline. The experiment log `CONV-EXP-NOTES.md`
+and probes `TelescopeOnly.agda`, `SectionPrefix.agda` and
+`JunctionFlat.agda` were local to that checkout.

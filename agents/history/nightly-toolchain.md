@@ -1,9 +1,13 @@
-# Installing the Agda nightly: approaches that do not work
+# Agda nightly builds and interval syntax
+
+For the supported Agda version see the [project guide](../../README.md).
+
+## Installing a nightly build (2026-08-28)
 
 Verified 2026-08-28 with cabal 3.16.1.0 and 3.18.1.0, GHC 9.12.2.
-README.md documents the working sequence: unpack the `nightly` source
-archive outside the repository and `cabal install` from the unpacked
-directory. The repository deliberately carries no `cabal.project`;
+The [working sequence][8e39ebc] was to unpack the `nightly` source
+archive outside the repository and run `cabal install` from the
+unpacked directory. The repository deliberately carries no `cabal.project`;
 each mechanism for driving the compiler build from the repository
 root fails:
 
@@ -29,6 +33,25 @@ root fails:
 
 Two shell-level traps in the install command itself: `~` is not
 expanded in `--installdir=~/...` (neither by bash mid-word nor by
-cabal — it creates a literal `./~` directory), so the README writes
+cabal — it creates a literal `./~` directory), so the installation command used
 `$HOME`; and `cabal install exe:agda` also installs `agda-mode` and
 `agda-tests` symlinks, which is cabal's package-level behavior.
+
+## Interval operator fixities (2026-09-25)
+
+Agda removed the fixity declarations for its named cubical primitives in
+[commit 9f2e184](https://github.com/agda/agda/commit/9f2e1843e6ca266a694e3681a8d64c1975249ae4).
+Renaming those primitives without explicit fixities leaves both `∨`
+and `~` at precedence 20, so `i ∨ ~ j` no longer parses. Prelude now
+assigns `infixr 20` to `∧` and `∨`, and `infix 30` to `~`, in the
+renaming clause. These are the fixities the older compiler supplied.
+
+`make install` successfully installed nightly source revision
+`9c1bd18a31ae1f5168055735424aa2881e7747ca`. With that compiler, an isolated
+probe reproduces the original parse error. After the fix, `make clean`
+followed by `make build` checks both example roots and their dependencies
+in 64.38 s, with a peak RSS of 7,703,152 KiB, under a 16 GiB cap.
+Project interfaces were cold. See the [Prelude fix][5a1803e].
+
+[8e39ebc]: https://github.com/olympichek/cubical-bonak/commit/8e39ebc85b9ba3849a7eaabd4006f21237c67793
+[5a1803e]: https://github.com/olympichek/cubical-bonak/commit/5a1803e6020707569617d23852917e26889cf0c7

@@ -6,7 +6,7 @@
 pass that runs when an interface (`.agdai`) is written, and its cost
 on the fused layer-2-coherence module of `Bonak/GpdLemmas.agda`.  It
 is independent of the type-checking cost documented in
-`CONV-COST.md`.
+[conversion cost](conversion-cost.md).
 
 **Result: on stock Agda 2.8.0 the pass multiplies the file's build
 several-fold — 3,525 s of a 4,298 s run on the single-telescope kit,
@@ -62,7 +62,7 @@ signature, super-linear in the number of parameters.
 - Full kit file, stock behavior: `DeadCodeReachable` 3,524.9 s of
   4,298 s total (82%, 14.2 TB allocated), kept sets 138 definitions /
   2,108 metas; with the pass bypassed the same file is 762.9 s.
-- The staged-telescope refactoring (`CONV-COST.md`), which halves
+- The staged-telescope refactoring ([conversion cost](conversion-cost.md)), which halves
   typing, does not fix the pass: 2,428 s of a 2,936 s stock run —
   section-lifting reconstitutes the full concatenated telescope in
   the internal types whatever the module nesting.

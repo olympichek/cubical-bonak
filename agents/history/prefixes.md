@@ -1,0 +1,70 @@
+# Prefix lengths, casts and bounds
+
+The [current design](../design/prefixes.md) separates the length of the
+prefix from the two indices that divide a frame into layers. This note
+traces the reasons for that separation.
+
+## Three different jobs for an index
+
+**Storing the prefix.** The first port stored records of operations and
+compatibility proofs. The [fillers-only design][v4] computes frames,
+paintings and restrictions from the fillers. This removes the need to
+project each operation separately when descending to a shorter prefix.
+The price is a larger mutual definition whose termination must be checked
+as a whole.
+
+**Splitting the frame.** Tying the prefix type to `p + k` makes the
+painting step compare `p + suc k` with `suc p + k`. Built-in addition
+recurses on the first argument. With variable `p` the first expression
+gets stuck. The [addition rules](../probes/AdditionRewriting.agda) made the
+two expressions convertible. The later dimension argument also carried
+an irrelevant equation `EqN`. Both supported a working tower.
+
+**Showing descent.** Simply erasing the length loses information that
+the termination checker can use. The [reduced cycle][cycle] isolates the
+difference between computing a prefix type by recursion and matching an
+indexed constructor. The [depth experiment][depth] also explains why an
+initial rejection with a shallow depth did not settle the question.
+Some calls in signatures increase an index by a bounded amount.
+
+The [independent-length change][length] separates the last two jobs.
+Changing the split keeps `D` literally unchanged. Removing a filler
+matches `D ∷ E` and exposes the smaller `D`. The current
+[set tower](../../Bonak/νSet.lagda.md) uses termination depth 2 and the
+[groupoid tower](../../Bonak/νGpd.lagda.md) uses 3. Neither tower imports
+the rewrite rules. The internal signatures now accept more combinations
+of indices, so the public construction determines the intended ones.
+
+## Finite prefixes
+
+The [finite prefix experiment][finite] used nested dependent pairs and
+built the internal prefix through projections. With a known length,
+`toPre` could expose the constructors before it knew the fillers.
+Matching on an unknown record in the earlier representation could block
+this reduction. The original conversion used a cast along the dimension
+equation. The independent-length version supplies a terminal family
+at other indices instead.
+
+## Why do bounds live in Set?
+
+The [flag experiment](../probes/FlagCompatibility.agda) permits cubical paths,
+`Prop` and guardedness together. The [indexed match](../probes/BoundTransport.agda)
+is the more precise test. In the first case Agda must transport a
+`Prop` argument while generating clauses for an indexed family.
+
+A December 2026 trial with `Prop` bounds succeeded on an earlier tower
+whose prefix was computed by recursion. The current prefix is an
+indexed data type again. [LeProp](../../Bonak/Lib/LeProp.lagda.md)
+uses a recursive `Set`-valued bound and marks proof arguments irrelevant.
+This gives conversion at irrelevant argument positions. A new trial
+should exercise the indexed match and both towers before drawing a
+conclusion from the flag test.
+
+See also the [dimension experiments](dimension-column.md) and the
+[original storage proposal](fillers-only-design.md).
+
+[cycle]: ../probes/PrefixTermination.agda
+[depth]: ../probes/TerminationDepth.agda
+[v4]: https://github.com/olympichek/cubical-bonak/commit/e751123400fffffdd4134ce49533e32161d66930
+[finite]: https://github.com/olympichek/cubical-bonak/commit/ba23975adcfae86548c7c4deaa47f5406c814ad2
+[length]: https://github.com/olympichek/cubical-bonak/commit/ebf7441747bc2237b9e47a9736e370e27000bac5
