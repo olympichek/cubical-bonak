@@ -40,6 +40,11 @@ function Image(image)
 end
 
 function Link(link)
+  -- The GitHub preview links to Pages. The built site has its own copy.
+  if link.target == "https://olympichek.github.io/cubical-bonak/permutahedron.html" then
+    link.target = "permutahedron.html"
+    return link
+  end
   local source, suffix = repository_path(link.target)
   if not source then return end
   local pages = { ["README.md"] = "index.html", ["docs/README.md"] = "documentation.html" }

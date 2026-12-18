@@ -22,7 +22,9 @@ The 24 vertices represent the orders of four face restrictions `q`, `r`, `s` and
 
 The orders ending in `w` form the initial face `B₀`. Those beginning with `w` form the opposite face `B₃`. Between them lie six lateral hexagons and six squares. Draw a diagonal across each lateral hexagon. Three diagonals join three existing edges to form the first intermediate section `B₁`. The other three do the same for `B₂`.
 
-![The permutahedron and the same four sections aligned as three stacked prisms.](/docs/figures/permutahedron.svg)
+[![The permutahedron and the same four sections aligned as three stacked prisms.](/docs/figures/permutahedron.svg)][interactive-diagram]
+
+[Open the interactive permutahedron][interactive-diagram] to follow the two routes around a face, inspect the restriction maps and highlight the intermediate sections.
 
 ### Reversing four restrictions
 
@@ -196,3 +198,5 @@ Each of the three maps `at-q`, `at-r`, `at-s` first restricts a painting and the
           (lift-l .squares .snd i1) (lift-r .squares .snd i1) (lift-z .squares .snd i1)
           (lift-k .squares .snd i) (lift-u .squares .snd i) (lift-v .squares .snd i)
 ```
+
+[interactive-diagram]: https://olympichek.github.io/cubical-bonak/permutahedron.html

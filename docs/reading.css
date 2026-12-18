@@ -1,23 +1,4 @@
-:root {
-  color-scheme: dark;
-  --page: #20211c;
-  --panel: #272822;
-  --text: #f8f8f2;
-  --heading: #fffdf4;
-  --muted: #aaa794;
-  --border: #4a4b40;
-  --hover: #34362d;
-  --highlight: #49483e;
-  --pink: #ff568b;
-  --orange: #fd971f;
-  --yellow: #e6db74;
-  --green: #a6e22e;
-  --cyan: #66d9ef;
-  --violet: #bc96ff;
-  color: var(--text);
-  background: var(--page);
-  font: 17px/1.65 "Source Sans 3", system-ui, sans-serif;
-}
+:root { font-size: 17px; line-height: 1.65; }
 
 body { margin: 0; }
 main, header nav, footer { max-width: 54rem; margin: auto; padding: 0 1.25rem; }

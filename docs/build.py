@@ -1,6 +1,8 @@
 """Build the navigable Agda documentation in _build/html."""
 
 import argparse
+from html.parser import HTMLParser
+import json
 import os
 from pathlib import Path
 import re
@@ -34,7 +36,7 @@ def page_file(name):
 def render(markdown, title, output, source=None):
     command = [
         "pandoc", f"--defaults={DOCS / 'pandoc.yaml'}",
-        f"--template={DOCS / 'page.html'}", "--css=Agda.css", "--css=reading.css",
+        f"--template={DOCS / 'page.html'}", "--css=Agda.css", "--css=theme.css", "--css=reading.css",
         "--metadata", f"pagetitle={title}", "--output", str(output),
     ]
     env = os.environ.copy()
@@ -50,6 +52,47 @@ def module_index(modules):
     lines = ["# Module index", ""]
     lines.extend(f"- [`{name}`]({quote(page_file(name))})" for name in sorted(modules))
     return "\n".join(lines)
+
+
+class Declarations(HTMLParser):
+    """Agda links each declaration to its own character offset."""
+
+    def __init__(self):
+        super().__init__()
+        self.links = {}
+        self.target = None
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "a":
+            attr = dict(attrs)
+            href = attr.get("href", "")
+            if "id" in attr and href.endswith("#" + attr["id"]):
+                self.target = href
+
+    def handle_data(self, text):
+        if self.target:
+            self.links[text] = self.target
+
+    def handle_endtag(self, tag):
+        if tag == "a":
+            self.target = None
+
+
+def build_viewer(site):
+    # Resolve the overview links at build time so they also work from disk.
+    links = {}
+    for module, names in [
+        ("Bonak.Coherence.Permutahedron", "Permutahedron coh2LayerP"),
+        ("Bonak.Coherence.Hexagon", "Hexagon"),
+        ("Bonak.νGpd", "coh-frame coh2-frame"),
+    ]:
+        declarations = Declarations()
+        declarations.feed((site / page_file(module)).read_text(encoding="utf-8"))
+        for name in names.split():
+            links[name] = declarations.links[name]
+    template = (DOCS / "permutahedron.html").read_text(encoding="utf-8")
+    (site / "permutahedron.html").write_text(
+        template.replace("<!-- declarations -->", json.dumps(links)), encoding="utf-8")
 
 
 def build(library_file):
@@ -71,7 +114,8 @@ def build(library_file):
         site = work / "site"
         site.mkdir()
         shutil.copyfile(highlighted / "Agda.css", site / "Agda.css")
-        for asset in ("reading.css", "dependency-licenses.txt"):
+        for asset in ("theme.css", "reading.css", "dependency-licenses.txt",
+                      "permutahedron.css", "permutahedron.js"):
             shutil.copyfile(DOCS / asset, site / asset)
         shutil.copytree(DOCS / "figures", site / "figures")
 
@@ -90,6 +134,7 @@ def build(library_file):
         for name in modules:
             if not (site / page_file(name)).is_file():
                 raise SystemExit(f"Missing documentation for {name}. Check the imports in {ENTRY}.")
+        build_viewer(site)
         index = ROOT / "README.md"
         render(index.read_text(encoding="utf-8"), "Cubical Bonak",
                site / "index.html", index.relative_to(ROOT))

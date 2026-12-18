@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Permutahedron — Cubical Bonak</title>
+  <meta name="color-scheme" content="dark">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="permutahedron.css">
+  <script type="application/json" id="declarations"><!-- declarations --></script>
+  <script defer src="permutahedron.js"></script>
+</head>
+<body>
+  <header>
+    <a href="Bonak.Coherence.Permutahedron.html#the-boundary">← Four-face coherence</a>
+    <h1>P₄ permutahedron</h1>
+    <span>24 vertices, 36 edges, 14 faces</span>
+  </header>
+  <noscript><img src="figures/permutahedron.svg" alt="The permutahedron and its three prisms"></noscript>
+  <main id="moore-viewer" hidden>
+    <div class="workspace">
+      <section class="model" aria-label="Interactive permutahedron">
+        <div class="shape" role="group" aria-label="Shape">
+          <button type="button" data-shape="permutahedron">Permutahedron</button>
+          <button type="button" data-shape="prism">Triple prism</button>
+        </div>
+        <svg class="scene" viewBox="-212 -201 424 402" role="img" tabindex="0"
+             aria-label="Drag or use arrow keys to rotate. Use Page Up and Page Down to select an element. Escape clears the selection.">
+          <defs>
+            <radialGradient id="sphere" cx=".32" cy=".24" r=".75">
+              <stop stop-color="var(--heading)"/><stop offset=".46" stop-color="var(--text)"/><stop offset="1" stop-color="var(--muted)"/>
+            </radialGradient>
+          </defs>
+          <g id="solid"></g>
+        </svg>
+        <div class="legend">
+          <span><i class="hex"></i>Hexagon</span><span><i class="square"></i>Square</span>
+          <span><i class="first"></i>First route</span><span><i class="second"></i>Second route</span>
+        </div>
+      </section>
+      <aside aria-label="Selected element">
+        <section class="inspector">
+          <h2 aria-live="polite"></h2>
+          <div id="detail" aria-live="polite"></div>
+          <div class="overview" hidden>
+            <p>Each vertex gives an order of the four face restrictions q, r, s and <b>w</b>. Fixing the position of <b>w</b> groups the 24 vertices into four hexagons.</p>
+            <p>In <strong>Triple prism</strong> view, each step down moves <b>w</b> one place left. The three prisms p₁, p₂ and p₃ carry the whole filled hexagon from B₀ through <span class="b1">B₁</span> and <span class="b2">B₂</span> to B₃. This is the dependent Moore path in Agda.</p>
+            <p>To reverse all four restrictions, reverse qrs around B₀ before moving <b>w</b>, or around B₃ afterwards. <a href="Bonak.Coherence.Permutahedron.html#reversing-four-restrictions">Follow both routes</a>.</p>
+            <div class="source">
+              <span>Agda</span>
+              <code>permutahedron p₁ B₁ p₂ B₂ p₃ : <a data-decl="Permutahedron">Permutahedron</a> B₀ B</code>
+            </div>
+            <div class="endpoints notation"></div>
+            <p>Read compositions right to left. The superscripts ε, ω, θ and α stay with q, r, s and <b>w</b>, respectively. In Agda, <b>w</b> is face zero.</p>
+            <p>A face’s index increases by one for each smaller face to its left. The swap δδ(i, j) takes δ<sub>j</sub> ∘ δ<sub>i</sub> to δ<sub>i</sub> ∘ δ<sub>j+1</sub>.</p>
+            <nav aria-label="Related Agda definitions">
+              <a data-decl="coh-frame">coh-frame</a>
+              <a data-decl="coh2-frame">coh2-frame</a>
+              <a data-decl="Hexagon">Hexagon</a>
+              <a data-decl="coh2LayerP">coh2LayerP</a>
+            </nav>
+          </div>
+        </section>
+      </aside>
+    </div>
+    <div class="dock">
+      <section class="controls" aria-label="View controls">
+        <div class="switches">
+          <label><input type="checkbox" name="vertices" checked>Vertices</label>
+          <label><input type="checkbox" name="edges" checked>Edges</label>
+          <label><input type="checkbox" name="boundary" checked>Faces</label>
+          <label><input type="checkbox" name="diagonals">Diagonals</label>
+          <label><input type="checkbox" name="sections">Sections</label>
+        </div>
+        <div class="toolbar">
+          <label>Scale <input type="range" min="60" max="140" value="100" name="scale"></label>
+          <button type="button" class="reset">Reset</button>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

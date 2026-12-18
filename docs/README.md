@@ -10,6 +10,10 @@ Start links to repository files at the repository root, as in `/Bonak/Coherence/
 
 Write Agda identifiers in backticks. The site links each name to the declaration that the checked code on the same page identifies. A qualified use such as `Layer.coh2LayerP` also supplies a target for the short name `coh2LayerP`. A link to a line of a source file, such as ``[`cohLayerP`](/Bonak/Coherence/Hexagon.lagda.md?plain=1#L207)``, becomes a link to the declaration on that line, and must be updated when the line moves. Mathematical notation uses LaTeX between single dollar signs, which Pandoc renders as MathML.
 
+## Interactive diagram
+
+The [four-face coherence page](/Bonak/Coherence/Permutahedron.lagda.md#the-boundary) uses the permutation coordinates of the [Bonak higher coherences viewer](https://github.com/olympichek/bonak-higher-cohs/tree/53a891d7f9532789501d19534990f5d0ba4b0763/permutahedron). The [interactive permutahedron](https://olympichek.github.io/cubical-bonak/permutahedron.html) has a dedicated page. Its links to Agda declarations are generated from the highlighted source at build time. The static diagram in the module links to the local viewer in the built site and to GitHub Pages on GitHub.
+
 ## Local preview
 
 From the repository root, the first command builds the site in `_build/html`. The second serves it at `http://localhost:8000/`.
