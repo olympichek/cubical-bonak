@@ -7,87 +7,125 @@ open import Bonak.Lib.Prelude
 open import Bonak.Lib.MoorePath
 ```
 
-The top edge `k` and the bottom edge `z` are joined by two paths on each side. The pattern `hexagon s₁ m s₂` lists the two squares in order with their shared edge `m` between them. The same pattern works for the lifts of these three components.
+The six orders of three face restrictions give the vertices of a hexagon. Each boundary edge interchanges two adjacent restrictions. The two routes between opposite vertices follow `l`, `u`, `z` and `k`, `r`, `v`, respectively.
 
-The hexagon is a dependent Moore path of length two from `k` to `z`. Its final type is `e ≡ f`. In a set this type is a proposition, so the path can be closed at `z`. In a groupoid it is a set, so any two hexagons with this boundary agree.
+To fill the hexagon we give a diagonal `m` from `c` to `d` and a square on each side of it. Draw `k`, `m` and `z` vertically. The diagonal becomes the right edge of `s₁` and the left edge of `s₂`.
+
+The maps `Q`, `R`, `S` send the paths `l`, `r`, `z` from `Y` into `X`, respectively. The connecting edges `k`, `u`, `v` already lie in `X`.
+
+Read the squares from left to right. In the first square each vertical slice is a path `s₁ i : Q (l i) ≡ R (r i)`. In the second it is a path `s₂ i : u i ≡ v i`. At the shared edge, `s₁ i1` and `s₂ i0` are both `m : Q c ≡ R d` by definition.
+
+Together `s₁` and `s₂` form a dependent Moore path of length two from `k` to `cong S z`. The pattern `hexagon s₁ m s₂` follows the path in order. The underlying dependent pair stores `m` first because the types of both squares depend on it.
 
 ```agda
 pattern hexagon s₁ m s₂ = m , s₁ , s₂
 
-Hexagon : {ℓ : Level} {X : Set ℓ} {a b c d e f : X}
-  (k : a ≡ b) (l : a ≡ c) (r : b ≡ d) (u : c ≡ e) (v : d ≡ f) (z : e ≡ f)
-  → Set ℓ
-Hexagon k l r u v z = MoorePathP ((λ i → l i ≡ r i) ▹ last (λ i → u i ≡ v i)) k z
-
-module _ {ℓ : Level} {X : Set ℓ} {a b c d e f : X}
-  {k : a ≡ b} {l : a ≡ c} {r : b ≡ d} {u : c ≡ e} {v : d ≡ f} {z : e ≡ f}
-  where
-
-  isSet→Hexagon : isSet X → Hexagon k l r u v z
-  isSet→Hexagon h = closeMoorePathP _ k (h e f) z
-
-  isGroupoid→isPropHexagon : isGroupoid X → isProp (Hexagon k l r u v z)
-  isGroupoid→isPropHexagon h = isNTypeMoorePathP 0 _ k z (h e f)
+module _ {ℓx ℓy : Level} {X : Set ℓx} {Y : Set ℓy} where
+  Hexagon : (Q R S : Y → X) {a b c d e f : Y}
+    (l : a ≡ c) (r : b ≡ d) (z : e ≡ f)
+    (k : Q a ≡ R b) (u : Q c ≡ S e) (v : R d ≡ S f) → Set ℓx
+  Hexagon Q R S l r z k u v =
+    MoorePathP ((λ i → Q (l i) ≡ R (r i)) ▹ last (λ i → u i ≡ v i)) k (cong S z)
 ```
 
-A dependent hexagon lifts all six edges over a fixed base hexagon. Each square in the base gives one segment of the Moore path between types of lifts.
+The final type is `S e ≡ S f`. In a set this type is a proposition, so the path can be closed at `cong S z`. In a groupoid it is a set, so any two hexagons with this boundary agree.
 
 ```agda
-  HexagonP : {ℓp : Level} (P : X → Set ℓp) (H : Hexagon k l r u v z)
-    {a' : P a} {b' : P b} {c' : P c} {d' : P d} {e' : P e} {f' : P f}
-    (k' : PathP (λ i → P (k i)) a' b')
-    (l' : PathP (λ i → P (l i)) a' c') (r' : PathP (λ i → P (r i)) b' d')
-    (u' : PathP (λ i → P (u i)) c' e') (v' : PathP (λ i → P (v i)) d' f')
-    (z' : PathP (λ i → P (z i)) e' f') → Set ℓp
-  HexagonP P (hexagon s₁ _ s₂) k' l' r' u' v' z' =
-    MoorePathP ((λ i → PathP (λ j → P (s₁ i j)) (l' i) (r' i)) ▹
-      last (λ i → PathP (λ j → P (s₂ i j)) (u' i) (v' i))) k' z'
+  module _ {Q R S : Y → X} {a b c d e f : Y}
+    {l : a ≡ c} {r : b ≡ d} {z : e ≡ f}
+    {k : Q a ≡ R b} {u : Q c ≡ S e} {v : R d ≡ S f}
+    where
+
+    isSet→Hexagon : isSet X → Hexagon Q R S l r z k u v
+    isSet→Hexagon h = closeMoorePathP _ k (h (S e) (S f)) (cong S z)
+
+    isGroupoid→isPropHexagon : isGroupoid X → isProp (Hexagon Q R S l r z k u v)
+    isGroupoid→isPropHexagon h = isNTypeMoorePathP 0 _ k (cong S z) (h (S e) (S f))
 ```
 
-For `H = hexagon s₁ m s₂`, the projections `H .diagonal` and `H .squares` give `m` and the pair `s₁ , s₂`. The same projections work for a lift.
+The dependent maps `Fq`, `Fr`, `Fs` lie over `Q`, `R`, `S`. They act on the three lifted paths in the same order. The first two lifts start in a common family `T`. Allowing a separate family `U` for `z` lets us fill a hexagon whose right edge already has a lift in the target fibers.
 
 ```agda
+  HexagonP : {ℓp ℓt ℓs : Level} {T : Y → Set ℓt} {U : Y → Set ℓs} (P : X → Set ℓp)
+    {Q R S : Y → X}
+    (Fq : (y : Y) → T y → P (Q y)) (Fr : (y : Y) → T y → P (R y))
+    (Fs : (y : Y) → U y → P (S y))
+    {a b c d e f : Y} {l : a ≡ c} {r : b ≡ d} {z : e ≡ f}
+    {k : Q a ≡ R b} {u : Q c ≡ S e} {v : R d ≡ S f}
+    (H : Hexagon Q R S l r z k u v)
+    {a' : T a} {b' : T b} {c' : T c} {d' : T d} {e' : U e} {f' : U f}
+    (l' : PathP (λ i → T (l i)) a' c') (r' : PathP (λ i → T (r i)) b' d')
+    (z' : PathP (λ i → U (z i)) e' f')
+    (k' : PathP (λ i → P (k i)) (Fq a a') (Fr b b'))
+    (u' : PathP (λ i → P (u i)) (Fq c c') (Fs e e'))
+    (v' : PathP (λ i → P (v i)) (Fr d d') (Fs f f')) → Set ℓp
+  HexagonP P Fq Fr Fs {l = l} {r} {z} (hexagon s₁ m s₂) l' r' z' k' u' v' =
+    MoorePathP
+      ((λ i → PathP (λ j → P (s₁ i j)) (Fq (l i) (l' i)) (Fr (r i) (r' i))) ▹
+       last (λ i → PathP (λ j → P (s₂ i j)) (u' i) (v' i))) k' (λ i → Fs (z i) (z' i))
+
 open Σ public using () renaming (fst to diagonal; snd to squares)
 ```
 
 ## Hexagons of dependent sums
 
-Let `H` be a hexagon of types and `G` a hexagon of families over `H`. The first argument `h` of `ΣHexagonP` chooses an element at each point of `H`. Evaluating `G` at these elements gives the types of the second argument. Pairing the two lifts pointwise gives a lift over the hexagon of dependent sums.
+Given a hexagon and a lift, `ΣHexagon` pairs each map with its dependent map. The diagonal and the two squares pair pointwise. The pair of paths along each side is exactly the image of the corresponding path of pairs.
 
 ```agda
-module _ {ℓ ℓ' : Level} {a b c d e f : Set ℓ}
-  {k : a ≡ b} {l : a ≡ c} {r : b ≡ d} {u : c ≡ e} {v : d ≡ f} {z : e ≡ f}
-  {H : Hexagon k l r u v z}
-  {A : a → Set ℓ'} {B : b → Set ℓ'} {C : c → Set ℓ'}
-  {D : d → Set ℓ'} {E : e → Set ℓ'} {F : f → Set ℓ'}
-  {K : PathP (λ i → k i → Set ℓ') A B}
-  {L : PathP (λ i → l i → Set ℓ') A C} {R : PathP (λ i → r i → Set ℓ') B D}
-  {U : PathP (λ i → u i → Set ℓ') C E} {V : PathP (λ i → v i → Set ℓ') D F}
-  {Z : PathP (λ i → z i → Set ℓ') E F}
-  {G : HexagonP (λ X → X → Set ℓ') H K L R U V Z}
+module _ {ℓx ℓy ℓt ℓp : Level} {X : Set ℓx} {Y : Set ℓy}
+  {T : Y → Set ℓt} {P : X → Set ℓp}
+  {Q R S : Y → X} {Fq : (y : Y) → T y → P (Q y)}
+  {Fr : (y : Y) → T y → P (R y)} {Fs : (y : Y) → T y → P (S y)}
+  {a b c d e f : Y} {l : a ≡ c} {r : b ≡ d} {z : e ≡ f}
+  {k : Q a ≡ R b} {u : Q c ≡ S e} {v : R d ≡ S f}
+  {a' : T a} {b' : T b} {c' : T c} {d' : T d} {e' : T e} {f' : T f}
+  {l' : PathP (λ i → T (l i)) a' c'} {r' : PathP (λ i → T (r i)) b' d'}
+  {z' : PathP (λ i → T (z i)) e' f'}
+  {k' : PathP (λ i → P (k i)) (Fq a a') (Fr b b')}
+  {u' : PathP (λ i → P (u i)) (Fq c c') (Fs e e')}
+  {v' : PathP (λ i → P (v i)) (Fr d d') (Fs f f')}
   where
 
-  ΣHexagonP :
-    {a' : Σ a A} {b' : Σ b B} {c' : Σ c C}
-    {d' : Σ d D} {e' : Σ e E} {f' : Σ f F}
-    {k' : PathP (λ i → Σ (k i) (K i)) a' b'}
-    {l' : PathP (λ i → Σ (l i) (L i)) a' c'} {r' : PathP (λ i → Σ (r i) (R i)) b' d'}
-    {u' : PathP (λ i → Σ (u i) (U i)) c' e'} {v' : PathP (λ i → Σ (v i) (V i)) d' f'}
-    {z' : PathP (λ i → Σ (z i) (Z i)) e' f'}
-    (h : HexagonP (λ X → X) H
-           (λ i → k' i .fst) (λ i → l' i .fst) (λ i → r' i .fst)
-           (λ i → u' i .fst) (λ i → v' i .fst) (λ i → z' i .fst))
-    → HexagonP (λ X → X)
-        (hexagon (λ i j → G .squares .fst i j (h .squares .fst i j))
-                 (λ i → G .diagonal i (h .diagonal i))
-                 (λ i j → G .squares .snd i j (h .squares .snd i j)))
-        (λ i → k' i .snd) (λ i → l' i .snd) (λ i → r' i .snd)
-        (λ i → u' i .snd) (λ i → v' i .snd) (λ i → z' i .snd)
-    → HexagonP (λ X → X)
-        (hexagon (λ i j → Σ (H .squares .fst i j) (G .squares .fst i j))
-                 (λ i → Σ (H .diagonal i) (G .diagonal i))
-                 (λ i j → Σ (H .squares .snd i j) (G .squares .snd i j)))
-        k' l' r' u' v' z'
+  ΣHexagon : (H : Hexagon Q R S l r z k u v)
+    → HexagonP P Fq Fr Fs H l' r' z' k' u' v'
+    → Hexagon {X = Σ X P} {Y = Σ Y T}
+        (λ y → Q (fst y) , Fq (fst y) (snd y))
+        (λ y → R (fst y) , Fr (fst y) (snd y))
+        (λ y → S (fst y) , Fs (fst y) (snd y))
+        (λ i → l i , l' i) (λ i → r i , r' i) (λ i → z i , z' i)
+        (λ i → k i , k' i) (λ i → u i , u' i) (λ i → v i , v' i)
+  ΣHexagon (hexagon s₁ m s₂) (hexagon s₁' m' s₂') =
+    hexagon (λ i j → s₁ i j , s₁' i j)
+            (λ i → m i , m' i)
+            (λ i j → s₂ i j , s₂' i j)
+```
+
+For two successive lifts, `ΣHexagonP` pairs the lifts over the original hexagon. The second lift lies over the total hexagon `ΣHexagon H h`, so its type can depend on both components.
+
+```agda
+  ΣHexagonP : {ℓu ℓp' : Level} {U : Σ Y T → Set ℓu} {D : Σ X P → Set ℓp'}
+    {Gq : (y : Σ Y T) → U y → D (Q (fst y) , Fq (fst y) (snd y))}
+    {Gr : (y : Σ Y T) → U y → D (R (fst y) , Fr (fst y) (snd y))}
+    {Gs : (y : Σ Y T) → U y → D (S (fst y) , Fs (fst y) (snd y))}
+    {a'' : U (a , a')} {b'' : U (b , b')} {c'' : U (c , c')}
+    {d'' : U (d , d')} {e'' : U (e , e')} {f'' : U (f , f')}
+    {l'' : PathP (λ i → U (l i , l' i)) a'' c''}
+    {r'' : PathP (λ i → U (r i , r' i)) b'' d''}
+    {z'' : PathP (λ i → U (z i , z' i)) e'' f''}
+    {k'' : PathP (λ i → D (k i , k' i)) (Gq _ a'') (Gr _ b'')}
+    {u'' : PathP (λ i → D (u i , u' i)) (Gq _ c'') (Gs _ e'')}
+    {v'' : PathP (λ i → D (v i , v' i)) (Gr _ d'') (Gs _ f'')}
+    {H : Hexagon Q R S l r z k u v}
+    (h : HexagonP P Fq Fr Fs H l' r' z' k' u' v')
+    → HexagonP D Gq Gr Gs (ΣHexagon H h) l'' r'' z'' k'' u'' v''
+    → HexagonP {T = λ y → Σ (T y) (λ t → U (y , t))}
+        {U = λ y → Σ (T y) (λ t → U (y , t))}
+        (λ x → Σ (P x) (λ p → D (x , p)))
+        (λ y t → Fq y (fst t) , Gq (y , fst t) (snd t))
+        (λ y t → Fr y (fst t) , Gr (y , fst t) (snd t))
+        (λ y t → Fs y (fst t) , Gs (y , fst t) (snd t)) H
+        (λ i → l' i , l'' i) (λ i → r' i , r'' i) (λ i → z' i , z'' i)
+        (λ i → k' i , k'' i) (λ i → u' i , u'' i) (λ i → v' i , v'' i)
   ΣHexagonP (hexagon s₁ m s₂) (hexagon s₁' m' s₂') =
     hexagon (λ i j → s₁ i j , s₁' i j)
             (λ i → m i , m' i)
@@ -96,28 +134,36 @@ module _ {ℓ ℓ' : Level} {a b c d e f : Set ℓ}
 
 ## Hexagons of dependent products
 
-Let `H` be a hexagon of families `T → Set ℓp`. Evaluating each family at `t` gives the types of a pointwise lift. Taking the dependent product over `T` gives the types of the assembled lift. Both use the same `H`, so `ΠHexagonP` can apply `funExtP` to the middle path and to each row of the two squares.
+When the three dependent maps act pointwise, each label gives a hexagon over the same base `H`. Applying `funExtP` to the diagonals and to each vertical slice of the squares gives a lift between functions.
 
 ```agda
-module _ {ℓt ℓp : Level} {T : Set ℓt} {a b c d e f : T → Set ℓp}
-  {k : a ≡ b} {l : a ≡ c} {r : b ≡ d} {u : c ≡ e} {v : d ≡ f} {z : e ≡ f}
+module _ {ℓx ℓy ℓt ℓp ℓa : Level} {X : Set ℓx} {Y : Set ℓy}
+  {A : Set ℓa} {T : Y → A → Set ℓt} {P : X → A → Set ℓp}
+  {Q R S : Y → X}
+  {Fq : (y : Y) (t : A) → T y t → P (Q y) t}
+  {Fr : (y : Y) (t : A) → T y t → P (R y) t}
+  {Fs : (y : Y) (t : A) → T y t → P (S y) t}
+  {a b c d e f : Y} {l : a ≡ c} {r : b ≡ d} {z : e ≡ f}
+  {k : Q a ≡ R b} {u : Q c ≡ S e} {v : R d ≡ S f}
+  {H : Hexagon Q R S l r z k u v}
+  {a' : (t : A) → T a t} {b' : (t : A) → T b t} {c' : (t : A) → T c t}
+  {d' : (t : A) → T d t} {e' : (t : A) → T e t} {f' : (t : A) → T f t}
+  {l' : PathP (λ i → (t : A) → T (l i) t) a' c'}
+  {r' : PathP (λ i → (t : A) → T (r i) t) b' d'}
+  {z' : PathP (λ i → (t : A) → T (z i) t) e' f'}
+  {k' : PathP (λ i → (t : A) → P (k i) t) (λ t → Fq _ t (a' t)) (λ t → Fr _ t (b' t))}
+  {u' : PathP (λ i → (t : A) → P (u i) t) (λ t → Fq _ t (c' t)) (λ t → Fs _ t (e' t))}
+  {v' : PathP (λ i → (t : A) → P (v i) t) (λ t → Fr _ t (d' t)) (λ t → Fs _ t (f' t))}
   where
 
-  ΠHexagonP :
-    {H : Hexagon k l r u v z}
-    {a' : (t : T) → a t} {b' : (t : T) → b t}
-    {c' : (t : T) → c t} {d' : (t : T) → d t}
-    {e' : (t : T) → e t} {f' : (t : T) → f t}
-    {k' : PathP (λ i → (t : T) → k i t) a' b'}
-    {l' : PathP (λ i → (t : T) → l i t) a' c'}
-    {r' : PathP (λ i → (t : T) → r i t) b' d'}
-    {u' : PathP (λ i → (t : T) → u i t) c' e'}
-    {v' : PathP (λ i → (t : T) → v i t) d' f'}
-    {z' : PathP (λ i → (t : T) → z i t) e' f'}
-    → ((t : T) → HexagonP (λ x → x t) H
-        (λ i → k' i t) (λ i → l' i t) (λ i → r' i t)
-        (λ i → u' i t) (λ i → v' i t) (λ i → z' i t))
-    → HexagonP (λ x → (t : T) → x t) H k' l' r' u' v' z'
+  ΠHexagonP : ((t : A) → HexagonP (λ x → P x t)
+      (λ y → Fq y t) (λ y → Fr y t) (λ y → Fs y t) H
+      (λ i → l' i t) (λ i → r' i t) (λ i → z' i t)
+      (λ i → k' i t) (λ i → u' i t) (λ i → v' i t))
+    → HexagonP {T = λ y → (t : A) → T y t} {U = λ y → (t : A) → T y t}
+        (λ x → (t : A) → P x t)
+        (λ y a t → Fq y t (a t)) (λ y b t → Fr y t (b t)) (λ y e t → Fs y t (e t))
+        H l' r' z' k' u' v'
   ΠHexagonP h = hexagon
     (λ i → funExtP λ t → h t .squares .fst i)
     (funExtP λ t → h t .diagonal)
@@ -126,40 +172,39 @@ module _ {ℓt ℓp : Level} {T : Set ℓt} {a b c d e f : T → Set ℓp}
 
 ## The layer coherence
 
-The painting coherence `k'` lies over the top edge `k`. The first fill takes it to a path over the diagonal, and the second yields `cohLayerP` over `z`. Together the two fills give `cohLayerP-filler`.
+Starting from the painting coherence `k'`, the first fill reaches the diagonal and the second reaches the right edge `cong S z`. Its lift `cohLayerP` already lies in the family `λ i → P (S (z i))`, so the dependent map over `S` acts by the identity. The two fills together give `cohLayerP-filler`.
 
 ```agda
 module _
-  {ℓx ℓp ℓs : Level}
-  {L R : Set ℓs} {X : Set ℓx} {P : X → Set ℓp}
-  {SL : L → Set ℓp} {SR : R → Set ℓp}
-  {rfF : L → X} {rfG : R → X}
-  {F : (x : L) → SL x → P (rfF x)}
-  {G : (y : R) → SR y → P (rfG y)}
-  {e f : X} {z : e ≡ f}
-  {a c : L} {l : a ≡ c}
-  {b d : R} {r : b ≡ d}
-  {u : rfF c ≡ e} {v : rfG d ≡ f}
-  {k : rfF a ≡ rfG b}
-  {a' : SL a} {b' : SR b}
+  {ℓx ℓp ℓy : Level}
+  {Y : Set ℓy} {X : Set ℓx} {P : X → Set ℓp} {T : Y → Set ℓp}
+  {Q R S : Y → X}
+  {F : (x : Y) → T x → P (Q x)}
+  {G : (x : Y) → T x → P (R x)}
+  {a b c d e f : Y} {l : a ≡ c} {r : b ≡ d} {z : e ≡ f}
+  {k : Q a ≡ R b} {u : Q c ≡ S e} {v : R d ≡ S f}
+  {a' : T a} {b' : T b}
   (k' : PathP (λ i → P (k i)) (F a a') (G b b'))
-  (H : Hexagon k (cong rfF l) (cong rfG r) u v z)
+  (H : Hexagon Q R S l r z k u v)
   where
 
   private
-    l' = congP F (subst-filler SL l a')
-    r' = congP G (subst-filler SR r b')
-    u' = subst-filler P u (l' i1)
-    v' = subst-filler P v (r' i1)
+    l' = subst-filler T l a'
+    r' = subst-filler T r b'
+    u' = subst-filler P u (F c (l' i1))
+    v' = subst-filler P v (G d (r' i1))
 
-    fill : Σ[ z' ∈ _ ] HexagonP P H k' l' r' u' v' z'
+    bottom : (y : Y) → P (S y) → P (S y)
+    bottom _ x = x
+
+    fill : Σ[ z' ∈ _ ] HexagonP P {S = S} F G bottom H l' r' z' k' u' v'
     fill = fillMoorePathP _ k'
 
-  cohLayerP : PathP (λ i → P (z i))
-      (subst P u (F c (subst SL l a')))
-      (subst P v (G d (subst SR r b')))
+  cohLayerP : PathP (λ i → P (S (z i)))
+      (subst P u (F c (subst T l a')))
+      (subst P v (G d (subst T r b')))
   cohLayerP = fst fill
 
-  cohLayerP-filler : HexagonP P H k' l' r' u' v' cohLayerP
+  cohLayerP-filler : HexagonP P {S = S} F G bottom H l' r' cohLayerP k' u' v'
   cohLayerP-filler = snd fill
 ```

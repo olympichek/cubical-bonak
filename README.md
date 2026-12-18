@@ -40,11 +40,11 @@ A frame coherence pairs the preceding frame coherence with a layer coherence. A 
 
 We use [dependent Moore paths](Bonak/Lib/MoorePath.lagda.md) to represent the integer lengths in [Kolomatskaia’s construction](https://arxiv.org/pdf/2407.10891v2#page=6). For types `A` and `B`, a Moore path `ps : MoorePath n A B` consists of `n` composable paths of types. The type `MoorePathP ps a b` records a dependent path on each segment and the points where they meet. Agda infers the length from `ps`. This representation covers positive lengths and leaves concatenation and its laws outside the construction.
 
-The layer coherence uses a [hexagon](Bonak/Coherence/Hexagon.lagda.md) expressing the commutation of three face restrictions. A hexagon is a dependent Moore path of length two between edges. The intermediate edge belongs to both squares. A dependent hexagon uses the same two segments in the family of lifts. The middle edges and both squares pair definitionally.
+The layer coherence uses a [hexagon](Bonak/Coherence/Hexagon.lagda.md) expressing the commutation of three face restrictions. A hexagon is a dependent Moore path of length two between edges. The intermediate edge belongs to both squares. A dependent hexagon uses the same two segments in the family of lifts. The middle edges and both squares pair definitionally. The types `Hexagon` and `HexagonP` take three maps, three paths on which the maps act and three paths connecting their images.
 
 In `νSet`, set truncation fills the hexagon. In `νGpd`, the recursive proof `coh2-frame` supplies it. The endpoint of the lifted path is the layer coherence `cohLayerP`. The whole path `cohLayerP-filler` supplies the painting 2-coherence when the last face index is zero.
 
-Four restrictions give a [permutahedron](Bonak/Coherence/Permutahedron.lagda.md). It is a dependent Moore path of length three between hexagons, with two intermediate hexagons. Groupoid truncation makes the final hexagon type a proposition, so `isGroupoid→Permutahedron` can close the path at the prescribed end. At each label, `coh2LayerP` transports a painting hexagon along the three segments of this path. `ΠHexagonP` assembles the resulting hexagons into the layer 2-coherence.
+Four restrictions give a [permutahedron](Bonak/Coherence/Permutahedron.lagda.md). The type `Permutahedron` is a dependent Moore path of length three between hexagons. The restriction maps and the six lateral hexagons determine its three segments. Groupoid truncation makes the final hexagon type a proposition, so `isGroupoid→Permutahedron` can close the path at the prescribed end. At each label, `coh2LayerP` transports a painting hexagon along the three segments of this path. `ΠHexagonP` assembles the resulting hexagons into the layer 2-coherence.
 
 The six recursive steps correspond to the following proofs in Rocq and Agda.
 
@@ -52,10 +52,10 @@ The six recursive steps correspond to the following proofs in Rocq and Agda.
 |---|---|---|
 | coh-frame | [`eq_existT_curried`](https://github.com/artagnon/bonak/blob/dacf471a53454e365cc3f2be6dfb13060d20a14a/theories/Lib/SigT.v#L20) | definitional pairing |
 | coh-painting | [`eq_existT_curried_dep`](https://github.com/artagnon/bonak/blob/dacf471a53454e365cc3f2be6dfb13060d20a14a/theories/Lib/SigT.v#L35) | definitional pairing |
-| coh-layer | [`rew_cohLayer_hex`](https://github.com/artagnon/bonak/blob/dacf471a53454e365cc3f2be6dfb13060d20a14a/theories/%CE%BDSet/Lemmas.v#L128) | [`cohLayerP`](Bonak/Coherence/Hexagon.lagda.md?plain=1#L158) |
+| coh-layer | [`rew_cohLayer_hex`](https://github.com/artagnon/bonak/blob/dacf471a53454e365cc3f2be6dfb13060d20a14a/theories/%CE%BDSet/Lemmas.v#L128) | [`cohLayerP`](Bonak/Coherence/Hexagon.lagda.md?plain=1#L203) |
 | coh2-frame | [`eq_existT_curried_hex`](https://github.com/artagnon/bonak/blob/dacf471a53454e365cc3f2be6dfb13060d20a14a/theories/%CE%BDGpd/Lemmas.v#L12) | definitional pairing |
 | coh2-painting | [`eq_existT_curried_hex_dep`](https://github.com/artagnon/bonak/blob/dacf471a53454e365cc3f2be6dfb13060d20a14a/theories/%CE%BDGpd/Lemmas.v#L45) | definitional pairing |
-| coh2-layer | [`rew_coh2Layer_perm4`](https://github.com/artagnon/bonak/blob/dacf471a53454e365cc3f2be6dfb13060d20a14a/theories/%CE%BDGpd/Lemmas.v#L203) | [`coh2LayerP`](Bonak/Coherence/Permutahedron.lagda.md?plain=1#L152) |
+| coh2-layer | [`rew_coh2Layer_perm4`](https://github.com/artagnon/bonak/blob/dacf471a53454e365cc3f2be6dfb13060d20a14a/theories/%CE%BDGpd/Lemmas.v#L203) | [`coh2LayerP`](Bonak/Coherence/Permutahedron.lagda.md?plain=1#L157) |
 
 ### Agda features
 

@@ -163,17 +163,20 @@ coh-frame (p +1) k D E₁ E₂ q Hq r Hr ε ω (d , l) = λ i →
   coh-layer p k D E₁ E₂ q Hq r Hr ε ω d l i
 ```
 
-The expected path at each label `θ` determines the frame edges of the hexagon. The use of `funExtP` gives `cohLayerP` this expected type before the path is evaluated.
+At each label `θ` the three maps are the restrictions along `q`, `r` and face zero. With these maps fixed, the expected path determines the edges of the hexagon.
 
 ```agda
 coh-layer p k nil E₁ E₂ q Hq r Hr ε ω d l = λ _ → tt
 coh-layer p k (D ∷ E₁) E₂ E₃ q Hq r Hr ε ω d l = funExtP λ θ →
   cohLayerP
     {P = λ x → Dom (painting p k D E₁ x)}
+    {S = restr-frame p k D E₁ 0 tt θ}
     {F = restr-painting p k D E₁ E₂ q Hq ε}
     {G = restr-painting p k D E₁ E₂ r (Hr ↕ Hq) ω}
     (coh-painting p k D E₁ E₂ E₃ q Hq r Hr ε ω _ (l θ))
-    (isSet→Hexagon (isSetDom (frame p k D)))
+    (isSet→Hexagon
+       {Q = restr-frame p k D E₁ q Hq ε} {R = restr-frame p k D E₁ r (Hr ↕ Hq) ω}
+       {S = restr-frame p k D E₁ 0 tt θ} (isSetDom (frame p k D)))
 ```
 
 The painting coherence has two cases. At `r = 0` both sides reduce to the same restricted painting, transported on one side, and the coherence is the filler of the transport in `restr-layer`. For positive `q` and `r`, the proof pairs the layer coherence with the painting coherence at the next layer. The pair lies over the frame coherence because the corresponding clause of `coh-frame` unfolds to a pair with the same first component.
