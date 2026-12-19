@@ -17,9 +17,13 @@ To fill the hexagon we give a diagonal `m` from `c` to `d` and a square on each 
 
 The maps `Q`, `R`, `S` send the paths `l`, `r`, `z` from `Y` into `X`, respectively. The diagrams use the source labels for the images. For instance, the left edge goes from `Q a` to `R b`, and the right edge is `cong S z`. The connecting edges `k`, `u`, `v` already lie in `X`.
 
-Read the squares from left to right. In the first square each vertical slice is a path `s₁ i : Q (l i) ≡ R (r i)`. In the second it is a path `s₂ i : u i ≡ v i`. At the shared edge, `s₁ i1` and `s₂ i0` are both `m : Q c ≡ R d` by definition.
+## Two ways to read the rectangle
 
-Together `s₁` and `s₂` form a dependent Moore path of length two from `k` to `cong S z`. The pattern `hexagon s₁ m s₂` follows the path in order. The underlying dependent pair stores `m` first because the types of both squares depend on it.
+[Kolomatskaia’s formula for $P_3$](https://arxiv.org/pdf/2407.10891v2#page=7) reads the rectangle from top to bottom as a unit path of horizontal rows. Each row is a [Moore path of length two](https://arxiv.org/pdf/2407.10891v2#page=6). Its midpoint traces the diagonal `m` as the row moves down.
+
+We read the rectangle from left to right as a [dependent Moore path](/Bonak/Lib/MoorePath.lagda.md) of length two from `k` to `cong S z`. The vertical slices are `s₁ i : Q (l i) ≡ R (r i)` and `s₂ i : u i ≡ v i`. Both `s₁ i1` and `s₂ i0` reduce to `m : Q c ≡ R d`.
+
+In `hexagon s₁ m s₂`, the row at height `t` consists of `λ i → s₁ i t` and `λ i → s₂ i t` with junction `m t`. With unit paths and dependent pairs, switching to rows and back recovers the original filling by the η-laws.
 
 ```agda
 pattern hexagon s₁ m s₂ = m , s₁ , s₂

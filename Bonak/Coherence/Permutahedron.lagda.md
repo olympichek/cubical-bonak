@@ -28,6 +28,12 @@ Aligning corresponding vertices gives three stacked prisms, one for each of `p�
 
 [Open the interactive permutahedron][interactive-diagram] to follow the two routes around a face, inspect the restriction maps and highlight the intermediate sections.
 
+### Reading the cube
+
+[Kolomatskaia’s formula for $P_4$](https://arxiv.org/pdf/2407.10891v2#page=9) nests paths of lengths 1, 2 and 3, from outermost to innermost. Each point of the top rectangle traces a length-three path down the cube. Together, the first junctions form `B₁` and the second junctions form `B₂`.
+
+Here the nesting order is 3, 2, 1. The outer path runs from `B₀` to `B₃` through `B₁` and `B₂`. Each section is a [hexagon](/Bonak/Coherence/Hexagon.lagda.md#two-ways-to-read-the-rectangle), represented by a length-two path of unit paths.
+
 ### Reversing four restrictions
 
 Each step down moves `w` one place to the left and preserves the relative order of the other three restrictions. To reverse all four, we also need to reverse `qrs` within a hexagon. We can do this at either end of the stack.

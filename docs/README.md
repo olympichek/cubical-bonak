@@ -8,7 +8,7 @@ Each `.lagda.md` file follows a construction through its definitions and proofs.
 
 Start links to repository files at the repository root, as in `/Bonak/Coherence/Hexagon.lagda.md` and `/docs/figures/hexagon.svg`. GitHub resolves these paths on the current branch. The build converts them to links relative to the rendered page so the site also works under a URL prefix and offline.
 
-Write Agda identifiers in backticks. The site links each name to the declaration that the checked code on the same page identifies. A qualified use such as `Layer.coh2LayerP` also supplies a target for the short name `coh2LayerP`. A link to a line of a source file, such as ``[`cohLayerP`](/Bonak/Coherence/Hexagon.lagda.md?plain=1#L207)``, becomes a link to the declaration on that line, and must be updated when the line moves. Mathematical notation uses LaTeX between single dollar signs, which Pandoc renders as MathML.
+Write Agda identifiers in backticks. The site links each name to the declaration that the checked code on the same page identifies. A qualified use such as `Layer.coh2LayerP` also supplies a target for the short name `coh2LayerP`. A link to a line of a source file, such as ``[`cohLayerP`](/Bonak/Coherence/Hexagon.lagda.md?plain=1#L211)``, becomes a link to the declaration on that line, and must be updated when the line moves. Mathematical notation uses LaTeX between single dollar signs, which Pandoc renders as MathML.
 
 ## Interactive diagram
 

@@ -49,7 +49,7 @@ SemiSimplicial5 : Set₁
 SemiSimplicial5 = Simplicial.PreAt 5
 ```
 
-In the ν-set tower, [`isSet→Hexagon`](/Bonak/Coherence/Hexagon.lagda.md?plain=1#L43) fills the hexagon using the proof that the frame is a set. For `Simplicial.PreAt 5`, this leaves a term of the form `isSetDom A x x refl refl i j`, where `A` is the variable set of augmentations. Agda cannot reduce this term to `x`. The two expressions then occur as indices of the vertex family, so the type obtained by simplifying constant transports and compositions alone fails to typecheck.
+In the ν-set tower, [`isSet→Hexagon`](/Bonak/Coherence/Hexagon.lagda.md?plain=1#L47) fills the hexagon using the proof that the frame is a set. For `Simplicial.PreAt 5`, this leaves a term of the form `isSetDom A x x refl refl i j`, where `A` is the variable set of augmentations. Agda cannot reduce this term to `x`. The two expressions then occur as indices of the vertex family, so the type obtained by simplifying constant transports and compositions alone fails to typecheck.
 
 In the ν-groupoid tower, [`coh2-frame`](/Bonak/νGpd.lagda.md?plain=1#L111) constructs the hexagon explicitly. Here `SemiSimplicial5` computes fully after regularisation. The [`regularise` macro](/Bonak/Examples/Regularise.lagda.md) removes every transport and homogeneous composition from the raw normal form, and Agda checks the resulting type in `Set₁`.
 
