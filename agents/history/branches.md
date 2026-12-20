@@ -23,7 +23,7 @@ move, and a local experiment may be absent from another clone.
   cost of writing interfaces.
 - `unindexed-prefix` at `25e0a91` removed the length index from the set
   tower. See `NOREWRITE-REPORT.md` there. The later
-  [prefix design](../design/prefixes.md) retains a constructor index.
+  [prefix design](../design/prefixes.md) retains a length index.
 - `display-internalization` at `12e4672` explores how to express the
   statement of higher coherence internally. Start with
   `probes/CohStep.agda` at that revision.

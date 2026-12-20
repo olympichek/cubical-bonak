@@ -1,7 +1,7 @@
 # Why the prefix length is independent of the frame indices
 
-Store the filler families in an indexed prefix `D : Pre n`.
-Let Agda infer `n` from `D`. The two frame indices `p` and `k` describe
+Both towers compute `Pre n` by recursion on the length `n`.
+Agda infers `n` from `D : Pre n`. The frame indices `p` and `k` describe
 how much of a frame is already built and how much remains.
 
 The crucial test is the recursive clause for a painting. It consumes a
@@ -19,17 +19,21 @@ reduce to the same term with `p`, `k` and `D` still variable.
 ## Termination and dimension
 
 The prefix stores only fillers. Frames, layers and paintings are
-computed from the prefix in one mutual block. Removing a filler
-matches `D ∷ E` and exposes the smaller `D`. Within one prefix, frame
+computed from the prefix in one mutual block. At length zero the
+prefix is `Unit*`. At successor length it is a
+[`Snoc` record](../../Bonak/Lib/Prelude.lagda.md#extending-a-prefix).
+A layer matches on the implicit length. Projecting `D .pre` removes
+the last filler `D .fil` even for variable `D`. Within one prefix, frame
 recursion decreases `p` and painting recursion decreases `k`.
 Some calls in signatures increase indices by a bounded amount. The
 [set tower](../../Bonak/νSet.lagda.md) uses termination depth 2 and
 the [groupoid tower](../../Bonak/νGpd.lagda.md) uses 3.
 
-The internal operations accept any `D : Pre n`. The public construction
-starts a full frame at `p = n` and `k = 0`. Changing the split preserves
-the dimension, and taking a face removes one filler and lowers the
-dimension by one.
+Pass a single extended prefix to each restriction or coherence. For
+example, `coh2-frame` takes `D : Pre (n +3)` and ends over
+`D .pre .pre .pre`. The public construction starts a full frame
+at `p = n` and `k = 0`. Changing the split preserves the dimension, and
+taking a face removes one filler and lowers the dimension by one.
 
 ## Why keep both Pre and PreAt?
 

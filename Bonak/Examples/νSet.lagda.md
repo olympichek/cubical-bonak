@@ -24,7 +24,7 @@ SemiCubical = Cubes.νSets
 
 ## Finite prefixes
 
-The number in each name counts filler families, starting with the augmentation. Each step of [`PreAt`](/Bonak/νSet.lagda.md?plain=1#L211) adds a family of sets indexed by boundaries built from the preceding families. Read the outer chain of `Σ`s from the inside out, starting with the empty prefix `Unit*`. At each step, `D` is the prefix built so far.
+The number in each name counts filler families, starting with the augmentation. Each step of [`PreAt`](/Bonak/νSet.lagda.md?plain=1#L213) adds a family of sets indexed by boundaries built from the preceding families. Read the outer chain of `Σ`s from the inside out, starting with the empty prefix `Unit*`. At each step, `D` is the prefix built so far.
 
 To reproduce the output in [Agda mode](https://agda.readthedocs.io/en/v2.9.0/tools/emacs-mode.html#global-commands), load this file with `C-c C-l`, press `C-c C-n` and enter the name above the output, including the prime where shown.
 

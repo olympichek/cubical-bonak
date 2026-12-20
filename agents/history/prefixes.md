@@ -27,13 +27,19 @@ indexed constructor. The [depth experiment][depth] also explains why an
 initial rejection with a shallow depth did not settle the question.
 Some calls in signatures increase an index by a bounded amount.
 
-The [independent-length change][length] separates the last two jobs.
-Changing the split keeps `D` literally unchanged. Removing a filler
-matches `D ∷ E` and exposes the smaller `D`. The current
+The [independent-length change][length] separated the last two jobs.
+It kept `D` fixed when changing the split and used an indexed datatype
+to expose the smaller prefix by matching on `D ∷ E`.
+
+The towers now compute `Pre` by recursion on the independent length
+and store each extension in a `Snoc` record. The public construction
+determines which combinations of indices are used. The
 [set tower](../../Bonak/νSet.lagda.md) uses termination depth 2 and the
 [groupoid tower](../../Bonak/νGpd.lagda.md) uses 3. Neither tower imports
-the rewrite rules. The internal signatures now accept more combinations
-of indices, so the public construction determines the intended ones.
+the rewrite rules.
+
+Passing one extended prefix limits the argument relationships Agda
+tracks when completing the termination graph of the groupoid tower.
 
 ## Finite prefixes
 
@@ -53,12 +59,11 @@ is the more precise test. In the first case Agda must transport a
 `Prop` argument while generating clauses for an indexed family.
 
 A December 2026 trial with `Prop` bounds succeeded on an earlier tower
-whose prefix was computed by recursion. The current prefix is an
-indexed data type again. [LeProp](../../Bonak/Lib/LeProp.lagda.md)
-uses a recursive `Set`-valued bound and marks proof arguments irrelevant.
-This gives conversion at irrelevant argument positions. A new trial
-should exercise the indexed match and both towers before drawing a
-conclusion from the flag test.
+whose prefix was computed by recursion. The independent-length change
+then introduced indexed matches, which the recursive `Snoc` version
+avoids. [LeProp](../../Bonak/Lib/LeProp.lagda.md) uses a recursive
+`Set`-valued bound and marks proof arguments irrelevant. This gives
+conversion at irrelevant argument positions.
 
 See also the [dimension experiments](dimension-column.md) and the
 [original storage proposal](fillers-only-design.md).

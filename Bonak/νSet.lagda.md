@@ -8,7 +8,7 @@ A prefix stores only filler families. The types of frames, layers and paintings,
 
 A frame at `p` and `k` collects the first `p` layers of a frame of dimension $p + k$. A painting supplies the remaining `k` layers and the final filler. Extending the frame by one layer changes the split from `p`, `k +1` to `p +1`, `k` and keeps the prefix fixed.
 
-The internal operations take a prefix `D : Pre n` for any length `n`. Agda infers `n` from `D` independently of `p` and `k`, so both splits use the same prefix without any arithmetic conversions. The tower starts each full frame at `p = n` and `k = 0`. Taking a face removes one filler and lowers the dimension by one, preserving the agreement between length and dimension.
+Frames, layers and paintings take a prefix `D : Pre n` for any length `n`. Agda infers `n` from `D` independently of `p` and `k`, so both splits use the same prefix without any arithmetic conversions. The tower starts each full frame at `p = n` and `k = 0`. Taking a face removes one filler and lowers the dimension by one, preserving the agreement between length and dimension.
 
 Bounds on face indices are relative, as in `q ≤ k` and `r ≤ q`. Since `suc q ≤ suc k` reduces to `q ≤ k`, a proof of a bound passes to the next level unchanged.
 
@@ -16,7 +16,7 @@ The coherences of layers and paintings are dependent paths over the frame cohere
 
 ### Termination
 
-Frames recurse on `p`, paintings on `k`, and layers remove the last filler of a nonempty prefix. The implicit length index exposes this decrease to the termination checker. A restriction takes the prefix of its result and one more filler, and a coherence takes two more fillers. Their types refer to frames over longer prefixes, so the checker must account for bounded increases in length. The block checks at `--termination-depth=2`.
+Frames recurse on `p`, paintings on `k`, and layers remove the last filler of a nonempty prefix. The implicit length index exposes this decrease to the termination checker. Each restriction takes a single prefix of length `n +1`, and each coherence takes one of length `n +2`. The termination checker must account for these bounded increases in length. The block checks at `--termination-depth=2`.
 
 ```agda
 {-# OPTIONS --no-require-unique-meta-solutions --termination-depth=2 #-}
@@ -33,15 +33,22 @@ HSet₀ = HSet lzero
 
 ## Signatures
 
-The constructor `D ∷ E` extends `D` by a filler `E : Fil D`. Internally, a filler gives a family over the full frames at every `p`, so a painting with no remaining layers can apply it directly.
+The empty prefix `nil` has type `Unit*`. A prefix of length `suc n` is a [`Snoc`](/Bonak/Lib/Prelude.lagda.md#extending-a-prefix) record containing a prefix `D : Pre n` and a filler `E : Fil D`. We write this extension as `D ∷ E`. Its projections recover `D` and `E` by definition. Internally, a filler gives a family over the full frames at every `p`, so a painting with no remaining layers can apply it directly.
 
 ```agda
-data Pre : ℕ → Set₁
+open Snoc public
+
+Pre : ℕ → Set₁
 Fil : {n : ℕ} → Pre n → Set₁
 
-data Pre where
-  nil : Pre 0
-  _∷_ : {n : ℕ} (D : Pre n) → Fil D → Pre (suc n)
+Pre zero = Unit*
+Pre (suc n) = Snoc (Pre n) (Fil {n})
+
+nil : Pre 0
+nil = tt*
+
+_∷_ : {n : ℕ} (D : Pre n) → Fil D → Pre (suc n)
+D ∷ E = snoc D E
 
 frame : {n : ℕ} (p k : ℕ) (D : Pre n) → HSet₀
 Fil D = (p : ℕ) → Dom (frame p 0 D) → HSet₀
@@ -57,68 +64,61 @@ painting : {n : ℕ} (p k : ℕ) (D : Pre n) (E : Fil D)
            (d : Dom (frame p k D)) → HSet₀
 ```
 
-Restriction to face `q ≤ k` at label `ε` takes a frame over `D ∷ E₁` to one over `D`. For paintings, `E` supplies the source filler and `E₁` supplies the target filler.
+Restriction to face `q ≤ k` at label `ε` takes a frame over `D` to one over `D .pre`. For paintings, `E` supplies the source filler and `D .fil` supplies the target filler.
 
 ```agda
-restr-frame : {n : ℕ} (p k : ℕ)
-              (D : Pre n) (E₁ : Fil D)
+restr-frame : {n : ℕ} (p k : ℕ) (D : Pre (n +1))
               (q : ℕ) .(Hq : q ≤ k) (ε : arity)
-              (d : Dom (frame p (k +1) (D ∷ E₁)))
-              → Dom (frame p k D)
+              (d : Dom (frame p (k +1) D))
+              → Dom (frame p k (D .pre))
 
-restr-layer : {n : ℕ} (p k : ℕ)
-              (D : Pre n) (E₁ : Fil D)
+restr-layer : {n : ℕ} (p k : ℕ) (D : Pre (n +1))
               (q : ℕ) .(Hq : q ≤ k) (ε : arity)
-              (d : Dom (frame p (k +2) (D ∷ E₁)))
-              (l : Dom (layer p (k +1) (D ∷ E₁) d))
-              → Dom (layer p k D
-                       (restr-frame p (k +1) D E₁ (q +1) Hq ε d))
+              (d : Dom (frame p (k +2) D))
+              (l : Dom (layer p (k +1) D d))
+              → Dom (layer p k (D .pre)
+                        (restr-frame p (k +1) D (q +1) Hq ε d))
 
-restr-painting : {n : ℕ} (p k : ℕ)
-                 (D : Pre n) (E₁ : Fil D) (E : Fil (D ∷ E₁))
+restr-painting : {n : ℕ} (p k : ℕ) (D : Pre (n +1)) (E : Fil D)
                  (q : ℕ) .(Hq : q ≤ k) (ε : arity)
-                 (d : Dom (frame p (k +1) (D ∷ E₁)))
-                 (c : Dom (painting p (k +1) (D ∷ E₁) E d))
-                 → Dom (painting p k D E₁
-                          (restr-frame p k D E₁ q Hq ε d))
+                 (d : Dom (frame p (k +1) D))
+                 (c : Dom (painting p (k +1) D E d))
+                 → Dom (painting p k (D .pre) (D .fil)
+                           (restr-frame p k D q Hq ε d))
 ```
 
-The three coherences state that the faces with indices `r ≤ q ≤ k` commute. Both orders take a point over `(D ∷ E₁) ∷ E₂` to one over `D`.
+The three coherences state that the faces with indices `r ≤ q ≤ k` commute. Both orders take a point over `D` to one over `D .pre .pre`.
 
 ```agda
-coh-frame : {n : ℕ} (p k : ℕ)
-            (D : Pre n) (E₁ : Fil D) (E₂ : Fil (D ∷ E₁))
+coh-frame : {n : ℕ} (p k : ℕ) (D : Pre (n +2))
             (q : ℕ) .(Hq : q ≤ k) (r : ℕ) .(Hr : r ≤ q) (ε ω : arity)
-            (d : Dom (frame p (k +2) ((D ∷ E₁) ∷ E₂)))
-            → restr-frame p k D E₁ q Hq ε
-                (restr-frame p (k +1) (D ∷ E₁) E₂ r (Hr ↕ ↑ Hq) ω d)
-              ≡ restr-frame p k D E₁ r (Hr ↕ Hq) ω
-                  (restr-frame p (k +1) (D ∷ E₁) E₂ (q +1) Hq ε d)
+            (d : Dom (frame p (k +2) D))
+            → restr-frame p k (D .pre) q Hq ε
+                (restr-frame p (k +1) D r (Hr ↕ ↑ Hq) ω d)
+              ≡ restr-frame p k (D .pre) r (Hr ↕ Hq) ω
+                  (restr-frame p (k +1) D (q +1) Hq ε d)
 
-coh-layer : {n : ℕ} (p k : ℕ)
-            (D : Pre n) (E₁ : Fil D) (E₂ : Fil (D ∷ E₁))
+coh-layer : {n : ℕ} (p k : ℕ) (D : Pre (n +2))
             (q : ℕ) .(Hq : q ≤ k) (r : ℕ) .(Hr : r ≤ q) (ε ω : arity)
-            (d : Dom (frame p (k +3) ((D ∷ E₁) ∷ E₂)))
-            (l : Dom (layer p (k +2) ((D ∷ E₁) ∷ E₂) d))
-            → PathP (λ i → Dom (layer p k D
-                       (coh-frame p (k +1) D E₁ E₂ (q +1) Hq (r +1) Hr ε ω d i)))
-                (restr-layer p k D E₁ q Hq ε _
-                   (restr-layer p (k +1) (D ∷ E₁) E₂ r (Hr ↕ ↑ Hq) ω d l))
-                (restr-layer p k D E₁ r (Hr ↕ Hq) ω _
-                   (restr-layer p (k +1) (D ∷ E₁) E₂ (q +1) Hq ε d l))
+            (d : Dom (frame p (k +3) D))
+            (l : Dom (layer p (k +2) D d))
+            → PathP (λ i → Dom (layer p k (D .pre .pre)
+                       (coh-frame p (k +1) D (q +1) Hq (r +1) Hr ε ω d i)))
+                (restr-layer p k (D .pre) q Hq ε _
+                   (restr-layer p (k +1) D r (Hr ↕ ↑ Hq) ω d l))
+                (restr-layer p k (D .pre) r (Hr ↕ Hq) ω _
+                   (restr-layer p (k +1) D (q +1) Hq ε d l))
 
-coh-painting : {n : ℕ} (p k : ℕ)
-               (D : Pre n) (E₁ : Fil D) (E₂ : Fil (D ∷ E₁))
-               (E : Fil ((D ∷ E₁) ∷ E₂))
+coh-painting : {n : ℕ} (p k : ℕ) (D : Pre (n +2)) (E : Fil D)
                (q : ℕ) .(Hq : q ≤ k) (r : ℕ) .(Hr : r ≤ q) (ε ω : arity)
-               (d : Dom (frame p (k +2) ((D ∷ E₁) ∷ E₂)))
-               (c : Dom (painting p (k +2) ((D ∷ E₁) ∷ E₂) E d))
-               → PathP (λ i → Dom (painting p k D E₁
-                          (coh-frame p k D E₁ E₂ q Hq r Hr ε ω d i)))
-                   (restr-painting p k D E₁ E₂ q Hq ε _
-                      (restr-painting p (k +1) (D ∷ E₁) E₂ E r (Hr ↕ ↑ Hq) ω d c))
-                   (restr-painting p k D E₁ E₂ r (Hr ↕ Hq) ω _
-                      (restr-painting p (k +1) (D ∷ E₁) E₂ E (q +1) Hq ε d c))
+               (d : Dom (frame p (k +2) D))
+               (c : Dom (painting p (k +2) D E d))
+               → PathP (λ i → Dom (painting p k (D .pre .pre) (D .pre .fil)
+                          (coh-frame p k D q Hq r Hr ε ω d i)))
+                   (restr-painting p k (D .pre) (D .fil) q Hq ε _
+                      (restr-painting p (k +1) D E r (Hr ↕ ↑ Hq) ω d c))
+                   (restr-painting p k (D .pre) (D .fil) r (Hr ↕ Hq) ω _
+                      (restr-painting p (k +1) D E (q +1) Hq ε d c))
 ```
 
 ## Definitions
@@ -129,68 +129,70 @@ frame (p +1) k D =
   hΣ (frame p (k +1) D) (layer p k D)
 ```
 
-Over `D ∷ E`, a layer gives a painting of face zero for each label. Restricting a painting to that face returns `l ε` even for variable `p` and `k`. The internal definition also covers the empty prefix by taking the layer to be terminal. This case lies outside the tower, since a layer requires at least one dimension.
+At a successor length, the fields `D .pre` and `D .fil` are available even when `D` is a variable. A layer gives a painting of face zero for each label. Restricting a painting to that face returns `l ε` even for variable `p` and `k`. The internal definition also covers the empty prefix by taking the layer to be terminal. This case lies outside the tower, since a layer requires at least one dimension.
 
 ```agda
-layer p k nil d = hunit
-layer p k (D ∷ E) d =
-  hΠ arity (λ ε → painting p k D E (restr-frame p k D E 0 tt ε d))
+layer {zero} p k _ d = hunit
+layer {suc n} p k D d =
+  hΠ arity (λ ε → painting p k (D .pre) (D .fil) (restr-frame p k D 0 tt ε d))
 
 painting p zero D E d = E p d
 painting p (k +1) D E d =
   hΣ (layer p k D d) (λ l → painting (p +1) k D E (d , l))
 
-restr-frame zero k D E₁ q Hq ε d = tt
-restr-frame (p +1) k D E₁ q Hq ε (d , l) =
-  restr-frame p (k +1) D E₁ (q +1) Hq ε d ,
-  restr-layer p k D E₁ q Hq ε d l
+restr-frame zero k D q Hq ε d = tt
+restr-frame (p +1) k D q Hq ε (d , l) =
+  restr-frame p (k +1) D (q +1) Hq ε d ,
+  restr-layer p k D q Hq ε d l
 
-restr-layer p k nil E₁ q Hq ε d l = tt
-restr-layer p k (D ∷ E₁) E₂ q Hq ε d l ω =
-  subst (λ x → Dom (painting p k D E₁ x))
-    (coh-frame p k D E₁ E₂ q Hq 0 tt ε ω d)
-    (restr-painting p k D E₁ E₂ q Hq ε _ (l ω))
+restr-layer {zero} p k _ q Hq ε d l = tt
+restr-layer {suc n} p k D₂ q Hq ε d l ω =
+  subst (λ x → Dom (painting p k (D₂ .pre .pre) (D₂ .pre .fil) x))
+    (coh-frame p k D₂ q Hq 0 tt ε ω d)
+    (restr-painting p k (D₂ .pre) (D₂ .fil) q Hq ε _ (l ω))
 
-restr-painting p k D E₁ _ zero _ ε _ (l , _) = l ε
-restr-painting p zero D E₁ E (q +1) ()
-restr-painting p (k +1) D E₁ E (q +1) Hq ε d (l , c) =
-  restr-layer p k D E₁ q Hq ε d l ,
-  restr-painting (p +1) k D E₁ E q Hq ε (d , l) c
+restr-painting p k D _ zero _ ε _ (l , _) = l ε
+restr-painting p zero D E (q +1) ()
+restr-painting p (k +1) D E (q +1) Hq ε d (l , c) =
+  restr-layer p k D q Hq ε d l ,
+  restr-painting (p +1) k D E q Hq ε (d , l) c
 
-coh-frame zero k D E₁ E₂ q Hq r Hr ε ω d = refl
-coh-frame (p +1) k D E₁ E₂ q Hq r Hr ε ω (d , l) = λ i →
-  coh-frame p (k +1) D E₁ E₂ (q +1) Hq (r +1) Hr ε ω d i ,
-  coh-layer p k D E₁ E₂ q Hq r Hr ε ω d l i
+coh-frame zero k D q Hq r Hr ε ω d = refl
+coh-frame (p +1) k D q Hq r Hr ε ω (d , l) = λ i →
+  coh-frame p (k +1) D (q +1) Hq (r +1) Hr ε ω d i ,
+  coh-layer p k D q Hq r Hr ε ω d l i
 ```
 
 At each label `θ` the three maps are the restrictions along `q`, `r` and face zero. With these maps fixed, the expected path determines the edges of the hexagon.
 
 ```agda
-coh-layer p k nil E₁ E₂ q Hq r Hr ε ω d l = λ _ → tt
-coh-layer p k (D ∷ E₁) E₂ E₃ q Hq r Hr ε ω d l = funExtP λ θ →
+coh-layer {zero} p k _ q Hq r Hr ε ω d l = λ _ → tt
+coh-layer {suc n} p k D₃ q Hq r Hr ε ω d l = funExtP λ θ →
   cohLayerP
-    {P = λ x → Dom (painting p k D E₁ x)}
-    {S = restr-frame p k D E₁ 0 tt θ}
-    {F = restr-painting p k D E₁ E₂ q Hq ε}
-    {G = restr-painting p k D E₁ E₂ r (Hr ↕ Hq) ω}
-    (coh-painting p k D E₁ E₂ E₃ q Hq r Hr ε ω _ (l θ))
+    {P = λ x → Dom (painting p k (D₃ .pre .pre .pre) (D₃ .pre .pre .fil) x)}
+    {S = restr-frame p k (D₃ .pre .pre) 0 tt θ}
+    {F = restr-painting p k (D₃ .pre .pre) (D₃ .pre .fil) q Hq ε}
+    {G = restr-painting p k (D₃ .pre .pre) (D₃ .pre .fil) r (Hr ↕ Hq) ω}
+    (coh-painting p k (D₃ .pre) (D₃ .fil) q Hq r Hr ε ω _ (l θ))
     (isSet→Hexagon
-       {Q = restr-frame p k D E₁ q Hq ε} {R = restr-frame p k D E₁ r (Hr ↕ Hq) ω}
-       {S = restr-frame p k D E₁ 0 tt θ} (isSetDom (frame p k D)))
+       {Q = restr-frame p k (D₃ .pre .pre) q Hq ε}
+       {R = restr-frame p k (D₃ .pre .pre) r (Hr ↕ Hq) ω}
+       {S = restr-frame p k (D₃ .pre .pre) 0 tt θ}
+       (isSetDom (frame p k (D₃ .pre .pre .pre))))
 ```
 
 The painting coherence has two cases. At `r = 0` both sides reduce to the same restricted painting, transported on one side, and the coherence is the filler of the transport in `restr-layer`. For positive `q` and `r`, the proof pairs the layer coherence with the painting coherence at the next layer. The pair lies over the frame coherence because the corresponding clause of `coh-frame` unfolds to a pair with the same first component.
 
 ```agda
-coh-painting p k D E₁ E₂ E q Hq zero Hr ε ω d (l , c) =
-  subst-filler (λ x → Dom (painting p k D E₁ x))
-    (coh-frame p k D E₁ E₂ q Hq 0 tt ε ω d)
-    (restr-painting p k D E₁ E₂ q Hq ε _ (l ω))
-coh-painting p k D E₁ E₂ E zero Hq (r +1) ()
-coh-painting p zero D E₁ E₂ E (q +1) ()
-coh-painting p (k +1) D E₁ E₂ E (q +1) Hq (r +1) Hr ε ω d (l , c) = λ i →
-  coh-layer p k D E₁ E₂ q Hq r Hr ε ω d l i ,
-  coh-painting (p +1) k D E₁ E₂ E q Hq r Hr ε ω (d , l) c i
+coh-painting p k D₂ E q Hq zero Hr ε ω d (l , c) =
+  subst-filler (λ x → Dom (painting p k (D₂ .pre .pre) (D₂ .pre .fil) x))
+    (coh-frame p k D₂ q Hq 0 tt ε ω d)
+    (restr-painting p k (D₂ .pre) (D₂ .fil) q Hq ε _ (l ω))
+coh-painting p k D₂ E zero Hq (r +1) ()
+coh-painting p zero D₂ E (q +1) ()
+coh-painting p (k +1) D₂ E (q +1) Hq (r +1) Hr ε ω d (l , c) = λ i →
+  coh-layer p k D₂ q Hq r Hr ε ω d l i ,
+  coh-painting (p +1) k D₂ E q Hq r Hr ε ω (d , l) c i
 ```
 
 ## The tower

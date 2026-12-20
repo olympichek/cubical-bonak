@@ -120,6 +120,19 @@ record Unit* {ℓ} : Set ℓ where
   constructor tt*
 ```
 
+## Extending a prefix
+
+`Snoc A B` pairs a prefix `pre : A` with its last filler `fil : B pre`. With record η disabled, Agda does not automatically expand an unknown prefix into a pair of projections.
+
+```agda
+record Snoc (A : Set₁) (B : A → Set₁) : Set₁ where
+  no-eta-equality; pattern
+  constructor snoc
+  field
+    pre : A
+    fil : B pre
+```
+
 ## Composition
 
 `fill′` extends the initial value `u0` along the family `A`, agreeing with `u` on the specified faces. At `i1` it computes to `comp′ A u u0`. The homogeneous filler `hfill` uses `hcomp′` in a fixed type.
