@@ -41,6 +41,12 @@ the rewrite rules.
 Passing one extended prefix limits the argument relationships Agda
 tracks when completing the termination graph of the groupoid tower.
 
+Both towers define the painting coherence before the layer coherence.
+The signatures are already in scope, so checking the painting clauses
+does not require traversing the layer body during the occurs check.
+This matters most for `coh2-painting` and `coh2-layer` in the groupoid
+tower.
+
 ## Finite prefixes
 
 The [finite prefix experiment][finite] used nested dependent pairs and
