@@ -130,6 +130,16 @@
   const shapeButtons = host.querySelectorAll("[data-shape]");
   const choices = [...items.keys()];
 
+  // The bounding sphere fits at every rotation. Leave room for the
+  // highlighted vertices and a small gap at the edge of the scene.
+  const {width, height} = scene.viewBox.baseVal;
+  const availableRadius = Math.min(width, height)/2 - 12;
+  function fitScale(shape) {
+    const radius = Math.max(...vertices.map(v => Math.hypot(...v[shape])));
+    return availableRadius/radius;
+  }
+  const maxScale = {permutahedron: fitScale("permutahedron"), prism: fitScale("prism")};
+
   // The leftmost restriction is outermost. Inserting a smaller face on
   // its left increments its index once. The fourth restriction is face zero.
   const arity = {q:"ε", r:"ω", s:"θ", w:"α"};
@@ -331,7 +341,7 @@
     const pressed = (btn,on) => btn.setAttribute("aria-pressed",String(on));
     shapeButtons.forEach(b => pressed(b,shape===b.dataset.shape));
 
-    const scale = .76*scaleInput.valueAsNumber;
+    const scale = maxScale[shape]*scaleInput.valueAsNumber/scaleInput.max;
     const points = vertices.map(vertex => {
       const [x,y,z] = vertex[shape];
       const depth = x*Math.sin(yaw) + y*Math.cos(yaw);
