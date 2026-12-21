@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="P₄ permutahedron">
+  <g stroke="#20211c" stroke-width="2.5" stroke-linejoin="round">
+    <polygon points="32,18.5 32,5 45.5,5 59,18.5 59,32 45.5,32" fill="#bc96ff"/>
+    <polygon points="18.5,32 5,32 5,18.5 18.5,5 32,5 32,18.5" fill="#e6db74"/>
+    <polygon points="59,32 59,45.5 45.5,59 32,59 32,45.5 45.5,32" fill="#fd971f"/>
+    <polygon points="32,59 18.5,59 5,45.5 5,32 18.5,32 32,45.5" fill="#ff568b"/>
+    <polygon points="45.5,32 32,45.5 18.5,32 32,18.5" fill="#66d9ef"/>
+  </g>
+</svg>

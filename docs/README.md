@@ -12,7 +12,7 @@ Write Agda identifiers in backticks. The site links each name to the declaration
 
 ## Interactive diagram
 
-The [four-face coherence page](/Bonak/Coherence/Permutahedron.lagda.md#the-boundary) uses the permutation coordinates of the [Bonak higher coherences viewer](https://github.com/olympichek/bonak-higher-cohs/tree/53a891d7f9532789501d19534990f5d0ba4b0763/permutahedron). The [interactive permutahedron](https://olympichek.github.io/cubical-bonak/permutahedron.html) has a dedicated page. Its links to Agda declarations are generated from the highlighted source at build time. The static diagram in the module links to the local viewer in the built site and to GitHub Pages on GitHub.
+The [four-face coherence page](/Bonak/Coherence/Permutahedron.lagda.md#the-boundary) uses the permutation coordinates of the [Bonak higher coherences viewer](https://github.com/olympichek/bonak-higher-cohs/tree/53a891d7f9532789501d19534990f5d0ba4b0763/permutahedron). The site icon adapts [that viewer’s favicon](https://github.com/olympichek/bonak-higher-cohs/blob/53a891d7f9532789501d19534990f5d0ba4b0763/permutahedron/favicon.svg) to the documentation palette. The [interactive permutahedron](https://olympichek.github.io/cubical-bonak/permutahedron.html) has a dedicated page. Its links to Agda declarations are generated from the highlighted source at build time. The static diagram in the module links to the local viewer in the built site and to GitHub Pages on GitHub.
 
 ## Local preview
 
