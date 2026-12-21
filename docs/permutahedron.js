@@ -450,6 +450,16 @@
   };
   boundary.onchange = showEdges.onchange = showVertices.onchange = draw;
   scaleInput.oninput = draw;
+  scene.addEventListener("wheel", event => {
+    const {deltaMode, deltaY} = event;
+    if (event.ctrlKey || event.metaKey || !deltaY) return;
+    event.preventDefault();
+    const unit = deltaMode===WheelEvent.DOM_DELTA_LINE ? 16 :
+                 deltaMode===WheelEvent.DOM_DELTA_PAGE ? scene.clientHeight : 1;
+    const scale = scaleInput.valueAsNumber;
+    scaleInput.valueAsNumber = scale - deltaY*unit/20;
+    if (scaleInput.valueAsNumber!==scale) draw();
+  }, {passive:false});
   showSections.onchange = () => {
     if (!showSections.checked && isIntermediate(selected)) choose("");
     else { describe(); draw(); }
