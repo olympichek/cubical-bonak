@@ -20,3 +20,7 @@ python3 docs/build.py
 ```
 
 Open `_build/html/index.html` to read it offline.
+
+## AI disclosure
+
+This project is developed with LLM assistance, under direction and review by the author.
