@@ -9,7 +9,7 @@ The [comparison with presheaves](/Bonak/Truncations/Presheaf/README.md) identifi
 The implementation draws on three lines of work.
 
 - Hugo Herbelin and Ramkumar Ramachandra’s [Bonak](https://github.com/artagnon/bonak) supplies the indexed construction and the decomposition of restriction coherences used in the Rocq proofs. See [*A Parametricity-Based Formalization of Semi-Simplicial and Semi-Cubical Sets*](https://arxiv.org/abs/2401.00512) and [*The Very Dependent Recursive Structure of Iterated Parametricity in Indexed Form*](https://arxiv.org/abs/2602.12689).
-- Following [Alice Laroche’s Agda port](https://github.com/alicelaroche/bonak-agda), the set and groupoid towers store only filler families and compute the rest of the structure by mutual recursion.
+- Following [Alice Laroche’s Agda port](https://github.com/alicelaroche/bonak-agda), the set and groupoid towers store only filler families and compute the rest of the structure by mutual recursion. Alice is also the author of the first proof of the equivalence between indexed ν-sets and presheaves.
 - Astra Kolomatskaia’s [*You Wouldn’t Permutahedron*](https://arxiv.org/abs/2407.10891) and [perm](https://github.com/FrozenWinters/perm) give the geometric description of higher coherences used here. See also [*Displayed Type Theory and Semi-Simplicial Types*](https://arxiv.org/abs/2311.18781) with Michael Shulman.
 
 ## The construction
@@ -36,6 +36,18 @@ The table compares the six steps of Bonak’s coherence decomposition. In Cubica
 | coh2-frame | [`eq_existT_curried_hex`](https://github.com/artagnon/bonak/blob/dacf471a53454e365cc3f2be6dfb13060d20a14a/theories/%CE%BDGpd/Lemmas.v#L12) | definitional pairing |
 | coh2-painting | [`eq_existT_curried_hex_dep`](https://github.com/artagnon/bonak/blob/dacf471a53454e365cc3f2be6dfb13060d20a14a/theories/%CE%BDGpd/Lemmas.v#L45) | definitional pairing |
 | coh2-layer | [`rew_coh2Layer_perm4`](https://github.com/artagnon/bonak/blob/dacf471a53454e365cc3f2be6dfb13060d20a14a/theories/%CE%BDGpd/Lemmas.v#L203) | [`coh2LayerP`](/Bonak/Truncations/Coherence/Permutahedron.lagda.md?plain=1#L179) |
+
+## Equivalence with presheaves
+
+For a set of face labels, the towers are equivalent to functors on a category of shapes. The [ν-semi-shape category](/Bonak/Truncations/Presheaf/Shape.lagda.md) has natural numbers as objects, and an arrow is a word of labels and kept positions. [`presheaf≃νSets`](/Bonak/Truncations/Presheaf/νSet.lagda.md) identifies presheaves of sets on this category with ν-sets. [`νGpds≃Pseudofunctor`](/Bonak/Truncations/Presheaf/νGpd.lagda.md) identifies ν-groupoids with pseudofunctors from its opposite, regarded as a locally discrete bicategory, to the [bicategory of 1-types](/Bonak/Lib/Bicategory.lagda.md#the-bicategory-of-1-types). The [presheaf guide](/Bonak/Truncations/Presheaf/README.md) shows the structure of the development.
+
+The proof passes through a [*presentation*](/Bonak/Truncations/Presheaf/Set/Presentation.lagda.md): a set of cells in each dimension, a face map for each position and label, and the exchange law for two faces. A presheaf restricts to a presentation along the words that insert one label. Every word is a composite of such insertions, so the presentation determines the presheaf.
+
+A ν-set also gives a presentation. Its cells are the paintings over the empty frame, its faces are their restrictions, and the exchange law is the coherence of two restrictions. The converse is proved one dimension at a time. A painting consists of a shell, formed by its remaining layers, and a filler. The [matching equivalence](/Bonak/Truncations/Presheaf/Set/Matching.lagda.md) identifies the shells over a partial frame with compatible tuples of faces. Stating this compatibility for the next dimension needs only the [last two levels](/Bonak/Truncations/Presheaf/Set/Window.lagda.md#a-two-level-window) of cells and the face maps between them.
+
+A family of sets over a set is equivalent to a set with a map to that base. Hence a [filler family](/Bonak/Truncations/Presheaf/Set/Window.lagda.md#classifying-a-new-filler-family) over the frames of the next dimension is equivalent to a set of cells with a boundary map into the compatible tuples. The fibers of this equivalence are contractible, so a presentation determines each filler family, and guarded corecursion [assembles the tower](/Bonak/Truncations/Presheaf/Set/Tower.lagda.md). When the presentation comes from a tower, each original filler is one of the admissible choices, which gives the round trip.
+
+For groupoids, a [presentation](/Bonak/Truncations/Presheaf/Gpd/Presentation.lagda.md) also keeps a path for each exchange of two faces and a hexagon comparing the two ways to exchange three faces. Both enter the [matching object](/Bonak/Truncations/Presheaf/Gpd/Boundary.lagda.md). [Interpreting words](/Bonak/Truncations/Presheaf/Gpd/Roundtrip.lagda.md) extends a presentation to a diagram of 1-types with a comparison path for each identity and each composite, and [reversing these paths](/Bonak/Truncations/Presheaf/Gpd/Pseudofunctors.lagda.md) gives the unit and the compositor of a pseudofunctor.
 
 ## Agda features
 
