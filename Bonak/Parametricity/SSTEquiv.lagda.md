@@ -33,7 +33,7 @@ The row at rank zero classifies colour types. Each step retains the support need
 ```agda
 module Fold (ep : Endpoint) where
   open Raw using (State; act; NaturalitySquare; ap)
-    renaming (_≡_ to _＝_; refl to same; subst to cast)
+    renaming (_≡_ to _≡ᵉ_; refl to same; subst to cast)
   open Squares using (Support; begin; module Induction)
   open Squares.Maps using (module Algebra)
 
@@ -112,13 +112,13 @@ The number of exposed layers and the prefix length vary independently. Use unit 
 After exposing the last family, the last component of the packed prefix becomes the painting of the preceding prefix. The operation `decode` uses that identity to read a layer as a painting.
 
 ```agda
-  expose : ∀ {n} (p k : ℕ) (X : Pre (suc n)) → pack (suc p) k X ＝
+  expose : ∀ {n} (p k : ℕ) (X : Pre (suc n)) → pack (suc p) k X ≡ᵉ
     (pack p k (X .pre) , painting (suc p) k (X .pre) (X .fil))
   expose p zero X = same
   expose p (suc k) X = ap (merge (suc p)) (expose (suc p) k X)
 
   drop : ∀ {n} (p k : ℕ) (X : Pre (suc n)) →
-    fst (pack (suc p) k X) ＝ pack p k (X .pre)
+    fst (pack (suc p) k X) ≡ᵉ pack p k (X .pre)
   drop p k X = ap fst (expose p k X)
 
   face : ∀ {n} (p k : ℕ) (X : Pre (suc n)) (q : ℕ) → .(q ≤ k) →
@@ -140,13 +140,13 @@ After exposing the last family, the last component of the packed prefix becomes 
   restr-layer zero k X q h z l = restr-frame 1 k X q h l
   restr-layer (suc p) k X q h z l = snd (restr-frame (p +2) k X q h (z , l))
 
-  unfold : ∀ p (X Y : Row (suc p)) (e : X ＝ Y) (z : B p (merge p X)) →
-    snd X (restr p X z) ＝ snd Y
+  unfold : ∀ p (X Y : Row (suc p)) (e : X ≡ᵉ Y) (z : B p (merge p X)) →
+    snd X (restr p X z) ≡ᵉ snd Y
       (act (d p) _ _ (cast (Hom p (merge p X)) (ap fst e) (proj p X)) z)
   unfold p X .X same z = same
 
   view : ∀ {n} p k (X : Pre (suc n)) z →
-    layer p k X z ＝ painting p k (X .pre) (X .fil) (restr-frame p k X 0 tt z)
+    layer p k X z ≡ᵉ painting p k (X .pre) (X .fil) (restr-frame p k X 0 tt z)
   view zero zero X z = same
   view zero (suc k) X z = ap (merge 0) (expose 0 k X)
   view (suc p) k X z = unfold p _ _ (expose p k X) z
@@ -170,20 +170,20 @@ After exposing the last family, the last component of the packed prefix becomes 
 Change both prefixes along `expose`. The resulting map pairs the restriction of the frame with the restriction of the remaining painting.
 
 ```agda
-  change : ∀ p {X X' Y Y' : Row p} → X ＝ X' → Y ＝ Y' → Hom p X Y → Hom p X' Y'
+  change : ∀ p {X X' Y Y' : Row p} → X ≡ᵉ X' → Y ≡ᵉ Y' → Hom p X Y → Hom p X' Y'
   change p same same f = f
 
   projecting : ∀ p (X : Row (p +2)) (Y : Row (suc p)) (G : B (suc p) Y → Set)
-    (α : X ＝ (Y , G)) (Y' : Row (suc p)) (β : Y ＝ Y') →
+    (α : X ≡ᵉ (Y , G)) (Y' : Row (suc p)) (β : Y ≡ᵉ Y') →
     change (suc p) (ap (merge (suc p)) α) β
-      (cast (Hom (suc p) (merge (suc p) X)) (ap fst α) (proj (suc p) X)) ＝
+      (cast (Hom (suc p) (merge (suc p) X)) (ap fst α) (proj (suc p) X)) ≡ᵉ
     (cast (Hom p (merge p Y)) (ap fst β) (proj p Y) ,
      λ z w → cast (λ A → A) (unfold p Y Y' β z) (fst w))
   projecting p ._ Y G same .Y same = same
 
-  lifting : ∀ p (X X' Y Y' : Row (suc p)) (α : X ＝ X') (β : Y ＝ Y')
+  lifting : ∀ p (X X' Y Y' : Row (suc p)) (α : X ≡ᵉ X') (β : Y ≡ᵉ Y')
     (f : Hom (suc p) X Y) →
-    change p (ap (merge p) α) (ap (merge p) β) (lift p X Y f) ＝
+    change p (ap (merge p) α) (ap (merge p) β) (lift p X Y f) ≡ᵉ
     lift p X' Y' (change (suc p) α β f)
   lifting p X .X Y .Y same same f = same
 
@@ -191,7 +191,7 @@ Change both prefixes along `expose`. The resulting map pairs the restriction of 
   -- the preceding face map and its action on paintings.
   components : ∀ {n} p k (X : Pre (n +2)) q .(h : q ≤ k) →
     change (suc p) (expose p (suc k) X) (expose p k (X .pre))
-      (face (suc p) k X q h) ＝
+      (face (suc p) k X q h) ≡ᵉ
     (face p k (X .pre) q h , restr-painting (suc p) k (X .pre) (X .fil) q h)
   components p k X zero _ =
     projecting p (pack (p +2) k X) (pack (suc p) k (X .pre))
@@ -207,19 +207,20 @@ Change both prefixes along `expose`. The resulting map pairs the restriction of 
           (components (suc p) k X q h))
 
   -- At the seed the structured map is just a function.
-  first-view : ∀ {n} k (X : Pre (suc n)) → frame 1 k X ＝ painting 0 k (X .pre) (X .fil) tt
+  first-view : ∀ {n} k (X : Pre (suc n))
+             → frame 1 k X ≡ᵉ painting 0 k (X .pre) (X .fil) tt
   first-view k X = view 0 k X tt
 
   first-project : ∀ (X : Row 1) (Y : Set) (G : Y → Set)
-    (α : X ＝ (Y , G)) (Y' : Set) (β : Y ＝ Y') →
+    (α : X ≡ᵉ (Y , G)) (Y' : Set) (β : Y ≡ᵉ Y') →
     change 0 (ap (merge 0) α) β
-      (cast (Hom 0 (merge 0 X)) (ap fst α) (proj 0 X)) ＝
+      (cast (Hom 0 (merge 0 X)) (ap fst α) (proj 0 X)) ≡ᵉ
     (λ w → cast (λ A → A) β (fst w))
   first-project ._ Y G same .Y same = same
 
   initial : ∀ {n} k (X : Pre (n +2)) q .(h : q ≤ k) →
     change 0 (first-view (suc k) X) (first-view k (X .pre))
-      (face 0 k X q h) ＝ restr-painting 0 k (X .pre) (X .fil) q h tt
+      (face 0 k X q h) ≡ᵉ restr-painting 0 k (X .pre) (X .fil) q h tt
   initial k X zero _ =
     first-project (pack 1 k X) (pack 0 k (X .pre))
       (painting 1 k (X .pre) (X .fil)) (expose 0 k X) _ (first-view k (X .pre))
@@ -242,18 +243,18 @@ The stored projection square transports the last label. Compare both routes in a
         Σ (B p (fst Z)) (snd Z) → Σ (B p (fst W)) (snd W)
     send Z W m (x , a) = act (d p) _ _ (fst m) x , snd m x a
 
-    read : ∀ Z W (e : Z ＝ W) (x : B p (merge p Z)) →
+    read : ∀ Z W (e : Z ≡ᵉ W) (x : B p (merge p Z)) →
            snd Z (restr p Z x) → Σ (B p (fst W)) (snd W)
     read Z W e x a = act (d p) _ _ (cast (Hom p (merge p Z)) (ap fst e)
       (proj p Z)) x , cast (λ A → A) (unfold p Z W e x) a
 
-    funShift : ∀ {A Z : Set} (E : A → Set) {x y : A} (e : x ＝ y) (a : Z → E x) →
+    funShift : ∀ {A Z : Set} (E : A → Set) {x y : A} (e : x ≡ᵉ y) (a : Z → E x) →
       _≡_ {A = Σ A (λ t → Z → E t)} (x , a) (y , λ l → cast E e (a l))
     funShift E same a = refl
 
-    apply : ∀ (X Y X' Y' : Row (suc p)) (α : X ＝ X') (β : Y ＝ Y')
+    apply : ∀ (X Y X' Y' : Row (suc p)) (α : X ≡ᵉ X') (β : Y ≡ᵉ Y')
       (f : Hom (suc p) X Y) (g : Hom (suc p) X' Y') →
-      change (suc p) α β f ＝ g → (x : B p (merge p X)) →
+      change (suc p) α β f ≡ᵉ g → (x : B p (merge p X)) →
       _≡_ {A = Σ (B p (fst Y')) (λ z → snd X (restr p X x) → snd Y' z)}
            (act (d p) _ _ (fst g)
               (act (d p) _ _ (cast (Hom p (merge p X)) (ap fst α) (proj p X)) x) ,
@@ -265,8 +266,8 @@ The stored projection square transports the last label. Compare both routes in a
       funShift (snd Y) (s p (fst X) (fst Y) (fst f) (snd X) (snd Y) (snd f) x)
         (snd f (restr p X x))
 
-  eval : ∀ (X Y X' Y' : Set) (α : X ＝ X') (β : Y ＝ Y')
-    (f : X → Y) (g : X' → Y') → change 0 α β f ＝ g →
+  eval : ∀ (X Y X' Y' : Set) (α : X ≡ᵉ X') (β : Y ≡ᵉ Y')
+    (f : X → Y) (g : X' → Y') → change 0 α β f ≡ᵉ g →
     (x : X) → g (cast (λ A → A) α x) ≡ cast (λ A → A) β (f x)
   eval X Y .X .Y same same f .f same x = refl
 
@@ -581,7 +582,7 @@ The history consumes the first choice at each recursive call. Rows grow at the o
 ```agda
 module Insert (ep : Endpoint) (U : Raw.Classifier) where
   open Raw using (State; Refinement; Carrier; ap)
-    renaming (_≡_ to _＝_; refl to same)
+    renaming (_≡_ to _≡ᵉ_; refl to same)
   open Squares using (Support; module Induction)
   open Limits
   open Fold ep using (row; d; s; centre; advance)
@@ -604,22 +605,22 @@ module Insert (ep : Endpoint) (U : Raw.Classifier) where
   walk zero u = u
   walk (suc n) u = walk n (step u)
 
-  extend : ∀ n u {v} → v ＝ walk n u → step v ＝ walk (suc n) u
+  extend : ∀ n u {v} → v ≡ᵉ walk n u → step v ≡ᵉ walk (suc n) u
   extend zero u e = ap step e
   extend (suc n) u e = extend n (step u) e
 
-  reach : ∀ n → ready n ＝ walk n (ready 0)
+  reach : ∀ n → ready n ≡ᵉ walk n (ready 0)
   reach zero = same
   reach (suc n) = extend n (ready 0) (reach n)
 
-  insert : ∀ n u {v} → v ＝ walk n u → Iso (P₀ v) (A.stage n (u .snd .snd))
+  insert : ∀ n u {v} → v ≡ᵉ walk n u → Iso (P₀ v) (A.stage n (u .snd .snd))
   insert zero u same = iso (λ x → x) (λ x → x) (λ _ → refl) (λ _ → refl)
   insert (suc n) (X , w , R) e =
     compose (insert n (step (X , w , R)) e)
       (contractΣ {B = λ c → A.stage n (A.extend R c)} (centre w)
         (Induction.contract ep w))
 
-  bond : ∀ n u {v} (e : v ＝ walk n u) (x : P₀ (step v)) →
+  bond : ∀ n u {v} (e : v ≡ᵉ walk n u) (x : P₀ (step v)) →
     A.drop n (u .snd .snd) (to (insert (suc n) u (extend n u e)) x) ≡
     to (insert n u e) (fst x)
   bond zero u same x = refl
@@ -636,7 +637,7 @@ Scanning a tower gives a sequence of prefixes with reflexive bonds. In the rever
 module Sequence (l : Leibniz) (V : Universe) (U : Raw.Classifier)
                 (codes : Limits.Iso (Code V) (Raw.Code U))
                 (decodes : ∀ c → Raw.El U (Limits.to codes c) ≡ El V c) where
-  open import Agda.Builtin.Equality renaming (_≡_ to _＝_; refl to same)
+  open import Agda.Builtin.Equality renaming (_≡_ to _≡ᵉ_; refl to same)
   open import Bonak.Lib.Identity using (line)
   open Limits
   module C = Correspondence (preimage l)
@@ -668,13 +669,13 @@ module Sequence (l : Leibniz) (V : Universe) (U : Raw.Classifier)
     -- Rebase one filler over the chosen prefix. The second projection
     -- witnesses the next alignment, with its precise projection law.
     lift : ∀ n (p : B n) (q : B (suc n)) {t : B n} →
-           fst q ＝ t → t ＝ p → Σ (R n p) (λ a → q ＝ (p , a))
+           fst q ≡ᵉ t → t ≡ᵉ p → Σ (R n p) (λ a → q ≡ᵉ (p , a))
     lift n ._ q same same = snd q , same
 
     module Unfold (c : L) where
       u = fst c
       h = snd c
-      go : (n : ℕ) (p : B n) → u n ＝ p → ν→ n p
+      go : (n : ℕ) (p : B n) → u n ≡ᵉ p → ν→ n p
       this (go n p e) = fst (lift n p (u (suc n)) (h n) e)
       next (go n p e) = go (suc n) _ (snd (lift n p (u (suc n)) (h n) e))
 
@@ -695,7 +696,7 @@ The second inverse law must also match the bond identities. The displayed square
     module _ (c : L) where
       open Unfold c
       Match : (n : ℕ) → W n → Set₁
-      Match n (p , v) = Σ (u n ＝ p) λ e → go n p e ＝ v
+      Match n (p , v) = Σ (u n ≡ᵉ p) λ e → go n p e ≡ᵉ v
 
       advance : ∀ n (w : W n) → Match n w → Match (suc n) (step n w)
       advance n (p , ._) (e , same) = snd (lift n p (u (suc n)) (h n) e) , same
@@ -704,12 +705,12 @@ The second inverse law must also match the bond identities. The displayed square
       matches zero = same , same
       matches (suc n) = advance n (scan (build c) n) (matches n)
 
-      square : ∀ n (p t : B n) (q : B (suc n)) (b : fst q ＝ t) (e : t ＝ p) →
-        PathP (λ i → fst (line (snd (lift n p q b e)) i) ＝ line e i) b same
+      square : ∀ n (p t : B n) (q : B (suc n)) (b : fst q ≡ᵉ t) (e : t ≡ᵉ p) →
+        PathP (λ i → fst (line (snd (lift n p q b e)) i) ≡ᵉ line e i) b same
       square n ._ ._ q same same = refl
 
       aligns : ∀ n (w : W n) (m : Match n w) →
-        PathP (λ i → fst (line (fst (advance n w m)) i) ＝ line (fst m) i) (h n) same
+        PathP (λ i → fst (line (fst (advance n w m)) i) ≡ᵉ line (fst m) i) (h n) same
       aligns n (p , ._) (e , same) = square n p (u n) (u (suc n)) (h n) e
 
       beta : c ≡ out (build c)

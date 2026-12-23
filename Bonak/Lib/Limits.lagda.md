@@ -7,14 +7,14 @@ module Bonak.Lib.Limits where
 
 open import Bonak.Lib.Prelude
 open import Bonak.Lib.Identity using (ap; line)
-  renaming (_≡_ to _＝_; refl to same; sym to rev; _∙_ to _∙ᵉ_; subst to cast)
+  renaming (_≡_ to _≡ᵉ_; refl to same; sym to rev; _∙_ to _∙ᵉ_; subst to cast)
 open import Bonak.Lib.Equiv public
   using (Iso; iso; to; back; left; right; equiv; compose; inverseIso)
 open import Bonak.Lib.Equiv using (ua-gluePt; pathToEquiv; asIso)
 open import Bonak.Lib.Sigma using (Σ-cong-equiv-fst)
 
 Limit : (B : ℕ → Set₁) → (∀ n → B (suc n) → B n) → Set₁
-Limit B r = Σ ((n : ℕ) → B n) λ u → (n : ℕ) → r n (u (suc n)) ＝ u n
+Limit B r = Σ ((n : ℕ) → B n) λ u → (n : ℕ) → r n (u (suc n)) ≡ᵉ u n
 ```
 
 ## Fixing a contractible choice
@@ -22,28 +22,28 @@ Limit B r = Σ ((n : ℕ) → B n) λ u → (n : ℕ) → r n (u (suc n)) ＝ u 
 Contractibility normalizes the path chosen at the centre, so the first inverse law holds even when this path does not compute to reflexivity.
 
 ```agda
-contractΣ : {A : Set₁} {B : A → Set₁} (c : A) (h : ∀ x → c ＝ x) →
+contractΣ : {A : Set₁} {B : A → Set₁} (c : A) (h : ∀ x → c ≡ᵉ x) →
             Iso (B c) (Σ A B)
 contractΣ {A = A} {B = B} c h = iso (λ b → c , b)
   (λ x → cast B (rev (h (fst x))) (snd x))
   (λ v → line (left' v)) (λ x → line (right' (h (fst x)) (snd x)))
   where
-  right' : {x : A} (p : c ＝ x) (v : B x) → (c , cast B (rev p) v) ＝ (x , v)
+  right' : {x : A} (p : c ≡ᵉ x) (v : B x) → (c , cast B (rev p) v) ≡ᵉ (x , v)
   right' same v = same
 
-  unit : {x y : A} (p : x ＝ y) → p ∙ᵉ same ＝ p
+  unit : {x y : A} (p : x ≡ᵉ y) → p ∙ᵉ same ≡ᵉ p
   unit same = same
 
-  cone : {x y : A} (p : x ＝ y) → h x ∙ᵉ p ＝ h y
+  cone : {x y : A} (p : x ≡ᵉ y) → h x ∙ᵉ p ≡ᵉ h y
   cone {x} same = unit (h x)
 
-  norm : h c ＝ same
+  norm : h c ≡ᵉ same
   norm = rev (cone (rev (h c))) ∙ᵉ inverse (h c)
     where
-    inverse : {x y : A} (p : x ＝ y) → p ∙ᵉ rev p ＝ same
+    inverse : {x y : A} (p : x ≡ᵉ y) → p ∙ᵉ rev p ≡ᵉ same
     inverse same = same
 
-  left' : (v : B c) → cast B (rev (h c)) v ＝ v
+  left' : (v : B c) → cast B (rev (h c)) v ≡ᵉ v
   left' v = ap (λ p → cast B (rev p) v) norm
 ```
 
@@ -64,7 +64,7 @@ module Shift (B : ℕ → Set₁) (r : ∀ n → B (suc n) → B n) where
   snd (add (x , p)) zero = same
   snd (add (x , p)) (suc n) = p n
 
-  first : {x y : B 0} (p : x ＝ y) → PathP (λ i → x ＝ line p i) same p
+  first : {x y : B 0} (p : x ≡ᵉ y) → PathP (λ i → x ≡ᵉ line p i) same p
   first same = refl
   law : ∀ x → add (drop x) ≡ x
   fst (law (x , p) i) zero = line (p 0) i
@@ -102,18 +102,18 @@ private
     (λ x i n → left (e n) (x n) i) (λ y i n → right (e n) (y n) i)
 
   bonds : ∀ {X Y : Set₁} (e : Iso X Y) (x y : X) {z : Y} →
-    z ≡ to e x → (x ＝ y) ≡ (z ＝ to e y)
+    z ≡ to e x → (x ≡ᵉ y) ≡ (z ≡ᵉ to e y)
   bonds e x y p =
-    (λ i → ua-gluePt (equiv e) i x ＝ ua-gluePt (equiv e) i y) ∙
-    (λ i → p (~ i) ＝ to e y)
+    (λ i → ua-gluePt (equiv e) i x ≡ᵉ ua-gluePt (equiv e) i y) ∙
+    (λ i → p (~ i) ≡ᵉ to e y)
 
 map : ∀ {A B : ℕ → Set₁} (r : ∀ n → A (suc n) → A n)
       (s : ∀ n → B (suc n) → B n) (e : ∀ n → Iso (A n) (B n))
       (sq : ∀ n x → s n (to (e (suc n)) x) ≡ to (e n) (r n x)) →
       Iso (Limit A r) (Limit B s)
 map {A} {B} r s e sq =
-  total {F = λ x → ∀ n → r n (x (suc n)) ＝ x n}
-        {G = λ y → ∀ n → s n (y (suc n)) ＝ y n}
+  total {F = λ x → ∀ n → r n (x (suc n)) ≡ᵉ x n}
+        {G = λ y → ∀ n → s n (y (suc n)) ≡ᵉ y n}
     (pointwise {A} {B} e)
     (λ x → asIso (pathToEquiv (λ i → (n : ℕ) →
       bonds (e n) (r n (x (suc n))) (x n) (sq n (x (suc n))) i)))

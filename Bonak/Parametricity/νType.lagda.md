@@ -15,7 +15,8 @@ open import Bonak.Lib.Prefix
 open Snoc
 open import Bonak.Lib.LeProp
 open import Bonak.Parametricity.Universe public
-open import Bonak.Lib.Coinduction using (module Chain; module Rec; _＝_; same; cast; reverse)
+open import Bonak.Lib.Coinduction using
+  (module Chain; module Rec; _≡ᵉ_; same; cast; reverse)
 
 record Frames : Set₂ where
   field
@@ -129,11 +130,11 @@ module Grow (A : Stage) where
       (l : Row.L (w p) T (suc k) D x) →
       push T p k (D .pre) (Row.rf (w p) T (suc k) D (suc q) h ε x)
         (restrict p (w p) (c p) T k D q h ε x l)
-      ＝ Row.rf (w (suc p)) T k D q h ε (Frames.push nextFrames T p (suc k) D x l)
+      ≡ᵉ Row.rf (w (suc p)) T k D q h ε (Frames.push nextFrames T p (suc k) D x l)
     pairStep T p k D q h ε x l = go _ (link t p)
       where
-      go : (r : Row S (suc p)) (e : step p (w p) (c p) ＝ r) →
-        Row.rf (step p (w p) (c p)) T k D q h ε (x , l) ＝
+      go : (r : Row S (suc p)) (e : step p (w p) (c p) ≡ᵉ r) →
+        Row.rf (step p (w p) (c p)) T k D q h ε (x , l) ≡ᵉ
         Row.rf r T k D q h ε (cast (λ v → Row.F v T (suc k) D) e (x , l))
       go ._ same = same
 ```

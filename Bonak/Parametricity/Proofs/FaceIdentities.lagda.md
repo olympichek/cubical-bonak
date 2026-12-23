@@ -11,7 +11,7 @@ open import Bonak.Lib.Prefix
 open Snoc
 open import Bonak.Lib.LeProp
 open import Bonak.Parametricity.Universe
-open import Bonak.Lib.Coinduction using (_＝_; same)
+open import Bonak.Lib.Coinduction using (_≡ᵉ_; same)
 open import Bonak.Lib.Equiv using (_≃_; equiv; iso; compEquiv; isContr;
   ua; ua-ungluePath; pathToEquiv)
 open import Bonak.Lib.Relations using (Rigid; rigidΣ; fibreRigid; pathProp)
@@ -1280,7 +1280,7 @@ module CanonicalChoices (law : SplitLeibniz) where
   chosen (suc n) p k q h r g T D ε ω = U.coh-frame T p k D q h r g ε ω
 
   links : ∀ n p → Grow.step (canonicalStage n) p (canonicalRow n p) (chosen n p)
-    ＝ canonicalRow n (suc p)
+    ≡ᵉ canonicalRow n (suc p)
   links zero p = same
   links (suc n) p = same
 

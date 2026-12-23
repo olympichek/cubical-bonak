@@ -12,7 +12,7 @@ module Bonak.Lib.Coinduction where
 open import Bonak.Lib.Prelude
 open import Bonak.Lib.Truncation using (isProp; isProp→PathP)
 open import Bonak.Lib.Identity public using ()
-  renaming (_≡_ to _＝_; refl to same; subst to cast; sym to reverse)
+  renaming (_≡_ to _≡ᵉ_; refl to same; subst to cast; sym to reverse)
 
 module Chain (A : ℕ → Set₁) (start : A zero)
              (Ask : (p : ℕ) → A p → Set₁)
@@ -35,9 +35,9 @@ In a table each state can be inspected at its index. The first state and all tra
   record Table : Set₁ where
     field
       at : ∀ p → A p
-      first : start ＝ at zero
+      first : start ≡ᵉ at zero
       value : ∀ p → Ask p (at p)
-      link : ∀ p → step p (at p) (value p) ＝ at (suc p)
+      link : ∀ p → step p (at p) (value p) ≡ᵉ at (suc p)
   open Table public
 
   scan : Choices → ∀ p → Σ (A p) (Stream p)
@@ -58,8 +58,8 @@ It suffices to prove that the answers are unique at the states of the chosen seq
 
 ```agda
   private
-    arrive : ∀ {X : Set₁} {x y u v : X} (b : x ≡ y) (l : x ＝ u) (r : y ＝ v) →
-      Σ[ q ∈ u ≡ v ] PathP (λ i → b i ＝ q i) l r
+    arrive : ∀ {X : Set₁} {x y u v : X} (b : x ≡ y) (l : x ≡ᵉ u) (r : y ≡ᵉ v) →
+      Σ[ q ∈ u ≡ v ] PathP (λ i → b i ≡ᵉ q i) l r
     arrive b same same = b , λ _ → same
 
   module _ (s : Table) (unique : ∀ p → isProp (Ask p (at s p))) (t : Table) where
@@ -67,7 +67,7 @@ It suffices to prove that the answers are unique at the states of the chosen seq
       points : ∀ p → at s p ≡ at t p
       answers : ∀ p → PathP (λ i → Ask p (points p i)) (value s p) (value t p)
       transition : ∀ p → Σ[ q ∈ at s (suc p) ≡ at t (suc p) ]
-        PathP (λ i → step p (points p i) (answers p i) ＝ q i) (link s p) (link t p)
+        PathP (λ i → step p (points p i) (answers p i) ≡ᵉ q i) (link s p) (link t p)
       points zero = fst (arrive refl (first s) (first t))
       points (suc p) = fst (transition p)
       answers p = isProp→PathP
@@ -83,7 +83,7 @@ It suffices to prove that the answers are unique at the states of the chosen seq
 
   -- Reconstruct a stream from a table. Transport is confined to this
   -- direction, and both transports compute on a scanned stream.
-  from : (t : Table) (p : ℕ) (x : A p) → x ＝ at t p → Stream p x
+  from : (t : Table) (p : ℕ) (x : A p) → x ≡ᵉ at t p → Stream p x
   choose (from t p _ same) = value t p
   later (from t p _ same) = from t (suc p) _ (link t p)
 
