@@ -4,7 +4,7 @@
 module Bonak.Truncations.Coherence.Hexagon where
 
 open import Bonak.Lib.Prelude
-open import Bonak.Lib.Truncation using (isProp; isSet; isGroupoid)
+open import Bonak.Lib.Truncation using (isProp; isSet; isGroupoid; isGroupoid→isSetPathP)
 open import Bonak.Lib.MoorePath
 ```
 
@@ -109,10 +109,10 @@ module _ {ℓx ℓy ℓt ℓp : Level} {X : Set ℓx} {Y : Set ℓy}
             (λ i j → s₂ i j , s₂' i j)
 ```
 
-For two successive lifts, `ΣHexagonP` pairs the lifts over the original hexagon. The second lift lies over the total hexagon `ΣHexagon H h`, so its type can depend on both components.
+For two successive lifts, `ΣHexagonP` pairs the lifts over the original hexagon. The second lift lies over the total hexagon `ΣHexagon H h`, so its type can depend on both components. When each fiber of `P` is a 1-type, the first projection of a paired lift agrees with any prescribed lift `h`. Transport along that equality gives `sndHexagonP`.
 
 ```agda
-  ΣHexagonP : {ℓu ℓp' : Level} {U : Σ Y T → Set ℓu} {D : Σ X P → Set ℓp'}
+  module _ {ℓu ℓp' : Level} {U : Σ Y T → Set ℓu} {D : Σ X P → Set ℓp'}
     {Gq : (y : Σ Y T) → U y → D (Q (fst y) , Fq (fst y) (snd y))}
     {Gr : (y : Σ Y T) → U y → D (R (fst y) , Fr (fst y) (snd y))}
     {Gs : (y : Σ Y T) → U y → D (S (fst y) , Fs (fst y) (snd y))}
@@ -125,20 +125,42 @@ For two successive lifts, `ΣHexagonP` pairs the lifts over the original hexagon
     {u'' : PathP (λ i → D (u i , u' i)) (Gq _ c'') (Gs _ e'')}
     {v'' : PathP (λ i → D (v i , v' i)) (Gr _ d'') (Gs _ f'')}
     {H : Hexagon Q R S l r z k u v}
-    (h : HexagonP P Fq Fr Fs H l' r' z' k' u' v')
-    → HexagonP D Gq Gr Gs (ΣHexagon H h) l'' r'' z'' k'' u'' v''
-    → HexagonP {T = λ y → Σ (T y) (λ t → U (y , t))}
-        {U = λ y → Σ (T y) (λ t → U (y , t))}
-        (λ x → Σ (P x) (λ p → D (x , p)))
-        (λ y t → Fq y (fst t) , Gq (y , fst t) (snd t))
-        (λ y t → Fr y (fst t) , Gr (y , fst t) (snd t))
-        (λ y t → Fs y (fst t) , Gs (y , fst t) (snd t)) H
-        (λ i → l' i , l'' i) (λ i → r' i , r'' i) (λ i → z' i , z'' i)
-        (λ i → k' i , k'' i) (λ i → u' i , u'' i) (λ i → v' i , v'' i)
-  ΣHexagonP (hexagon s₁ m s₂) (hexagon s₁' m' s₂') =
-    hexagon (λ i j → s₁ i j , s₁' i j)
-            (λ i → m i , m' i)
-            (λ i j → s₂ i j , s₂' i j)
+    where
+
+    ΣHexagonP :
+      (h : HexagonP P Fq Fr Fs H l' r' z' k' u' v')
+      → HexagonP D Gq Gr Gs (ΣHexagon H h) l'' r'' z'' k'' u'' v''
+      → HexagonP {T = λ y → Σ (T y) (λ t → U (y , t))}
+          {U = λ y → Σ (T y) (λ t → U (y , t))}
+          (λ x → Σ (P x) (λ p → D (x , p)))
+          (λ y t → Fq y (fst t) , Gq (y , fst t) (snd t))
+          (λ y t → Fr y (fst t) , Gr (y , fst t) (snd t))
+          (λ y t → Fs y (fst t) , Gs (y , fst t) (snd t)) H
+          (λ i → l' i , l'' i) (λ i → r' i , r'' i) (λ i → z' i , z'' i)
+          (λ i → k' i , k'' i) (λ i → u' i , u'' i) (λ i → v' i , v'' i)
+    ΣHexagonP (hexagon s₁ m s₂) (hexagon s₁' m' s₂') =
+      hexagon (λ i j → s₁ i j , s₁' i j)
+              (λ i → m i , m' i)
+              (λ i j → s₂ i j , s₂' i j)
+
+    sndHexagonP : ((x : X) → isGroupoid (P x))
+      → (h : HexagonP P Fq Fr Fs H l' r' z' k' u' v')
+      → HexagonP {T = λ y → Σ (T y) (λ t → U (y , t))}
+          {U = λ y → Σ (T y) (λ t → U (y , t))}
+          (λ x → Σ (P x) (λ p → D (x , p)))
+          (λ y t → Fq y (fst t) , Gq (y , fst t) (snd t))
+          (λ y t → Fr y (fst t) , Gr (y , fst t) (snd t))
+          (λ y t → Fs y (fst t) , Gs (y , fst t) (snd t)) H
+          (λ i → l' i , l'' i) (λ i → r' i , r'' i) (λ i → z' i , z'' i)
+          (λ i → k' i , k'' i) (λ i → u' i , u'' i) (λ i → v' i , v'' i)
+      → HexagonP D Gq Gr Gs (ΣHexagon H h) l'' r'' z'' k'' u'' v''
+    sndHexagonP g h (hexagon u₁ m u₂) =
+      subst (λ h′ → HexagonP D Gq Gr Gs (ΣHexagon H h′) l'' r'' z'' k'' u'' v'')
+        (isNTypeMoorePathP 0 _ _ _ (isGroupoid→isSetPathP _ (g _) _ _) base h)
+        (hexagon (λ i j → snd (u₁ i j)) (λ i → snd (m i)) (λ i j → snd (u₂ i j)))
+      where
+      base : HexagonP P Fq Fr Fs H l' r' z' k' u' v'
+      base = hexagon (λ i j → fst (u₁ i j)) (λ i → fst (m i)) (λ i j → fst (u₂ i j))
 ```
 
 ## Hexagons of dependent products

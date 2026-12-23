@@ -4,6 +4,8 @@ Cubical Bonak implements [ν-sets](/Bonak/Truncations/νSet.lagda.md) and [ν-gr
 
 The [parametricity development](/Bonak/Parametricity/README.md) compares these towers with the general construction at truncation heights zero and one. The set and groupoid constructions below require no parametricity assumption.
 
+The [comparison with presheaves](/Bonak/Truncations/Presheaf/README.md) identifies ν-sets with presheaves on a category of shapes and ν-groupoids with pseudofunctors into 1-types.
+
 The implementation draws on three lines of work.
 
 - Hugo Herbelin and Ramkumar Ramachandra’s [Bonak](https://github.com/artagnon/bonak) supplies the indexed construction and the decomposition of restriction coherences used in the Rocq proofs. See [*A Parametricity-Based Formalization of Semi-Simplicial and Semi-Cubical Sets*](https://arxiv.org/abs/2401.00512) and [*The Very Dependent Recursive Structure of Iterated Parametricity in Indexed Form*](https://arxiv.org/abs/2602.12689).
@@ -30,7 +32,7 @@ The table compares the six steps of Bonak’s coherence decomposition. In Cubica
 |---|---|---|
 | coh-frame | [`eq_existT_curried`](https://github.com/artagnon/bonak/blob/dacf471a53454e365cc3f2be6dfb13060d20a14a/theories/Lib/SigT.v#L20) | definitional pairing |
 | coh-painting | [`eq_existT_curried_dep`](https://github.com/artagnon/bonak/blob/dacf471a53454e365cc3f2be6dfb13060d20a14a/theories/Lib/SigT.v#L35) | definitional pairing |
-| coh-layer | [`rew_cohLayer_hex`](https://github.com/artagnon/bonak/blob/dacf471a53454e365cc3f2be6dfb13060d20a14a/theories/%CE%BDSet/Lemmas.v#L128) | [`cohLayerP`](/Bonak/Truncations/Coherence/Hexagon.lagda.md?plain=1#L212) |
+| coh-layer | [`rew_cohLayer_hex`](https://github.com/artagnon/bonak/blob/dacf471a53454e365cc3f2be6dfb13060d20a14a/theories/%CE%BDSet/Lemmas.v#L128) | [`cohLayerP`](/Bonak/Truncations/Coherence/Hexagon.lagda.md?plain=1#L234) |
 | coh2-frame | [`eq_existT_curried_hex`](https://github.com/artagnon/bonak/blob/dacf471a53454e365cc3f2be6dfb13060d20a14a/theories/%CE%BDGpd/Lemmas.v#L12) | definitional pairing |
 | coh2-painting | [`eq_existT_curried_hex_dep`](https://github.com/artagnon/bonak/blob/dacf471a53454e365cc3f2be6dfb13060d20a14a/theories/%CE%BDGpd/Lemmas.v#L45) | definitional pairing |
 | coh2-layer | [`rew_coh2Layer_perm4`](https://github.com/artagnon/bonak/blob/dacf471a53454e365cc3f2be6dfb13060d20a14a/theories/%CE%BDGpd/Lemmas.v#L203) | [`coh2LayerP`](/Bonak/Truncations/Coherence/Permutahedron.lagda.md?plain=1#L179) |

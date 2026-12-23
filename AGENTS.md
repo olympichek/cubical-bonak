@@ -20,7 +20,8 @@ library and examples are literate Cubical Agda under `Bonak/`.
   General operations live in `Bonak/Lib/`. The history and ν-type
   constructions and their comparisons live in `Bonak/Parametricity/`.
   The set and groupoid towers live in `Bonak/Truncations/`, with their
-  coherence proofs in `Coherence/` and examples in `Examples/`.
+  coherence proofs in `Coherence/`, examples in `Examples/` and
+  comparisons with presheaves and pseudofunctors in `Presheaf/`.
 - Preserve definitional reductions used downstream. Keep `_+1` through
   `_+4` as postfix patterns so termination checking sees the constructors.
   For implicit bounds such as `Hr ↕ ↑ Hq`, use the operators from

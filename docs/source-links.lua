@@ -50,6 +50,7 @@ function Link(link)
   local pages = {
     ["README.md"] = "index.html",
     ["Bonak/Truncations/README.md"] = "truncations.html",
+    ["Bonak/Truncations/Presheaf/README.md"] = "presheaves.html",
     ["Bonak/Parametricity/README.md"] = "parametricity.html",
     ["Bonak/Lib/README.md"] = "library.html",
     ["docs/README.md"] = "documentation.html",

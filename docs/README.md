@@ -1,6 +1,6 @@
 # Documentation
 
-The [project README](/README.md) is the site homepage. It links to the guides for [Truncations](/Bonak/Truncations/README.md) and [Parametricity](/Bonak/Parametricity/README.md), and for the [support library](/Bonak/Lib/README.md). The build starts from the [`Everything` module](/Everything.agda), whose imports reach all examples and every module of the library. Agda checks the code blocks and links identifiers to their definitions. Pandoc renders each module’s prose and checked code on one page. The site also includes an alphabetical module index and pages for Agda’s built-in modules.
+The [project README](/README.md) is the site homepage. It links to the guides for [Truncations](/Bonak/Truncations/README.md) and its comparison with [presheaves](/Bonak/Truncations/Presheaf/README.md), for [Parametricity](/Bonak/Parametricity/README.md) and for the [support library](/Bonak/Lib/README.md). The build starts from the [`Everything` module](/Everything.agda), whose imports reach all examples and every module of the library. Agda checks the code blocks and links identifiers to their definitions. Pandoc renders each module’s prose and checked code on one page. The site also includes an alphabetical module index and pages for Agda’s built-in modules.
 
 ## Literate Agda pages
 
@@ -8,7 +8,7 @@ Each `.lagda.md` file follows a construction through its definitions and proofs.
 
 Start links to repository files at the repository root, as in `/Bonak/Truncations/Coherence/Hexagon.lagda.md` and `/docs/figures/hexagon.svg`. GitHub resolves these paths on the current branch. The build converts them to links relative to the rendered page so the site also works under a URL prefix and offline.
 
-Write Agda identifiers in backticks. The site links each name to the declaration that the checked code on the same page identifies. A qualified use such as `Layer.coh2LayerP` also supplies a target for the short name `coh2LayerP`. A link to a line of a source file, such as ``[`cohLayerP`](/Bonak/Truncations/Coherence/Hexagon.lagda.md?plain=1#L212)``, becomes a link to the declaration on that line, and must be updated when the line moves. Mathematical notation uses LaTeX between single dollar signs, which Pandoc renders as MathML.
+Write Agda identifiers in backticks. The site links each name to the declaration that the checked code on the same page identifies. A qualified use such as `Layer.coh2LayerP` also supplies a target for the short name `coh2LayerP`. A link to a line of a source file, such as ``[`cohLayerP`](/Bonak/Truncations/Coherence/Hexagon.lagda.md?plain=1#L234)``, becomes a link to the declaration on that line, and must be updated when the line moves. Mathematical notation uses LaTeX between single dollar signs, which Pandoc renders as MathML.
 
 ## Interactive diagram
 

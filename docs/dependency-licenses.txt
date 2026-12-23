@@ -77,7 +77,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-Cubical Agda — statements and proofs adapted in Bonak/Lib/Sigma, Equiv and Prelude
+Cubical Agda — statements and proofs adapted in Bonak/Lib/Path, Sigma, Category, Equiv and Prelude
 https://github.com/agda/cubical/blob/47a6e53089f16a8409efe402f1b172f9050a113c/LICENSE
 
 MIT License

@@ -136,6 +136,7 @@ def build(library_file):
         for source, title, page in [
             ("README.md", "Cubical Bonak", "index.html"),
             ("Bonak/Truncations/README.md", "Truncations", "truncations.html"),
+            ("Bonak/Truncations/Presheaf/README.md", "Presheaves", "presheaves.html"),
             ("Bonak/Parametricity/README.md", "Parametricity", "parametricity.html"),
             ("Bonak/Lib/README.md", "Library", "library.html"),
             ("docs/README.md", "Documentation", "documentation.html"),

@@ -2,10 +2,10 @@
 
 Cubical Bonak formalizes **ν-types** in Cubical Agda. A ν-type generalizes augmented semi-simplicial and semi-cubical types by allowing an arbitrary type of face labels. One label gives the semi-simplicial case and two labels give the semi-cubical case.
 
-- [Truncations](/Bonak/Truncations/README.md) constructs ν-sets and ν-groupoids.
+- [Truncations](/Bonak/Truncations/README.md) constructs ν-sets and ν-groupoids. It also identifies ν-sets with [presheaves](/Bonak/Truncations/Presheaf/README.md) on a category of shapes and ν-groupoids with pseudofunctors into 1-types.
 - [Parametricity](/Bonak/Parametricity/README.md) constructs ν-types without imposing any truncation bound on the fillers. Under the Leibniz principle, restricting the fillers to sets or groupoids recovers the corresponding towers.
 
-Both developments share a [support library](/Bonak/Lib/README.md) of general definitions about paths, truncation levels and equivalences.
+Both developments share a [support library](/Bonak/Lib/README.md) of general definitions about paths, truncation levels, equivalences and categories.
 
 ## Typechecking and documentation
 

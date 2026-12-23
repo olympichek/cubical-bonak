@@ -13,13 +13,15 @@ and `agents.probes.BoundTransport`.
 agda -Werror agents/probes/Checks.agda
 ```
 
-[Checks.agda](Checks.agda) imports the following eight modules. The checks
+[Checks.agda](Checks.agda) imports the following ten modules. The checks
 use `refl` on open terms so a change in definitional equality is visible
 even when the public examples still typecheck.
 
 | Probe | What must compute |
 |---|---|
 | [SetComputation](SetComputation.agda) and [GpdComputation](GpdComputation.agda) | A two-filler prefix, first layer, restriction at zero, full frame over unit fillers at dimension 4 or 5, and recursive equations at variable indices. |
+| [Presheaf](Presheaf.agda) | Word substitution, the first coface, the first filler, the zeroth face of a tower and both cases of boundary reconstruction. The two label examples also instantiate the type equality. |
+| [GroupoidPresheaf](GroupoidPresheaf.agda) | The pseudofunctor signature for arbitrary labels, the two standard instances, the zeroth face and composition with a leading label. |
 | [MoorePaths](MoorePaths.agda) | One segment reduces to `PathP`. Filling four segments computes their junctions. Closing the path preserves the first three segments. |
 | [HexagonMaps](HexagonMaps.agda) | The three-map boundary and its lift unfold to the expected mapped paths. Reassembling the two squares and diagonal recovers the hexagon. |
 | [FrameHexagon](FrameHexagon.agda) | Projecting a paired frame or painting hexagon recovers both recursive components for variable fillers. |

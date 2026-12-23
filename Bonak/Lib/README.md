@@ -2,9 +2,10 @@
 
 The modules in this directory provide the general type theory used by the constructions. They build on Agda’s built-in cubical primitives and require no external library. The list below groups them in layers. Each module imports only modules of its own layer or of an earlier one.
 
-## Prelude
+## Prelude and paths
 
 - [Prelude](/Bonak/Lib/Prelude.lagda.md) re-exports the cubical primitives and defines the basic data types, transport, composition and dependent paths.
+- [Path](/Bonak/Lib/Path.lagda.md) proves the groupoid laws of path composition and relates squares to the composites of their edges.
 
 ## Truncation and equivalences
 
@@ -24,3 +25,8 @@ The modules in this directory provide the general type theory used by the constr
 - [Limits](/Bonak/Lib/Limits.lagda.md) defines limits of inverse sequences and the isomorphism induced by a map of sequences.
 - [Coinduction](/Bonak/Lib/Coinduction.lagda.md) defines dependent streams and compares the runs of coinductive systems.
 - [Relations](/Bonak/Lib/Relations.lagda.md) studies relations that present equivalences and the uniqueness of their witnesses at rigid sections.
+
+## Categories
+
+- [Category](/Bonak/Lib/Category.lagda.md) defines categories, functors and presheaves of sets.
+- [Bicategory](/Bonak/Lib/Bicategory.lagda.md) defines bicategories, pseudofunctors and the bicategory of 1-types.
