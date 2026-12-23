@@ -41,3 +41,7 @@ For any type of face labels `T`, [matching the successive filler families](/Bona
 
 - [`νhTypes T 0 ≡ S.νSets`](/Bonak/Parametricity/νTypeTruncations.lagda.md?plain=1#L512) — Set-valued fillers recover the [ν-set tower](/Bonak/Truncations/νSet.lagda.md).
 - [`νhTypes T 1 ≡ G.νGpds`](/Bonak/Parametricity/νTypeTruncations.lagda.md?plain=1#L515) — Groupoid-valued fillers recover the [ν-groupoid tower](/Bonak/Truncations/νGpd.lagda.md).
+
+## Agda features
+
+The modules of this directory use the flags described in the [Truncations guide](/Bonak/Truncations/README.md#agda-features). The modules [`νType`](/Bonak/Parametricity/νType.lagda.md), [`SSTEquiv`](/Bonak/Parametricity/SSTEquiv.lagda.md), [`Proofs/FaceIdentities`](/Bonak/Parametricity/Proofs/FaceIdentities.lagda.md) and [`νTypeTruncations`](/Bonak/Parametricity/νTypeTruncations.lagda.md) check at `--termination-depth=4`. The last one also sets `--lossy-unification`, which shortens the check of the composite equivalence `νhTypes₁≃νGpds`.

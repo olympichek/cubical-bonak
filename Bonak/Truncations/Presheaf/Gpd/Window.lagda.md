@@ -3,7 +3,7 @@
 A new filler family over a prefix of a ν-groupoid amounts to a 1-type of cells with a boundary map. The first section proves this for boundaries in the sense of the [matching equivalence](/Bonak/Truncations/Presheaf/Gpd/Matching.lagda.md). The second defines the levels, face maps and exchanges that such a boundary refers to.
 
 ```agda
-{-# OPTIONS --no-require-unique-meta-solutions #-}
+{-# OPTIONS --no-require-unique-meta-solutions --lossy-unification #-}
 
 module Bonak.Truncations.Presheaf.Gpd.Window (A : Set) where
 

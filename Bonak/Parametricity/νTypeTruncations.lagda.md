@@ -7,7 +7,7 @@ For every type of face labels T, the specializations of [ν-types](/Bonak/Parame
 We first compare the towers with computed face identities. A [match](/Bonak/Lib/Coinduction.lagda.md#comparing-coinductive-systems) gives a path of input types and continues after each path of new families. The maps between a tower and the runs of its system preserve each observation by construction.
 
 ```agda
-{-# OPTIONS --no-require-unique-meta-solutions --termination-depth=4 #-}
+{-# OPTIONS --no-require-unique-meta-solutions --termination-depth=4 --lossy-unification #-}
 module Bonak.Parametricity.νTypeTruncations where
 
 open import Bonak.Lib.Prelude

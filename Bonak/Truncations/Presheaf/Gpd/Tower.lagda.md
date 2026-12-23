@@ -3,7 +3,7 @@
 The cells, faces, exchange paths and hexagons of a ν-groupoid form a presentation. In the other direction a presentation determines a tower, one filler family at a time. The two constructions are mutually inverse.
 
 ```agda
-{-# OPTIONS --no-require-unique-meta-solutions #-}
+{-# OPTIONS --no-require-unique-meta-solutions --lossy-unification #-}
 
 module Bonak.Truncations.Presheaf.Gpd.Tower (A : Set) where
 
