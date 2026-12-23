@@ -2,7 +2,7 @@ module agents.probes.HexagonMaps where
 
 open import Bonak.Lib.Prelude
 open import Bonak.Lib.MoorePath
-open import Bonak.Coherence.Hexagon
+open import Bonak.Truncations.Coherence.Hexagon
 
 module _ {ℓx ℓy ℓt ℓu ℓp : Level} {X : Set ℓx} {Y : Set ℓy}
   (Q R S : Y → X)

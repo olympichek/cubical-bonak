@@ -1,7 +1,7 @@
 module agents.probes.FunExtHexagon where
 
 open import Bonak.Lib.Prelude
-open import Bonak.Coherence.Hexagon
+open import Bonak.Truncations.Coherence.Hexagon
 
 module _ {ℓt ℓp : Level} {T : Set ℓt} where
   private

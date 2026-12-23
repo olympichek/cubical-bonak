@@ -26,8 +26,8 @@ A layer matches on the implicit length. Projecting `D .pre` removes
 the last filler `D .fil` even for variable `D`. Within one prefix, frame
 recursion decreases `p` and painting recursion decreases `k`.
 Some calls in signatures increase indices by a bounded amount. The
-[set tower](../../Bonak/νSet.lagda.md) uses termination depth 2 and
-the [groupoid tower](../../Bonak/νGpd.lagda.md) uses 3.
+[set tower](../../Bonak/Truncations/νSet.lagda.md) uses termination depth 2 and
+the [groupoid tower](../../Bonak/Truncations/νGpd.lagda.md) uses 3.
 
 Pass a single extended prefix to each restriction or coherence. For
 example, `coh2-frame` takes `D : Pre (n +3)` and ends over

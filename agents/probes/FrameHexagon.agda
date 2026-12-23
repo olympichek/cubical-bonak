@@ -1,13 +1,14 @@
 module agents.probes.FrameHexagon where
 
 open import Bonak.Lib.Prelude
-open import Bonak.Coherence.Hexagon using (hexagon; diagonal; squares)
-import Bonak.νGpd
+open import Bonak.Lib.Truncation using (GDom)
+open import Bonak.Truncations.Coherence.Hexagon using (hexagon; diagonal; squares)
+import Bonak.Truncations.νGpd
 
 -- Projecting the hexagon of an extended frame recovers the frame
 -- and layer coherences even when the whole prefix is a variable.
 module _ (T : Set) where
-  open Bonak.νGpd T
+  open Bonak.Truncations.νGpd T
 
   module _ {n : ℕ} (p k : ℕ) (P : Pre (n +3)) (ε ω θ : T)
            (d : GDom (frame p (k +4) P))

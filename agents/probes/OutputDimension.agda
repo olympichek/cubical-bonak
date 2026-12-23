@@ -30,7 +30,8 @@
 
 module agents.probes.OutputDimension where
 
-open import Bonak.Lib.Prelude
+open import Bonak.Lib.Prelude hiding (Snoc)
+open import Bonak.Lib.Truncation using (HSet; hunit; hΣ; hΠ; Dom)
 open import Bonak.Lib.LeProp using (⊥)
 open import agents.probes.AdditionRewriting
 

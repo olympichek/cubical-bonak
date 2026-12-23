@@ -1,9 +1,9 @@
 # Regularising finite prefixes
 
-The [ν-set examples](/Bonak/Examples/νSet.lagda.md) illustrate how a transport along a constant family can obscure the boundary of a simplex. The `regularise` macro asks Agda for the normal form of a type, simplifies its reflected syntax and checks the result in `Set₁`. It leaves Agda’s reduction rules unchanged.
+The [ν-set examples](/Bonak/Truncations/Examples/νSet.lagda.md) illustrate how a transport along a constant family can obscure the boundary of a simplex. The `regularise` macro asks Agda for the normal form of a type, simplifies its reflected syntax and checks the result in `Set₁`. It leaves Agda’s reduction rules unchanged.
 
 ```agda
-module Bonak.Examples.Regularise where
+module Bonak.Truncations.Examples.Regularise where
 
 open import Agda.Builtin.List
 open import Agda.Builtin.Nat

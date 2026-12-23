@@ -1,14 +1,15 @@
 # Four-face coherence
 
 ```agda
-module Bonak.Coherence.Permutahedron where
+module Bonak.Truncations.Coherence.Permutahedron where
 
 open import Bonak.Lib.Prelude
+open import Bonak.Lib.Truncation using (isGroupoid)
 open import Bonak.Lib.MoorePath
-open import Bonak.Coherence.Hexagon
+open import Bonak.Truncations.Coherence.Hexagon
 ```
 
-A permutahedron is a dependent Moore path of length three between [hexagons](/Bonak/Coherence/Hexagon.lagda.md). In each segment all six edges vary together. At each point of the segment the type of the section is a `Hexagon`.
+A permutahedron is a dependent Moore path of length three between [hexagons](/Bonak/Truncations/Coherence/Hexagon.lagda.md). In each segment all six edges vary together. At each point of the segment the type of the section is a `Hexagon`.
 
 The pattern `permutahedron p₁ B₁ p₂ B₂ p₃` follows the path from the initial hexagon `B₀` to the final hexagon `B₃`. The intermediate hexagons are shared endpoints. For example, `p₁ i1` and `p₂ i0` are both `B₁` by definition.
 
@@ -32,7 +33,7 @@ Aligning corresponding vertices gives three stacked prisms, one for each of `p�
 
 [Kolomatskaia’s formula for $P_4$](https://arxiv.org/pdf/2407.10891v2#page=9) nests paths of lengths 1, 2 and 3, from outermost to innermost. Each point of the top rectangle traces a length-three path down the cube. Together, the first junctions form `B₁` and the second junctions form `B₂`.
 
-Here the nesting order is 3, 2, 1. The outer path runs from `B₀` to `B₃` through `B₁` and `B₂`. Each section is a [hexagon](/Bonak/Coherence/Hexagon.lagda.md#two-ways-to-read-the-rectangle), represented by a length-two path of unit paths.
+Here the nesting order is 3, 2, 1. The outer path runs from `B₀` to `B₃` through `B₁` and `B₂`. Each section is a [hexagon](/Bonak/Truncations/Coherence/Hexagon.lagda.md#two-ways-to-read-the-rectangle), represented by a length-two path of unit paths.
 
 ### Reversing four restrictions
 

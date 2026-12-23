@@ -21,7 +21,7 @@
 --
 -- Verdict: rejected at depth 1, 2 and 3; accepted at depth 4 and
 -- above. Edit the pragma to reproduce. On the real tower the
--- threshold is 3 (Bonak.νSet): the model's explicit up-calls slightly
+-- threshold is 3 (Bonak.Truncations.νSet): the model's explicit up-calls slightly
 -- overapproximate the solved-implicit calls the checker actually sees.
 ------------------------------------------------------------------------
 

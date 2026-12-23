@@ -1,11 +1,12 @@
 module agents.probes.SetComputation where
 
 open import Bonak.Lib.Prelude
+open import Bonak.Lib.Truncation using (hunit; hΣ; hΠ; Dom)
 open import Bonak.Lib.LeProp using (_≤_)
-import Bonak.νSet
+import Bonak.Truncations.νSet
 
 module _ (T : Set) where
-  open Bonak.νSet T
+  open Bonak.Truncations.νSet T
 
   module _ (A : HSet₀) (V : (T → Dom A) → HSet₀) where
     private

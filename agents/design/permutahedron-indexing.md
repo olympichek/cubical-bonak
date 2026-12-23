@@ -1,9 +1,9 @@
 # Permutahedron indexing
 
-The [Agda boundary](/Bonak/Coherence/Permutahedron.lagda.md#the-boundary)
+The [Agda boundary](/Bonak/Truncations/Coherence/Permutahedron.lagda.md#the-boundary)
 and the [viewer](/docs/permutahedron.js) use the same vertex labels.
 Each column follows one vertex of the
-[hexagon](/Bonak/Coherence/Hexagon.lagda.md) through the four sections.
+[hexagon](/Bonak/Truncations/Coherence/Hexagon.lagda.md) through the four sections.
 
 | Section | a | b | c | d | e | f |
 |---|---|---|---|---|---|---|

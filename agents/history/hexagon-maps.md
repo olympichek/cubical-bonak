@@ -70,4 +70,4 @@ build times cannot isolate the effect of this choice.
 [edges]: https://github.com/olympichek/cubical-bonak/commit/645f8705484fcc2d42ce10d298d6e3922bd0dd31
 [maps]: https://github.com/olympichek/cubical-bonak/commit/02e4c3c3f570c81215ba30f2b5b28988b02f8ecc
 [pairing]: https://github.com/olympichek/cubical-bonak/commit/7278fd0421760ba8f72dfe828b8b2f1bc5197af6
-[tower]: ../../Bonak/νGpd.lagda.md
+[tower]: ../../Bonak/Truncations/νGpd.lagda.md

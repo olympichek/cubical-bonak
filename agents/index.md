@@ -19,8 +19,8 @@ toolchain changes.
 ## Checking a change
 
 See [verification](../AGENTS.md#verification) for the full checks.
-To check just one tower, use `agda Bonak/Examples/νSet.lagda.md` or
-`agda Bonak/Examples/νGpd.lagda.md`. The [probe index](probes/index.md)
+To check just one tower, use `agda Bonak/Truncations/Examples/νSet.lagda.md` or
+`agda Bonak/Truncations/Examples/νGpd.lagda.md`. The [probe index](probes/index.md)
 lists the individual reduction checks and the assumptions of older
 experiments.
 

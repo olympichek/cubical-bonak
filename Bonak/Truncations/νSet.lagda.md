@@ -21,11 +21,12 @@ Frames recurse on `p`, paintings on `k`, and layers remove the last filler of a 
 ```agda
 {-# OPTIONS --no-require-unique-meta-solutions --termination-depth=2 #-}
 
-module Bonak.νSet (arity : Set) where
+module Bonak.Truncations.νSet (arity : Set) where
 
 open import Bonak.Lib.Prelude
+open import Bonak.Lib.Truncation using (HSet; hunit; hΣ; hΠ; Dom; isSetDom)
 open import Bonak.Lib.LeProp
-open import Bonak.Coherence.Hexagon using (cohLayerP; isSet→Hexagon)
+open import Bonak.Truncations.Coherence.Hexagon using (cohLayerP; isSet→Hexagon)
 
 HSet₀ : Set₁
 HSet₀ = HSet lzero

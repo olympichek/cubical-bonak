@@ -34,8 +34,8 @@ to expose the smaller prefix by matching on `D ∷ E`.
 The towers now compute `Pre` by recursion on the independent length
 and store each extension in a `Snoc` record. The public construction
 determines which combinations of indices are used. The
-[set tower](../../Bonak/νSet.lagda.md) uses termination depth 2 and the
-[groupoid tower](../../Bonak/νGpd.lagda.md) uses 3. Neither tower imports
+[set tower](../../Bonak/Truncations/νSet.lagda.md) uses termination depth 2 and the
+[groupoid tower](../../Bonak/Truncations/νGpd.lagda.md) uses 3. Neither tower imports
 the rewrite rules.
 
 Passing one extended prefix limits the argument relationships Agda

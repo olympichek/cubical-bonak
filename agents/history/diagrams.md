@@ -28,7 +28,7 @@ comparing the rendered versions in December 2026.
 A two-column diagram followed opposite vertices down the prisms.
 It made the difference between moving `w` and reversing all four
 letters explicit, but took up much of the inspector. The
-[worked example](../../Bonak/Coherence/Permutahedron.lagda.md#reversing-four-restrictions)
+[worked example](../../Bonak/Truncations/Coherence/Permutahedron.lagda.md#reversing-four-restrictions)
 now sits beside the static figure. The viewer links directly to it.
 
 [svg]: ../../docs/figures/permutahedron.svg

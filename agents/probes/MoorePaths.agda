@@ -1,6 +1,7 @@
 module agents.probes.MoorePaths where
 
 open import Bonak.Lib.Prelude
+open import Bonak.Lib.Truncation using (isProp)
 open import Bonak.Lib.MoorePath
 
 module _ {ℓ : Level} {A B : Set ℓ} (p : A ≡ B) (a : A) where

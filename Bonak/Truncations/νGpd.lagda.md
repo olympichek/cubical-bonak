@@ -1,6 +1,6 @@
 # The tower of groupoids
 
-This module repeats the construction of [`Bonak.νSet`](/Bonak/νSet.lagda.md) with groupoids in place of sets. The storage of fillers, the indices and the implicit prefix length are as described there. The groupoid tower differs as follows.
+This module repeats the construction of [`Bonak.Truncations.νSet`](/Bonak/Truncations/νSet.lagda.md) with groupoids in place of sets. The storage of fillers, the indices and the implicit prefix length are as described there. The groupoid tower differs as follows.
 
 - Frames, layers and paintings are groupoids, built with `gunit`, `gΣ` and `gΠ`.
 - The layer coherence uses a hexagon of frame coherences, which truncation no longer provides. The hexagon is a member `coh2-frame` of the mutual block, with `coh2-layer` and `coh2-painting`. These 2-coherences are built like the coherences, with hexagons in place of paths.
@@ -11,14 +11,15 @@ This module repeats the construction of [`Bonak.νSet`](/Bonak/νSet.lagda.md) w
 ```agda
 {-# OPTIONS --no-require-unique-meta-solutions --termination-depth=3 #-}
 
-module Bonak.νGpd (arity : Set) where
+module Bonak.Truncations.νGpd (arity : Set) where
 
 open import Bonak.Lib.Prelude
+open import Bonak.Lib.Truncation using (HGpd; gunit; gΣ; gΠ; GDom; isGroupoidDom)
 open import Bonak.Lib.LeProp
-open import Bonak.Coherence.Hexagon
+open import Bonak.Truncations.Coherence.Hexagon
   using (Hexagon; HexagonP; hexagon; ΣHexagon; ΣHexagonP; ΠHexagonP;
          cohLayerP; cohLayerP-filler)
-open import Bonak.Coherence.Permutahedron
+open import Bonak.Truncations.Coherence.Permutahedron
   using (module LayerCoherence)
 
 HGpd₀ : Set₁
@@ -27,7 +28,7 @@ HGpd₀ = HGpd lzero
 
 ## Signatures
 
-The prefix, fillers, frames, layers, paintings, restrictions and coherences have the signatures of `Bonak.νSet`, with `HGpd₀` in place of `HSet₀`.
+The prefix, fillers, frames, layers, paintings, restrictions and coherences have the signatures of `Bonak.Truncations.νSet`, with `HGpd₀` in place of `HSet₀`.
 
 ```agda
 open Snoc public
@@ -324,7 +325,7 @@ coh2-layer {suc n} p k D₄ q Hq r Hr s Hs ε ω θ d l =
 
 ## The tower
 
-The full frame, extension by the terminal family, finite prefixes and coinductive tower are defined as in `Bonak.νSet`.
+The full frame, extension by the terminal family, finite prefixes and coinductive tower are defined as in `Bonak.Truncations.νSet`.
 
 ```agda
 fullframe : {n : ℕ} (D : Pre n) → HGpd₀

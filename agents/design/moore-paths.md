@@ -17,11 +17,11 @@ checks the one- and four-segment cases.
 
 ## How the tower uses the segments
 
-- [Three restrictions](../../Bonak/Coherence/Hexagon.lagda.md) give
+- [Three restrictions](../../Bonak/Truncations/Coherence/Hexagon.lagda.md) give
   `hexagon s₁ m s₂`. The shared edge `m` is the diagonal. The pattern
   puts it between the squares even though the dependent pair stores
   it first.
-- [Four restrictions](../../Bonak/Coherence/Permutahedron.lagda.md)
+- [Four restrictions](../../Bonak/Truncations/Coherence/Permutahedron.lagda.md)
   give `permutahedron p₁ B₁ p₂ B₂ p₃`. Each segment carries a filled
   hexagon. The junctions are themselves filled hexagons. For instance,
   `p₁ i1` and `p₂ i0` both reduce to `B₁`.

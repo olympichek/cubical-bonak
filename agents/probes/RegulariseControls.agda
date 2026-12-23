@@ -1,7 +1,7 @@
 module agents.probes.RegulariseControls where
 
 open import Bonak.Lib.Prelude
-open import Bonak.Examples.Regularise
+open import Bonak.Truncations.Examples.Regularise
 
 module _ (A : Set) (x : A) (P : A → Set₁) (φ : I) (u : I → A) where
   constantT : regularise (P (transp (λ _ → A) i0 x)) ≡ P x

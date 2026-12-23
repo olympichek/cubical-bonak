@@ -1,11 +1,12 @@
 module agents.probes.GpdComputation where
 
 open import Bonak.Lib.Prelude
+open import Bonak.Lib.Truncation using (gunit; gΣ; gΠ; GDom)
 open import Bonak.Lib.LeProp using (_≤_)
-import Bonak.νGpd
+import Bonak.Truncations.νGpd
 
 module _ (T : Set) where
-  open Bonak.νGpd T
+  open Bonak.Truncations.νGpd T
 
   module _ (A : HGpd₀) (V : (T → GDom A) → HGpd₀) where
     private

@@ -1,6 +1,6 @@
 # Hexagon boundaries and lifts
 
-The [hexagon](../../Bonak/Coherence/Hexagon.lagda.md) takes three maps
+The [hexagon](../../Bonak/Truncations/Coherence/Hexagon.lagda.md) takes three maps
 `Q R S : Y → X`, three paths `l r z` in `Y`, and three connecting paths
 `k u v` in `X`. The maps act on the three paths in order. The lifted
 boundary uses the same order.
@@ -13,7 +13,7 @@ HexagonP P Fq Fr Fs H l' r' z' k' u' v'
 ## Reading a prism segment
 
 The middle segment of the
-[permutahedron](../../Bonak/Coherence/Permutahedron.lagda.md) uses
+[permutahedron](../../Bonak/Truncations/Coherence/Permutahedron.lagda.md) uses
 the second squares of three lateral hexagons and the first squares
 of the other three.
 
@@ -36,7 +36,7 @@ to be the identity even when `S` itself is arbitrary.
 
 ## Pairing and evaluation
 
-The frame clause of [the groupoid tower](../../Bonak/νGpd.lagda.md)
+The frame clause of [the groupoid tower](../../Bonak/Truncations/νGpd.lagda.md)
 uses `ΣHexagon` to build a hexagon in a total space with three paired
 maps. The painting clause uses `ΣHexagonP` to pair two successive lifts.
 Its second input lies over the total hexagon produced by `ΣHexagon`.

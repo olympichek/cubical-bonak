@@ -9,7 +9,7 @@ reserve headings for actual sections.
 
 For example, the important fact about `toPre` is that a numeral length
 exposes the prefix constructors even with variable fillers. The
-[set tower](../../Bonak/νSet.lagda.md) explains this at the definition.
+[set tower](../../Bonak/Truncations/νSet.lagda.md) explains this at the definition.
 The [prefix history](../history/prefixes.md) is the place to compare
 representations that were tried.
 

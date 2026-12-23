@@ -3,14 +3,15 @@
 The arity `⊤` gives augmented semi-simplicial sets, and the arity `Bool` gives semi-cubical sets. A semi-simplicial set is an augmented one whose first filler is the unit set.
 
 ```agda
-module Bonak.Examples.νSet where
+module Bonak.Truncations.Examples.νSet where
 
 open import Bonak.Lib.Prelude
-open import Bonak.Examples.Regularise using (regularise)
-import Bonak.νSet
+open import Bonak.Lib.Truncation using (hunit)
+open import Bonak.Truncations.Examples.Regularise using (regularise)
+import Bonak.Truncations.νSet
 
-module Simplicial = Bonak.νSet ⊤
-module Cubes = Bonak.νSet Bool
+module Simplicial = Bonak.Truncations.νSet ⊤
+module Cubes = Bonak.Truncations.νSet Bool
 
 AugmentedSemiSimplicial : Set₁
 AugmentedSemiSimplicial = Simplicial.νSets
@@ -24,7 +25,7 @@ SemiCubical = Cubes.νSets
 
 ## Finite prefixes
 
-The number in each name counts filler families, starting with the augmentation. Each step of [`PreAt`](/Bonak/νSet.lagda.md?plain=1#L213) adds a family of sets indexed by boundaries built from the preceding families. Read the outer chain of `Σ`s from the inside out, starting with the empty prefix `Unit*`. At each step, `D` is the prefix built so far.
+The number in each name counts filler families, starting with the augmentation. Each step of [`PreAt`](/Bonak/Truncations/νSet.lagda.md?plain=1#L214) adds a family of sets indexed by boundaries built from the preceding families. Read the outer chain of `Σ`s from the inside out, starting with the empty prefix `Unit*`. At each step, `D` is the prefix built so far.
 
 To reproduce the output in [Agda mode](https://agda.readthedocs.io/en/v2.9.0/tools/emacs-mode.html#global-commands), load this file with `C-c C-l`, press `C-c C-n` and enter the name above the output, including the prime where shown.
 
@@ -89,7 +90,7 @@ The family `λ i → Dom (D .fst .snd tt)` ignores `i`. Transport in this family
 
 Cubical Agda lacks this general reduction rule. Here the type of augmentations comes from the variable `D`, so reduction stops at `transp`. We can still prove the equality by a path. As `j` runs from `i0` to `i1`, `transp (λ _ → A) j x` goes from the stuck transport to `x`. This is the proof of [`transportRefl`](/Bonak/Lib/Prelude.lagda.md?plain=1#L109).
 
-We can use metaprogramming to make the shared augmentation visible. The [`regularise` macro](/Bonak/Examples/Regularise.lagda.md) first asks Agda to normalise the type. It then walks the resulting syntax from the inside out, replacing each transport whose family ignores the interval variable with its input. Agda checks the new type in `Set₁`. The prime marks the result. Proving it equal to the original type is a separate task.
+We can use metaprogramming to make the shared augmentation visible. The [`regularise` macro](/Bonak/Truncations/Examples/Regularise.lagda.md) first asks Agda to normalise the type. It then walks the resulting syntax from the inside out, replacing each transport whose family ignores the interval variable with its input. Agda checks the new type in `Set₁`. The prime marks the result. Proving it equal to the original type is a separate task.
 
 ```agda
 SemiSimplicial3′ : Set₁

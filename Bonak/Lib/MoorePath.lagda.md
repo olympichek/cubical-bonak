@@ -4,6 +4,7 @@
 module Bonak.Lib.MoorePath where
 
 open import Bonak.Lib.Prelude
+open import Bonak.Lib.Truncation using (isProp; isNType; truncatedRetract; isNTypePathP)
 ```
 
 A Moore path of length `n` from `x` to `y` in a type `X` consists of `n` composable cubical paths. The constructor `last` gives a path of length one, and `p ▹ ps` adds a segment at the beginning. All lengths are positive integers.

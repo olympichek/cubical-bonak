@@ -2,8 +2,8 @@
 
 Keep self-contained SVGs next to the exposition and a
 [separate viewer](../../docs/permutahedron.html) for inspection. The
-[three-face](../../Bonak/Coherence/Hexagon.lagda.md) and
-[four-face](../../Bonak/Coherence/Permutahedron.lagda.md) modules still
+[three-face](../../Bonak/Truncations/Coherence/Hexagon.lagda.md) and
+[four-face](../../Bonak/Truncations/Coherence/Permutahedron.lagda.md) modules still
 explain the construction when viewed as Markdown.
 
 ## What must survive a change of view
@@ -16,7 +16,7 @@ The maps, endpoints and Agda expression are unchanged.
 
 Following a single vertex down the prisms takes `qrsw` to `wqrs`.
 Reversing all four letters takes it to `wsrq`.
-The [worked example](../../Bonak/Coherence/Permutahedron.lagda.md#reversing-four-restrictions)
+The [worked example](../../Bonak/Truncations/Coherence/Permutahedron.lagda.md#reversing-four-restrictions)
 follows both orders of reversal.
 
 Green and violet trace the two routes. With sections enabled, the shared

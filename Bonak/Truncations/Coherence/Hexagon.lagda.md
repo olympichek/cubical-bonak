@@ -1,9 +1,10 @@
 # Three-face coherence
 
 ```agda
-module Bonak.Coherence.Hexagon where
+module Bonak.Truncations.Coherence.Hexagon where
 
 open import Bonak.Lib.Prelude
+open import Bonak.Lib.Truncation using (isProp; isSet; isGroupoid)
 open import Bonak.Lib.MoorePath
 ```
 

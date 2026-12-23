@@ -1,6 +1,6 @@
 # Cubical Bonak
 
-Cubical Bonak implements [ν-sets](/Bonak/νSet.lagda.md) and [ν-groupoids](/Bonak/νGpd.lagda.md) in Cubical Agda. Both constructions take a type of face labels. One label gives augmented semi-simplicial objects and two give semi-cubical objects. See the [set examples](/Bonak/Examples/νSet.lagda.md), [groupoid examples](/Bonak/Examples/νGpd.lagda.md) and [documentation](https://olympichek.github.io/cubical-bonak/).
+Cubical Bonak implements [ν-sets](/Bonak/Truncations/νSet.lagda.md) and [ν-groupoids](/Bonak/Truncations/νGpd.lagda.md) in Cubical Agda. Both constructions take a type of face labels. One label gives augmented semi-simplicial objects and two give semi-cubical objects. See the [set examples](/Bonak/Truncations/Examples/νSet.lagda.md), [groupoid examples](/Bonak/Truncations/Examples/νGpd.lagda.md) and [documentation](https://olympichek.github.io/cubical-bonak/).
 
 The implementation draws on three lines of work.
 
@@ -16,11 +16,11 @@ Each layer contains one painting per face label. Restriction to face zero select
 
 ### Coherence of restrictions
 
-A path witnesses that two face restrictions commute after adjusting their indices. For three restrictions, the six orders form a [hexagon](/Bonak/Coherence/Hexagon.lagda.md). Its filling shows that the two routes between opposite vertices agree.
+A path witnesses that two face restrictions commute after adjusting their indices. For three restrictions, the six orders form a [hexagon](/Bonak/Truncations/Coherence/Hexagon.lagda.md). Its filling shows that the two routes between opposite vertices agree.
 
-In the set tower, truncation fills the hexagon. The groupoid tower constructs this filling recursively and uses truncation one level higher to fill the [permutahedron](/Bonak/Coherence/Permutahedron.lagda.md) for four restrictions.
+In the set tower, truncation fills the hexagon. The groupoid tower constructs this filling recursively and uses truncation one level higher to fill the [permutahedron](/Bonak/Truncations/Coherence/Permutahedron.lagda.md) for four restrictions.
 
-We use Kolomatskaia’s cubical decomposition with the [Moore paths](/Bonak/Lib/MoorePath.lagda.md) nested in [reverse order](/Bonak/Coherence/Hexagon.lagda.md#two-ways-to-read-the-rectangle). The outer path has two segments for the hexagon and three for the permutahedron. See the [boundary diagram](/Bonak/Coherence/Permutahedron.lagda.md#the-boundary) and [interactive viewer](https://olympichek.github.io/cubical-bonak/permutahedron.html).
+We use Kolomatskaia’s cubical decomposition with the [Moore paths](/Bonak/Lib/MoorePath.lagda.md) nested in [reverse order](/Bonak/Truncations/Coherence/Hexagon.lagda.md#two-ways-to-read-the-rectangle). The outer path has two segments for the hexagon and three for the permutahedron. See the [boundary diagram](/Bonak/Truncations/Coherence/Permutahedron.lagda.md#the-boundary) and [interactive viewer](https://olympichek.github.io/cubical-bonak/permutahedron.html).
 
 The table compares the six steps of Bonak’s coherence decomposition. In Cubical Agda, frame and painting coherences pair their components definitionally. The layer steps use the hexagon and permutahedron fillings.
 
@@ -28,10 +28,10 @@ The table compares the six steps of Bonak’s coherence decomposition. In Cubica
 |---|---|---|
 | coh-frame | [`eq_existT_curried`](https://github.com/artagnon/bonak/blob/dacf471a53454e365cc3f2be6dfb13060d20a14a/theories/Lib/SigT.v#L20) | definitional pairing |
 | coh-painting | [`eq_existT_curried_dep`](https://github.com/artagnon/bonak/blob/dacf471a53454e365cc3f2be6dfb13060d20a14a/theories/Lib/SigT.v#L35) | definitional pairing |
-| coh-layer | [`rew_cohLayer_hex`](https://github.com/artagnon/bonak/blob/dacf471a53454e365cc3f2be6dfb13060d20a14a/theories/%CE%BDSet/Lemmas.v#L128) | [`cohLayerP`](/Bonak/Coherence/Hexagon.lagda.md?plain=1#L211) |
+| coh-layer | [`rew_cohLayer_hex`](https://github.com/artagnon/bonak/blob/dacf471a53454e365cc3f2be6dfb13060d20a14a/theories/%CE%BDSet/Lemmas.v#L128) | [`cohLayerP`](/Bonak/Truncations/Coherence/Hexagon.lagda.md?plain=1#L212) |
 | coh2-frame | [`eq_existT_curried_hex`](https://github.com/artagnon/bonak/blob/dacf471a53454e365cc3f2be6dfb13060d20a14a/theories/%CE%BDGpd/Lemmas.v#L12) | definitional pairing |
 | coh2-painting | [`eq_existT_curried_hex_dep`](https://github.com/artagnon/bonak/blob/dacf471a53454e365cc3f2be6dfb13060d20a14a/theories/%CE%BDGpd/Lemmas.v#L45) | definitional pairing |
-| coh2-layer | [`rew_coh2Layer_perm4`](https://github.com/artagnon/bonak/blob/dacf471a53454e365cc3f2be6dfb13060d20a14a/theories/%CE%BDGpd/Lemmas.v#L203) | [`coh2LayerP`](/Bonak/Coherence/Permutahedron.lagda.md?plain=1#L178) |
+| coh2-layer | [`rew_coh2Layer_perm4`](https://github.com/artagnon/bonak/blob/dacf471a53454e365cc3f2be6dfb13060d20a14a/theories/%CE%BDGpd/Lemmas.v#L203) | [`coh2LayerP`](/Bonak/Truncations/Coherence/Permutahedron.lagda.md?plain=1#L179) |
 
 ## Typechecking and documentation
 

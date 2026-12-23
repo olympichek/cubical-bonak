@@ -3,14 +3,15 @@
 The arity `⊤` gives augmented semi-simplicial groupoids, and the arity `Bool` gives semi-cubical groupoids. A semi-simplicial groupoid is an augmented one whose first filler is the unit groupoid.
 
 ```agda
-module Bonak.Examples.νGpd where
+module Bonak.Truncations.Examples.νGpd where
 
 open import Bonak.Lib.Prelude
-open import Bonak.Examples.Regularise using (regularise)
-import Bonak.νGpd
+open import Bonak.Lib.Truncation using (gunit)
+open import Bonak.Truncations.Examples.Regularise using (regularise)
+import Bonak.Truncations.νGpd
 
-module Simplicial = Bonak.νGpd ⊤
-module Cubes = Bonak.νGpd Bool
+module Simplicial = Bonak.Truncations.νGpd ⊤
+module Cubes = Bonak.Truncations.νGpd Bool
 
 AugmentedSemiSimplicialGpd : Set₁
 AugmentedSemiSimplicialGpd = Simplicial.νGpds
@@ -24,7 +25,7 @@ SemiCubicalGpd = Cubes.νGpds
 
 ## Finite prefixes
 
-The normal forms of `SemiSimplicial1` through `SemiSimplicial4` are identical to those in the [ν-set examples](/Bonak/Examples/νSet.lagda.md#finite-prefixes) up to replacing `HSet` with `HGpd` and `Dom` with `GDom`. The same boundaries index the families of augmentations, vertices, edges and triangles.
+The normal forms of `SemiSimplicial1` through `SemiSimplicial4` are identical to those in the [ν-set examples](/Bonak/Truncations/Examples/νSet.lagda.md#finite-prefixes) up to replacing `HSet` with `HGpd` and `Dom` with `GDom`. The same boundaries index the families of augmentations, vertices, edges and triangles.
 
 ```agda
 SemiSimplicial1 : Set₁
@@ -49,9 +50,9 @@ SemiSimplicial5 : Set₁
 SemiSimplicial5 = Simplicial.PreAt 5
 ```
 
-In the ν-set tower, [`isSet→Hexagon`](/Bonak/Coherence/Hexagon.lagda.md?plain=1#L47) fills the hexagon using the proof that the frame is a set. For `Simplicial.PreAt 5`, this leaves a term of the form `isSetDom A x x refl refl i j`, where `A` is the variable set of augmentations. Agda cannot reduce this term to `x`. The two expressions then occur as indices of the vertex family, so the type obtained by simplifying constant transports and compositions alone fails to typecheck.
+In the ν-set tower, [`isSet→Hexagon`](/Bonak/Truncations/Coherence/Hexagon.lagda.md?plain=1#L48) fills the hexagon using the proof that the frame is a set. For `Simplicial.PreAt 5`, this leaves a term of the form `isSetDom A x x refl refl i j`, where `A` is the variable set of augmentations. Agda cannot reduce this term to `x`. The two expressions then occur as indices of the vertex family, so the type obtained by simplifying constant transports and compositions alone fails to typecheck.
 
-In the ν-groupoid tower, [`coh2-frame`](/Bonak/νGpd.lagda.md?plain=1#L111) constructs the hexagon explicitly. Here `SemiSimplicial5` computes fully after regularisation. The [`regularise` macro](/Bonak/Examples/Regularise.lagda.md) removes every transport and homogeneous composition from the raw normal form, and Agda checks the resulting type in `Set₁`.
+In the ν-groupoid tower, [`coh2-frame`](/Bonak/Truncations/νGpd.lagda.md?plain=1#L112) constructs the hexagon explicitly. Here `SemiSimplicial5` computes fully after regularisation. The [`regularise` macro](/Bonak/Truncations/Examples/Regularise.lagda.md) removes every transport and homogeneous composition from the raw normal form, and Agda checks the resulting type in `Set₁`.
 
 To reproduce the regularised form, load this file in Agda mode with `C-c C-l`, press `C-c C-n` and enter `regularise SemiSimplicial5`. This can take several minutes.
 

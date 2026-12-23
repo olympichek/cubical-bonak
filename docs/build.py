@@ -80,9 +80,9 @@ def build_viewer(site):
     # Resolve the overview links at build time so they also work from disk.
     links = {}
     for module, names in [
-        ("Bonak.Coherence.Permutahedron", "Permutahedron coh2LayerP"),
-        ("Bonak.Coherence.Hexagon", "Hexagon"),
-        ("Bonak.νGpd", "coh-frame coh2-frame"),
+        ("Bonak.Truncations.Coherence.Permutahedron", "Permutahedron coh2LayerP"),
+        ("Bonak.Truncations.Coherence.Hexagon", "Hexagon"),
+        ("Bonak.Truncations.νGpd", "coh-frame coh2-frame"),
     ]:
         declarations = Declarations()
         declarations.feed((site / page_file(module)).read_text(encoding="utf-8"))

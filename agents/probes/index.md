@@ -45,8 +45,8 @@ These experiments stay outside both `Checks.agda` and `Everything.agda`.
 
 ### Regularised normal forms
 
-The [ν-set examples](../../Bonak/Examples/νSet.lagda.md) use the
-[regularise macro](../../Bonak/Examples/Regularise.lagda.md) for edges
+The [ν-set examples](../../Bonak/Truncations/Examples/νSet.lagda.md) use the
+[regularise macro](../../Bonak/Truncations/Examples/Regularise.lagda.md) for edges
 and triangles. Two further checks run separately.
 
 - [RegulariseControls](RegulariseControls.agda) checks with `refl`
