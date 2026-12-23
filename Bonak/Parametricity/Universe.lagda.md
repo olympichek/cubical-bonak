@@ -8,8 +8,11 @@ module Bonak.Parametricity.Universe where
 open import Bonak.Lib.Prelude
 open import Bonak.Lib.Truncation using (isTruncated; isNType; isNTypeΣ; isNTypeΠ; isNType⊤)
 open import Bonak.Lib.Equiv using (iso; via)
+```
 
--- Closure under dependent sums is independent of the face labels.
+Closure under dependent sums is independent of the face labels, so it is a field of the universe.
+
+```agda
 record Universe : Set₂ where
   field
     Code : Set₁
@@ -22,9 +25,11 @@ record Universe : Set₂ where
     sum : {A : Set} {B : A → Set} →
           Contains A → ((x : A) → Contains (B x)) → Contains (Σ A B)
 open Universe public
+```
 
--- The empty frame is terminal. A layer takes a dependent product
--- over T, even when T itself has no code in the universe.
+The closure properties of boundaries depend on the type `T` of face labels. The empty frame is terminal. A layer takes a dependent product over `T`, even when `T` itself has no code in the universe.
+
+```agda
 record BoundaryClosure (T : Set) (V : Universe) : Set₁ where
   field
     unit : Contains V ⊤
@@ -83,7 +88,6 @@ unit (unary V u) = u
 product (unary V u) {B} b = subst (Contains V)
   (via (iso (λ x _ → x) (λ f → f tt) (λ _ → refl) (λ _ → refl))) (b tt)
 
--- With two labels a layer is determined by a pair of entries.
 binary : (V : Universe) → Contains V ⊤ → BoundaryClosure Bool V
 unit (binary V u) = u
 product (binary V u) {B} b =

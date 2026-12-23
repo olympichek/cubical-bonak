@@ -155,10 +155,13 @@ Each of the three maps `at-q`, `at-r`, `at-s` first restricts a painting and the
         (isGroupoid→isPropHexagon
           {Q = λ z → w (rfq↑ z)} {R = λ z → w (rfr↑ z)} {S = λ z → w (rfs↑ z)}
           {l = rs≡sr} {r = qs≡sq} {z = qr≡rq} g) _
+```
 
+The layer hexagons over `Y` start from the dependent paths `rsw≡srw′`, `qsw≡sqw′` and `qrw≡rqw′`.
+
+```agda
     module _
       {sw′ : T̃ sw} {rw′ : T̃ rw} {qw′ : T̃ qw}
-      -- the dependent paths from which the layer hexagons over Y start
       {rsw≡srw′ : PathP (λ i → S (rsw≡srw i)) (Fr⁺ sw sw′) (Fs⁺ rw rw′)}
       {qsw≡sqw′ : PathP (λ i → S (qsw≡sqw i)) (Fq↑ sw sw′) (Fs⁺ qw qw′)}
       {qrw≡rqw′ : PathP (λ i → S (qrw≡rqw i)) (Fq↑ rw rw′) (Fr↑ qw qw′)}

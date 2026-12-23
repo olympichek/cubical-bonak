@@ -80,9 +80,11 @@ It suffices to prove that the answers are unique at the states of the chosen seq
     first (align i) = snd (arrive refl (first s) (first t)) i
     value (align i) p = answers p i
     link (align i) p = snd (transition p) i
+```
 
-  -- Reconstruct a stream from a table. Transport is confined to this
-  -- direction, and both transports compute on a scanned stream.
+The function `from` reconstructs a stream from a table. Transport is confined to this direction, and both transports compute on a scanned stream.
+
+```agda
   from : (t : Table) (p : ℕ) (x : A p) → x ≡ᵉ at t p → Stream p x
   choose (from t p _ same) = value t p
   later (from t p _ same) = from t (suc p) _ (link t p)

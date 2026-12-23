@@ -120,9 +120,9 @@ module _ {X : Set ℓ} {Y : X → Set ℓ'} {x : X} {y : Y x} (h : Rigid x) wher
 
 If one section is rigid then the relation witnesses between it and a fixed partner form a proposition. This also applies after adjoining a contractible family of extra inputs.
 
+Fixing the right section gives a contractible total space. Rigidity of the left section then makes the witness unique.
+
 ```agda
--- Fixing the right section gives a contractible total space.
--- Rigidity of the left section then makes the witness unique.
 unique : ∀ {Γ : Set₁} {X Y : Γ → Set}
   (R : (γ : Γ) → X γ → Y γ → Set) (h : ∀ γ → Both (R γ))
   (x : ∀ γ → X γ) (r : Rigid x) →
@@ -143,9 +143,11 @@ extendRigid {Γ} {X} {Y} s c h p i j γ y = (q ∙ r) i j γ y
   r : _≡_ {A = Path ((δ : Γ) → Y δ → X δ) (λ δ _ → s δ)
     (λ δ _ → s δ)} (λ k δ _ → p k δ (c δ .fst)) refl
   r a b δ z = h (λ k u → p k u (c u .fst)) a b δ
+```
 
--- Both routes give relations over the same composite. The comparison
--- is made over the entire input section before evaluating it at a point.
+Both routes give relations over the same composite. The comparison is made over the entire input section before it is evaluated at a point.
+
+```agda
 module _ {Γ : Set₁} {X Y : Γ → Set} (E : Γ → Set)
          (c : ∀ γ → isContr (E γ))
          (R : (γ : Γ) → X γ → Y γ → Set) (h : ∀ γ → Both (R γ))

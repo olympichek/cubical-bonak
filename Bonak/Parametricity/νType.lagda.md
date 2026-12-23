@@ -123,9 +123,11 @@ module Grow (A : Stage) where
     Frames.layer nextFrames T p = Row.L (w p) T
     Frames.push nextFrames T p k D x l =
       cast (λ r → Row.F r T k D) (link t p) (x , l)
+```
 
-    -- The transition carries both components, so restricting a pair
-    -- gives the pair of restrictions along the very same equation.
+The transition carries both components, so restricting a pair gives the pair of restrictions along the very same equation.
+
+```agda
     pairStep : ∀ T p k D q .(h : q ≤ k) ε (x : Row.F (w p) T (k +2) D)
       (l : Row.L (w p) T (suc k) D x) →
       push T p k (D .pre) (Row.rf (w p) T (suc k) D (suc q) h ε x)
@@ -167,9 +169,11 @@ Face zero selects an entry. At a positive face we restrict the leading layer and
         in box T p k (D .pre) (D .fil) a
           (m , cast (paint T (suc p) k (D .pre) (D .fil))
             (reverse (pairStep T p k D q h ε x l)) v)
+```
 
-      -- Each choice is an operation on all prefixes of this length.
-      -- Restricting a layer uses the case r = 0.
+Each choice is an operation on all prefixes of this length. Restricting a layer uses the case $r = 0$.
+
+```agda
       Square : ∀ p → Row B p → Set₁
       Square p v = (k q : ℕ) .(h : q ≤ k) (r : ℕ) .(g : r ≤ q)
         (T : Set) (D : N.Longer T) (ε ω : T) (x : Row.F v T (k +2) D) →

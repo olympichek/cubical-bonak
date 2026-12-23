@@ -71,7 +71,7 @@ module Fold (ep : Endpoint) where
 
 ## Folding unexposed layers
 
-The number of exposed layers and the prefix length vary independently. Use unit where an internal index extends beyond a stored prefix.
+The number of exposed layers and the prefix length vary independently. Use unit where an internal index extends beyond a stored prefix. In `pack`, each `merge` folds one unexposed layer into its predecessor.
 
 ```agda
   Pre : ℕ → Set₁
@@ -80,7 +80,6 @@ The number of exposed layers and the prefix length vary independently. Use unit 
   Pre (suc n) = Snoc (Pre n) (Fil {n})
 
   base : ∀ {n} p → Pre n → Row p
-  -- Each merge folds one unexposed layer into its predecessor.
   pack : ∀ {n} (p k : ℕ) → Pre n → Row p
   pack p zero X = base p X
   pack p (suc k) X = merge p (pack (suc p) k X)
@@ -186,9 +185,11 @@ Change both prefixes along `expose`. The resulting map pairs the restriction of 
     change p (ap (merge p) α) (ap (merge p) β) (lift p X Y f) ≡ᵉ
     lift p X' Y' (change (suc p) α β f)
   lifting p X .X Y .Y same same f = same
+```
 
-  -- After exposing both prefixes, the face map decomposes into
-  -- the preceding face map and its action on paintings.
+After exposing both prefixes, the face map decomposes into the preceding face map and its action on paintings.
+
+```agda
   components : ∀ {n} p k (X : Pre (n +2)) q .(h : q ≤ k) →
     change (suc p) (expose p (suc k) X) (expose p k (X .pre))
       (face (suc p) k X q h) ≡ᵉ
@@ -205,8 +206,11 @@ Change both prefixes along `expose`. The resulting map pairs the restriction of 
         (pack (suc p) (suc k) (X .pre) , painting (p +2) (suc k) (X .pre) (X .fil))
         (pack (suc p) k (X .pre .pre) , painting (p +2) k (X .pre .pre) (X .pre .fil)))
           (components (suc p) k X q h))
+```
 
-  -- At the seed the structured map is just a function.
+At the seed the structured map is just a function.
+
+```agda
   first-view : ∀ {n} k (X : Pre (suc n))
              → frame 1 k X ≡ᵉ painting 0 k (X .pre) (X .fil) tt
   first-view k X = view 0 k X tt
@@ -270,10 +274,11 @@ The stored projection square transports the last label. Compare both routes in a
     (f : X → Y) (g : X' → Y') → change 0 α β f ≡ᵉ g →
     (x : X) → g (cast (λ A → A) α x) ≡ cast (λ A → A) β (f x)
   eval X Y .X .Y same same f .f same x = refl
+```
 
-  -- Keep the layer argument under a function type. The path of
-  -- frames then depends only on the input frame, even when the
-  -- type of layers above that frame is empty.
+Keep the layer argument under a function type. The path of frames then depends only on the input frame, even when the type of layers above that frame is empty.
+
+```agda
   commute : ∀ {n} p k (X : Pre (n +2)) q .(h : q ≤ k)
             (z : frame p (k +2) X) →
     let Y = X .pre
@@ -405,9 +410,11 @@ Translate each internal prefix by reindexing every family along the comparison o
   family : ∀ {n} (D : U.Pre ⊤ n) → U.Fil ⊤ D → H.Fil (tr D)
   tr {zero} _ = tt*
   tr {suc n} D = snoc (tr (D .pre)) (family (D .pre) (D .fil))
+```
 
-  -- The layer and painting relations lie over a frame witness.
-  -- At the first layer the fold has already discarded the unit field.
+The layer and painting relations lie over a frame witness. At the first layer the fold has already discarded the unit field.
+
+```agda
   frame-rel : ∀ {n} p k (D : U.Pre ⊤ n) → U.frame ⊤ p k D → H.frame p k (tr D) → Set
   frames : ∀ {n} p k (D : U.Pre ⊤ n) → Both (frame-rel p k D)
   family D E p y = E p (back {R = frame-rel p 0 D} (frames p 0 D) y)
@@ -516,11 +523,12 @@ The restrictions respect the relations on frames, layers and paintings simultane
     restr-layer-rel zero k D q h a b , restr-painting-rel 1 k D E q h (a , b) c
   restr-painting-rel (suc p) (suc k) D E (suc q) h a (b , c) =
     restr-layer-rel (suc p) k D q h a b , restr-painting-rel (p +2) k D E q h (a , b) c
+```
 
+In the successor case of `restr-layer-rel`, the left and right transports start at the same two-step restriction. Match their paths in the space of sections, then transport the painting relation along the resulting dependent path.
+
+```agda
   restr-layer-rel {zero} p k D q h a b = tt
-  -- The left and right transports start at the same two-step
-  -- restriction. Match their paths in the space of sections, then
-  -- transport the painting relation along the resulting dependent path.
   restr-layer-rel {suc n} p k D q h {x} {y} a {u} {v} b =
     transport (λ i → painting-rel p k (D .pre .pre) (D .pre .fil)
       (match i) (source i) (target i)) start
@@ -665,9 +673,11 @@ module Sequence (l : Leibniz) (V : Universe) (U : Raw.Classifier)
 
     out : νTypes → L
     out v = (λ n → fst (scan v n)) , λ n → same
+```
 
-    -- Rebase one filler over the chosen prefix. The second projection
-    -- witnesses the next alignment, with its precise projection law.
+The function `lift` rebases one filler over the chosen prefix. The second projection witnesses the next alignment, with its precise projection law.
+
+```agda
     lift : ∀ n (p : B n) (q : B (suc n)) {t : B n} →
            fst q ≡ᵉ t → t ≡ᵉ p → Σ (R n p) (λ a → q ≡ᵉ (p , a))
     lift n ._ q same same = snd q , same

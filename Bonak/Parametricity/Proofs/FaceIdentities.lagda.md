@@ -643,8 +643,11 @@ A cut specifies which suffix to forget. A cover packs a layout into the requeste
   Pres : ∀ {n} {X Y : Scope n} → Rules X → Rules Y → Map X Y → Set₂
   Pres a b f = ∀ {Γ} (A : Γ → Set) D O x → a A D O x →
      b A D O (λ v → f (A v) (D v) (x v))
+```
 
-  -- A new family of inputs indexed by a list of free labels.
+A cell is a new family of inputs indexed by a list of free labels.
+
+```agda
   module Cell {n m : ℕ} {π : Projection n (suc m)} (c : Cut π)
               {X : Scope n} (e : Rules X) (H : Names) (p : ℕ) where
     Boundary = (T : Set) (D : Pre T n) → X T D → Arg H T → frame T p 0 (π T D .pre)
@@ -802,8 +805,11 @@ A new occurrence contributes one tag with its own dimension and free labels. The
     new = slots (extra (tags S))
       (λ { (inl i) → dim S i ; (inr _) → p })
       (λ { (inl i) → args S i ; (inr _) → H })
+```
 
-    -- The boundary of a top cell is independent of its own family.
+The boundary of a top cell is independent of its own family.
+
+```agda
     module C = Collapse t S b
     module V = View X
     open C using (Ω; module Z; packR; cur; fixed; valid)
@@ -1229,14 +1235,13 @@ The reference tower is a run of a [coinductive system](/Bonak/Lib/Coinduction.la
 
 ## Canonical face identities
 
-The computed operations supply the distinguished table. The transition equations are inductive identities by reflexivity.
+The computed operations supply the distinguished table. At the canonical stages the recursive equations hold by conversion, so the transition equations are inductive identities by reflexivity.
 
 ```agda
 module CanonicalChoices (law : SplitLeibniz) where
   open Stored
   module U = Computed law
 
-  -- At the canonical stages the recursive equations hold by conversion.
   canonicalFrames : ℕ → Frames
   Frames.Pre (canonicalFrames n) T = U.Pre T n
   Frames.frame (canonicalFrames n) T = U.frame T {n}
@@ -1283,14 +1288,11 @@ module CanonicalChoices (law : SplitLeibniz) where
     ≡ᵉ canonicalRow n (suc p)
   links zero p = same
   links (suc n) p = same
-
-  -- Rigidity holds for a section over the row presentation. Compare
-  -- two uniform paths there, then use the section of the packing map.
 ```
 
 ## Uniqueness for two restrictions
 
-The choices are paths between sections, so rigidity of the source suffices. Apply the result to the two restrictions and evaluate it at an arbitrary frame.
+The choices are paths between sections, so rigidity of the source suffices. Apply the result to the two restrictions and evaluate it at an arbitrary frame. Rigidity holds for a section over the row presentation. Compare two uniform paths there, then use the section of the packing map.
 
 ```agda
   module Twice (n p k q : ℕ) .(h : q ≤ k) (r : ℕ) .(g : r ≤ q) where
@@ -1476,8 +1478,11 @@ A path of stages alone does not determine the continuation. Carry the extended p
     step c = first ∙ cong apply (restr-painting-path n) ∙
       (λ i → Step.B.eval n (paintMatch (Step.B.nextFrames n) (paintAt n) i) , next) ∙
       (λ i → Grow.At.result (canonicalStage n) (Fixed.rows n c i) , next)
+```
 
-  -- Match the next observation and all its possible continuations.
+A response matches the next observation and all its possible continuations.
+
+```agda
   Response : ∀ n → D.PreAt n → State → Set₂
   Response n d z = Σ[ a ∈ (Family n d ≡ Ask n z) ]
     ({x : Family n d} {y : Ask n z} → PathP (λ i → a i) x y →
