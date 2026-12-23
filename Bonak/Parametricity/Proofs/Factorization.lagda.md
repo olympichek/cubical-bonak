@@ -13,7 +13,7 @@ For a family of maps indexed by `I`, record the intermediate family and the equa
 ```agda
 open import Bonak.Lib.Identity
 open import Bonak.Parametricity.Leibniz using (Endpoint)
-open import Bonak.Lib.LeProp using () renaming (⊥ to 𝟘)
+open import Bonak.Lib.Prelude using () renaming (⊥ to 𝟘)
 open import Agda.Builtin.Unit renaming (⊤ to 𝟙; tt to ⋆)
 open import Agda.Builtin.Cubical.Equiv using (equiv-proof)
 import Bonak.Lib.Equiv as L

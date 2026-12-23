@@ -9,12 +9,14 @@ We compare the towers with computed coherence choices first. For histories, comp
 module Bonak.Parametricity.SSTEquiv where
 
 open import Bonak.Lib.Prelude
+open import Bonak.Lib.Prefix
 open import Bonak.Lib.Truncation
   using (isSet⊤; hset; Dom; isSetDom; hgpd; GDom; isGroupoidDom)
-open import Bonak.Lib.Universe using (Universe; Code; El; TypeUniverse; HTypeUniverse)
+open import Bonak.Parametricity.Universe using (Universe; Code; El; TypeUniverse; HTypeUniverse)
 open Snoc
 open import Bonak.Lib.LeProp
-open import Bonak.Lib.Equiv using (Path; isContr; isContrΣ; _≃_; compEquiv; ua; uaβ; Rigid)
+open import Bonak.Lib.Equiv using (Path; isContr; isContrΣ; _≃_; compEquiv; ua; uaβ)
+open import Bonak.Lib.Relations using (Rigid)
 open import Bonak.Parametricity.Leibniz using
   (Leibniz; SplitLeibniz; preimage; Endpoint; endpoint; names; none)
 import Bonak.Parametricity.SST as Raw
@@ -626,7 +628,7 @@ module Insert (ep : Endpoint) (U : Raw.Classifier) where
 
 ## Passing to the limit
 
-The tower uses a [universe](/Bonak/Lib/Universe.lagda.md) `V` and the history uses a classifier `U`. The isomorphism `codes` identifies their codes, and `decodes` says they represent the same small types.
+The tower uses a [universe](/Bonak/Parametricity/Universe.lagda.md) `V` and the history uses a classifier `U`. The isomorphism `codes` identifies their codes, and `decodes` says they represent the same small types.
 
 Scanning a tower gives a sequence of prefixes with reflexive bonds. In the reverse direction each bond reindexes the next family to the prefix constructed so far. The [shift](/Bonak/Lib/Limits.lagda.md#shifting-the-sequence) removes the empty prefix.
 
@@ -735,7 +737,7 @@ The second inverse law must also match the bond identities. The displayed square
 
 ## Translating a finite prefix
 
-The comparison of frames works on decoded families. To reconstruct a history we must also retain each code. The path `aligned` identifies the result of erasing the translated codes with the row computed on decoded families. At a variable rank, [`extendAt-self`](/Bonak/Lib/Prelude.lagda.md#computing-with-a-family-extended-at-one-index) identifies the new family at its own index.
+The comparison of frames works on decoded families. To reconstruct a history we must also retain each code. The path `aligned` identifies the result of erasing the translated codes with the row computed on decoded families. At a variable rank, [`extendAt-self`](/Bonak/Lib/Prefix.lagda.md#computing-with-a-family-extended-at-one-index) identifies the new family at its own index.
 
 ```agda
   Row : ℕ → Set₁
@@ -833,12 +835,13 @@ module Forget where
   open Raw using (State; Boundary; NaturalitySquare; Refinement; erase; HistoryAt)
   open Raw.History (classifierOf TypeUniverse)
   open import Bonak.Lib.Equiv using (isEquiv; asIso)
+  open import Bonak.Lib.Sigma using (Σ-cong-equiv-fst)
   open import Bonak.Lib.Identity using (line)
 
   extendEquiv : ∀ {d : State} (R : Refinement d) → isEquiv (erase R) →
     (c : NaturalitySquare d) → isEquiv (erase (extend R c))
-  extendEquiv {d} R e c = snd (equiv
-    (rebase (asIso (erase R , e)) (λ x → Boundary d x → Set)))
+  extendEquiv {d} R e c =
+    snd (Σ-cong-equiv-fst {B = λ x → Boundary d x → Set} (erase R , e))
 
   forgetEquiv : ∀ n {d : State} (R : Refinement d) → isEquiv (erase R) →
     isEquiv (forget n R)

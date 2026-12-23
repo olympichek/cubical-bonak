@@ -52,7 +52,7 @@ SemiSimplicial5 = Simplicial.PreAt 5
 
 In the ν-set tower, [`isSet→Hexagon`](/Bonak/Truncations/Coherence/Hexagon.lagda.md?plain=1#L48) fills the hexagon using the proof that the frame is a set. For `Simplicial.PreAt 5`, this leaves a term of the form `isSetDom A x x refl refl i j`, where `A` is the variable set of augmentations. Agda cannot reduce this term to `x`. The two expressions then occur as indices of the vertex family, so the type obtained by simplifying constant transports and compositions alone fails to typecheck.
 
-In the ν-groupoid tower, [`coh2-frame`](/Bonak/Truncations/νGpd.lagda.md?plain=1#L112) constructs the hexagon explicitly. Here `SemiSimplicial5` computes fully after regularisation. The [`regularise` macro](/Bonak/Truncations/Examples/Regularise.lagda.md) removes every transport and homogeneous composition from the raw normal form, and Agda checks the resulting type in `Set₁`.
+In the ν-groupoid tower, [`coh2-frame`](/Bonak/Truncations/νGpd.lagda.md?plain=1#L113) constructs the hexagon explicitly. Here `SemiSimplicial5` computes fully after regularisation. The [`regularise` macro](/Bonak/Truncations/Examples/Regularise.lagda.md) removes every transport and homogeneous composition from the raw normal form, and Agda checks the resulting type in `Set₁`.
 
 To reproduce the regularised form, load this file in Agda mode with `C-c C-l`, press `C-c C-n` and enter `regularise SemiSimplicial5`. This can take several minutes.
 

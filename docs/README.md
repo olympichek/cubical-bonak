@@ -1,6 +1,6 @@
 # Documentation
 
-The [project README](/README.md) is the site homepage. It links to the guides for [Truncations](/Bonak/Truncations/README.md) and [Parametricity](/Bonak/Parametricity/README.md). The build starts from the [`Everything` module](/Everything.agda), whose imports reach all examples and every module of the library. Agda checks the code blocks and links identifiers to their definitions. Pandoc renders each module’s prose and checked code on one page. The site also includes an alphabetical module index and pages for Agda’s built-in modules.
+The [project README](/README.md) is the site homepage. It links to the guides for [Truncations](/Bonak/Truncations/README.md) and [Parametricity](/Bonak/Parametricity/README.md), and for the [support library](/Bonak/Lib/README.md). The build starts from the [`Everything` module](/Everything.agda), whose imports reach all examples and every module of the library. Agda checks the code blocks and links identifiers to their definitions. Pandoc renders each module’s prose and checked code on one page. The site also includes an alphabetical module index and pages for Agda’s built-in modules.
 
 ## Literate Agda pages
 

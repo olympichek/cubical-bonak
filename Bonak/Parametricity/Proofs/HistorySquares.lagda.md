@@ -740,7 +740,8 @@ module Growth where
   open Identities using (Identity; Test; rigid)
   open Spans
   open Probes
-  open import Bonak.Lib.Truncation using (_⊎_; inl; inr; isSet⊎)
+  open import Bonak.Lib.Prelude using (_⊎_; inl; inr)
+  open import Bonak.Lib.Truncation using (isSet⊎)
   open Sets using (Good)
   open Good
 

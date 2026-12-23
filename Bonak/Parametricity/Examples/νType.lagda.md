@@ -10,7 +10,7 @@ module Bonak.Parametricity.Examples.νType where
 open import Bonak.Lib.Prelude
 open import Bonak.Lib.Equiv using (_≃_; Iso; to; back; left; right; inverseIso;
   equiv; compEquiv; ua)
-open import Bonak.Lib.Universe using (TypeUniverse)
+open import Bonak.Parametricity.Universe using (TypeUniverse)
 open import Bonak.Parametricity.Leibniz using (Leibniz)
 open import Bonak.Parametricity.νType using (module νTypes)
 import Bonak.Parametricity.Proofs.FaceIdentities as Faces

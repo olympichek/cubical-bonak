@@ -24,6 +24,7 @@ Frames recurse on `p`, paintings on `k`, and layers remove the last filler of a 
 module Bonak.Truncations.νSet (arity : Set) where
 
 open import Bonak.Lib.Prelude
+open import Bonak.Lib.Prefix
 open import Bonak.Lib.Truncation using (HSet; hunit; hΣ; hΠ; Dom; isSetDom)
 open import Bonak.Lib.LeProp
 open import Bonak.Truncations.Coherence.Hexagon using (cohLayerP; isSet→Hexagon)
@@ -34,7 +35,7 @@ HSet₀ = HSet lzero
 
 ## Signatures
 
-The empty prefix `nil` has type `Unit*`. A prefix of length `suc n` is a [`Snoc`](/Bonak/Lib/Prelude.lagda.md#extending-a-prefix) record containing a prefix `D : Pre n` and a filler `E : Fil D`. We write this extension as `D ∷ E`. Its projections recover `D` and `E` by definition. Internally, a filler gives a family over the full frames at every `p`, so a painting with no remaining layers can apply it directly.
+The empty prefix `nil` has type `Unit*`. A prefix of length `suc n` is a [`Snoc`](/Bonak/Lib/Prefix.lagda.md#extending-a-prefix) record containing a prefix `D : Pre n` and a filler `E : Fil D`. We write this extension as `D ∷ E`. Its projections recover `D` and `E` by definition. Internally, a filler gives a family over the full frames at every `p`, so a painting with no remaining layers can apply it directly.
 
 ```agda
 open Snoc public

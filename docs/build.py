@@ -137,6 +137,7 @@ def build(library_file):
             ("README.md", "Cubical Bonak", "index.html"),
             ("Bonak/Truncations/README.md", "Truncations", "truncations.html"),
             ("Bonak/Parametricity/README.md", "Parametricity", "parametricity.html"),
+            ("Bonak/Lib/README.md", "Library", "library.html"),
             ("docs/README.md", "Documentation", "documentation.html"),
         ]:
             markdown = (ROOT / source).read_text(encoding="utf-8")

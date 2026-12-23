@@ -7,12 +7,7 @@ The tower operations take bounds as irrelevant arguments. If `F` takes its proof
 ```agda
 module Bonak.Lib.LeProp where
 
-open import Bonak.Lib.Prelude using (ℕ; zero; suc; ⊤; tt)
-
-data ⊥ : Set where
-
-exfalso : {ℓ : _} {A : Set ℓ} → ⊥ → A
-exfalso ()
+open import Bonak.Lib.Prelude using (ℕ; zero; suc; ⊤; tt; ⊥)
 
 infix 4 _≤_
 _≤_ : ℕ → ℕ → Set

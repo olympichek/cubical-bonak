@@ -10,7 +10,8 @@ open import Bonak.Lib.Identity using (ap; line)
   renaming (_≡_ to _＝_; refl to same; sym to rev; _∙_ to _∙ᵉ_; subst to cast)
 open import Bonak.Lib.Equiv public
   using (Iso; iso; to; back; left; right; equiv; compose; inverseIso)
-open import Bonak.Lib.Equiv using (equiv-proof; ua-gluePt; pathToEquiv; asIso)
+open import Bonak.Lib.Equiv using (ua-gluePt; pathToEquiv; asIso)
+open import Bonak.Lib.Sigma using (Σ-cong-equiv-fst)
 
 Limit : (B : ℕ → Set₁) → (∀ n → B (suc n) → B n) → Set₁
 Limit B r = Σ ((n : ℕ) → B n) λ u → (n : ℕ) → r n (u (suc n)) ＝ u n
@@ -76,34 +77,17 @@ module Shift (B : ℕ → Set₁) (r : ∀ n → B (suc n) → B n) where
 
 ## Comparing dependent pairs
 
-To compare dependent pairs, reindex the base and compare the fibres. The contraction of each fibre of the base equivalence keeps the inverse laws compatible with transport.
+To compare dependent pairs, compare the fibres over each point of the first base and then [reindex along the isomorphism of the bases](/Bonak/Lib/Sigma.lagda.md#changing-the-fibers-or-the-base).
 
 ```agda
-rebase : {A B : Set₁} (e : Iso A B) (F : B → Set₁) →
-         Iso (Σ A (λ a → F (to e a))) (Σ B F)
-rebase {A} {B} e F = iso (λ u → to e (fst u) , snd u) inv law sec
-  where
-  fibre : (b : B) → Set₁
-  fibre b = Σ A λ a → to e a ≡ b
-  ctr = equiv-proof (snd (equiv e))
-  reindex : ∀ b → F b → fibre b → Σ A (λ a → F (to e a))
-  reindex b v (a , p) = a , subst F (sym p) v
-  inv : Σ B F → Σ A (λ a → F (to e a))
-  inv (b , v) = reindex b v (fst (ctr b))
-  law : ∀ u → inv (to e (fst u) , snd u) ≡ u
-  law (a , v) = cong (reindex (to e a) v) (snd (ctr (to e a)) (a , refl))
-                ∙ cong (λ z → a , z) (transportRefl v)
-  sec : ∀ u → (to e (fst (inv u)) , snd (inv u)) ≡ u
-  sec (b , v) i = let p = snd (fst (ctr b)) in
-    p i , subst-filler F (sym p) v (~ i)
-
 total : {A B : Set₁} {F : A → Set₁} {G : B → Set₁} (e : Iso A B) →
         (∀ a → Iso (F a) (G (to e a))) → Iso (Σ A F) (Σ B G)
 total {G = G} e m = compose (iso
   (λ x → fst x , to (m (fst x)) (snd x))
   (λ y → fst y , back (m (fst y)) (snd y))
   (λ x i → fst x , left (m (fst x)) (snd x) i)
-  (λ y i → fst y , right (m (fst y)) (snd y) i)) (rebase e G)
+  (λ y i → fst y , right (m (fst y)) (snd y) i))
+  (asIso (Σ-cong-equiv-fst {B = G} (equiv e)))
 ```
 
 ## A map of inverse sequences

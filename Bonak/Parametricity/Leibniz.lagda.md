@@ -6,10 +6,11 @@ A path from $x$ to $y$ transports elements of $P(x)$ to $P(y)$ for every small f
 module Bonak.Parametricity.Leibniz where
 
 open import Bonak.Lib.Prelude
-open import Bonak.Lib.Truncation using (⊥; isProp⊥; isProp→isSet; isSet; isSet⊤; _⊎_; isSet⊎)
+open import Bonak.Lib.Truncation using (isProp⊥; isProp→isSet; isSet; isSet⊤; isSet⊎)
 open import Bonak.Lib.Equiv using
   (J; Path; _≃_; equiv; iso; isEquiv; equiv-proof; fiber; pathToEquiv;
-   ua; ua-gluePt; ua-unglue; Rigid)
+   ua; ua-gluePt; ua-unglue)
+open import Bonak.Lib.Relations using (Rigid)
 import Bonak.Lib.Identity as Id
 
 LeibnizEq : (A : Set) → A → A → Set₁

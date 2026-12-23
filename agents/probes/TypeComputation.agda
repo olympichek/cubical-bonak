@@ -1,7 +1,7 @@
 module agents.probes.TypeComputation where
 
 open import Bonak.Lib.Prelude
-open import Bonak.Lib.Universe using (TypeUniverse)
+open import Bonak.Parametricity.Universe using (TypeUniverse)
 open import Bonak.Parametricity.Leibniz using (Leibniz; preimage)
 open import Bonak.Parametricity.Proofs.FaceIdentities using (module Computed)
 open import Bonak.Parametricity.Examples.νType

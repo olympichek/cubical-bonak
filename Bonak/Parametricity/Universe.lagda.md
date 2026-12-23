@@ -3,7 +3,7 @@
 A code represents a small type by a path from its decoding. This presentation keeps formation proofs separate from computation on the underlying types.
 
 ```agda
-module Bonak.Lib.Universe where
+module Bonak.Parametricity.Universe where
 
 open import Bonak.Lib.Prelude
 open import Bonak.Lib.Truncation using (isTruncated; isNType; isNTypeΣ; isNTypeΠ; isNType⊤)

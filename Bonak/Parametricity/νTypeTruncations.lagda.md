@@ -11,13 +11,14 @@ We first compare the towers with computed face identities. A [match](/Bonak/Lib/
 module Bonak.Parametricity.νTypeTruncations where
 
 open import Bonak.Lib.Prelude
+open import Bonak.Lib.Prefix
 open import Bonak.Lib.Truncation
   using (isSet→isGroupoid; hset; hunit; hgpd; gunit; Dom; GDom; isSetDom; isGroupoidDom)
 open Snoc
 open import Bonak.Lib.LeProp
 open import Bonak.Lib.Equiv using (_≃_; equiv; iso; pathToEquiv; compEquiv; ua; uaβ)
 open import Bonak.Lib.Coinduction
-open import Bonak.Lib.Universe using (HTypeUniverse; HType)
+open import Bonak.Parametricity.Universe using (HTypeUniverse; HType)
 open import Bonak.Truncations.Coherence.Hexagon
   using (cohLayerP; Hexagon; isGroupoid→isPropHexagon; isSet→Hexagon)
 open import Bonak.Parametricity.Leibniz using (SplitLeibniz; Leibniz; preimage)
@@ -48,7 +49,7 @@ Each witness of `Related` retains both endpoints as indices. Agda can then infer
 
 ## Extending a path of families
 
-At each height, a new family extends to all indices by returning the terminal code away from its own index. The [computation of decoding after extension](/Bonak/Lib/Prelude.lagda.md#computing-with-a-family-extended-at-one-index) gives the right endpoint at variable indices.
+At each height, a new family extends to all indices by returning the terminal code away from its own index. The [computation of decoding after extension](/Bonak/Lib/Prefix.lagda.md#computing-with-a-family-extended-at-one-index) gives the right endpoint at variable indices.
 
 ```agda
 private

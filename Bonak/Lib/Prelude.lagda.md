@@ -1,6 +1,6 @@
 # Cubical prelude
 
-This module collects Agda’s built-in cubical primitives, operations on paths and basic types for indexed families. See [truncation levels](/Bonak/Lib/Truncation.lagda.md) for propositions, sets and groupoids.
+This module collects Agda’s built-in cubical primitives, the basic data types and operations on paths. See [truncation levels](/Bonak/Lib/Truncation.lagda.md) for propositions, sets and groupoids.
 
 ```agda
 module Bonak.Lib.Prelude where
@@ -47,16 +47,31 @@ private variable
   A B C : Set ℓ
 ```
 
-## Extending a family at one index
+## Basic types
 
-Given a function on `F n`, `extendAt` extends it to all `F p` by returning a fixed value at other indices. At numeral indices the result computes by comparing the two numbers one successor at a time.
+The unit type `⊤`, the booleans and the natural numbers are Agda builtins. The empty type has no constructors, so a function out of it needs no clauses.
 
 ```agda
-extendAt : {B : Set ℓ} → B → (n : ℕ) (F : ℕ → Set ℓ') → (F n → B) → (p : ℕ) → F p → B
-extendAt b zero    F f zero    = f
-extendAt b zero    F f (suc p) = λ _ → b
-extendAt b (suc n) F f zero    = λ _ → b
-extendAt b (suc n) F f (suc p) = extendAt b n (λ m → F (suc m)) f p
+data ⊥ : Set where
+
+exfalso : {ℓ : _} {A : Set ℓ} → ⊥ → A
+exfalso ()
+```
+
+An element of the coproduct `A ⊎ B` is an element of `A` or an element of `B`.
+
+```agda
+infixr 6 _⊎_
+data _⊎_ (A B : Set) : Set where
+  inl : A → A ⊎ B
+  inr : B → A ⊎ B
+```
+
+`Unit*` is the unit type at an arbitrary universe level.
+
+```agda
+record Unit* {ℓ} : Set ℓ where
+  constructor tt*
 ```
 
 ## Σ-types
@@ -111,26 +126,6 @@ transportRefl {A = A} x i = transp (λ _ → A) i x
 
 substRefl : (P : A → Set ℓ') {x : A} (u : P x) → subst P refl u ≡ u
 substRefl P u = transportRefl u
-```
-
-`Unit*` is the unit type at an arbitrary universe level.
-
-```agda
-record Unit* {ℓ} : Set ℓ where
-  constructor tt*
-```
-
-## Extending a prefix
-
-`Snoc A B` pairs a prefix `pre : A` with its last filler `fil : B pre`. With record η disabled, Agda does not automatically expand an unknown prefix into a pair of projections.
-
-```agda
-record Snoc (A : Set₁) (B : A → Set₁) : Set₁ where
-  no-eta-equality; pattern
-  constructor snoc
-  field
-    pre : A
-    fil : B pre
 ```
 
 ## Composition
@@ -198,6 +193,15 @@ fromPathP : {P : I → Set ℓ} {x : P i0} {y : P i1}
 fromPathP {P = P} p i = transp (λ j → P (i ∨ j)) i (p i)
 ```
 
+Symmetrically, it is a path to the transport of its right endpoint back along the family.
+
+```agda
+PathP≡Path⁻ : (P : I → Set ℓ) (p : P i0) (q : P i1)
+              → PathP P p q ≡ (p ≡ transport (λ i → P (~ i)) q)
+PathP≡Path⁻ P p q i =
+  PathP (λ j → P (~ i ∧ j)) p (transp (λ j → P (~ i ∨ ~ j)) (~ i) q)
+```
+
 ## Raising the universe level
 
 `Lift` places a type one universe higher. Its constructor and projection cancel by conversion.
@@ -207,24 +211,4 @@ record Lift (A : Set ℓ) : Set (lsuc ℓ) where
   constructor raiseLift
   field lowerLift : A
 open Lift public
-```
-
-## Computing with a family extended at one index
-
-At its own index, `extendAt` returns the supplied family. Applying a function before or after extension gives the same result when the default value is mapped along with the family. Both proofs work at variable indices.
-
-```agda
-extendAt-self : (b : B) (n : ℕ) (Q : ℕ → Set ℓ') (f : Q n → B) (x : Q n) →
-                extendAt b n Q f n x ≡ f x
-extendAt-self b zero Q f x = refl
-extendAt-self b (suc n) Q f x = extendAt-self b n (λ j → Q (suc j)) f x
-
-extendAt-map : {B : Set ℓ} {C : Set ℓ'} (b : B) (g : B → C)
-               (n : ℕ) (Q : ℕ → Set ℓ'') (f : Q n → B) (p : ℕ) (x : Q p) →
-               extendAt (g b) n Q (λ y → g (f y)) p x ≡ g (extendAt b n Q f p x)
-extendAt-map b g zero Q f zero x = refl
-extendAt-map b g zero Q f (suc p) x = refl
-extendAt-map b g (suc n) Q f zero x = refl
-extendAt-map b g (suc n) Q f (suc p) x =
-  extendAt-map b g n (λ j → Q (suc j)) f p x
 ```

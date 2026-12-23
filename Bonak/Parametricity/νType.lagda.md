@@ -11,9 +11,10 @@ At a fixed prefix length, compute one row for each number of exposed layers. Wit
 module Bonak.Parametricity.νType where
 
 open import Bonak.Lib.Prelude
+open import Bonak.Lib.Prefix
 open Snoc
 open import Bonak.Lib.LeProp
-open import Bonak.Lib.Universe public
+open import Bonak.Parametricity.Universe public
 open import Bonak.Lib.Coinduction using (module Chain; module Rec; _＝_; same; cast; reverse)
 
 record Frames : Set₂ where
@@ -334,7 +335,7 @@ The length n indexes the stored families. The indices p and k specify the split 
 
 ## Closure of the boundaries
 
-Given unit and products indexed by the type of labels, [closure under dependent sums](/Bonak/Lib/Universe.lagda.md) propagates from fillers to all partial frames, layers and paintings. The proof works for arbitrary stored choices.
+Given unit and products indexed by the type of labels, [closure under dependent sums](/Bonak/Parametricity/Universe.lagda.md) propagates from fillers to all partial frames, layers and paintings. The proof works for arbitrary stored choices.
 
 ```agda
   module Formation (closed : BoundaryClosure T V) where
@@ -381,7 +382,7 @@ Given unit and products indexed by the type of labels, [closure under dependent 
 
 In a type expression `νTypes T` denotes the infinite tower. In a module application, `module A = νTypes T` exposes its operations, including `A.PreAt n` for prefixes of length `n`. The same convention applies to `νhTypes T h`.
 
-The continuations `νType→` and `νhType→` specialize the same coinductive record `ν→`. In `νhTypes T h` the height $h$ bounds the colour and each filler. Height zero means sets and height one means groupoids, so the [truncation index](/Bonak/Lib/Universe.lagda.md#truncation-heights) is `suc h`. The number of layers remains unrestricted.
+The continuations `νType→` and `νhType→` specialize the same coinductive record `ν→`. In `νhTypes T h` the height $h$ bounds the colour and each filler. Height zero means sets and height one means groupoids, so the [truncation index](/Bonak/Parametricity/Universe.lagda.md#truncation-heights) is `suc h`. The number of layers remains unrestricted.
 
 ```agda
 module νTypes (T : Set) where

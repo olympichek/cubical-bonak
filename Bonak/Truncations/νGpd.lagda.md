@@ -14,6 +14,7 @@ This module repeats the construction of [`Bonak.Truncations.νSet`](/Bonak/Trunc
 module Bonak.Truncations.νGpd (arity : Set) where
 
 open import Bonak.Lib.Prelude
+open import Bonak.Lib.Prefix
 open import Bonak.Lib.Truncation using (HGpd; gunit; gΣ; gΠ; GDom; isGroupoidDom)
 open import Bonak.Lib.LeProp
 open import Bonak.Truncations.Coherence.Hexagon

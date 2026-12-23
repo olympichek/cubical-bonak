@@ -1,10 +1,11 @@
 # Truncation levels, sets and groupoids
 
+A type is a proposition when any two of its elements are equal, and each further truncation level asks the same of the path types one level down. This module shows that the levels are closed under dependent sums and products, packages sets and groupoids with their proofs, and proves that coproducts of sets, the booleans and the natural numbers are sets.
+
 ```agda
 module Bonak.Lib.Truncation where
 
 open import Bonak.Lib.Prelude
-open import Bonak.Lib.LeProp public using (⊥)
 
 private variable
   ℓ ℓ' : Level
@@ -122,9 +123,12 @@ isNTypeΣ {B = B} (suc n) h k x y =
 
 ## Sets and groupoids
 
-Specializing the closure proofs to levels one and two gives the operations on sets and groupoids.
+Specializing the closure proofs to levels zero, one and two gives the operations on propositions, sets and groupoids.
 
 ```agda
+isPropΠ : {B : A → Set ℓ'} → ((a : A) → isProp (B a)) → isProp ((a : A) → B a)
+isPropΠ = isNTypeΠ 0
+
 isSet⊤ : isSet ⊤
 isSet⊤ = isNType⊤ 1
 
@@ -151,6 +155,20 @@ isGroupoidΣ = isNTypeΣ 2
 isGroupoid→isSetPathP : (P : I → Set ℓ) → isGroupoid (P i1)
                         → (x : P i0) (y : P i1) → isSet (PathP P x y)
 isGroupoid→isSetPathP = isNTypePathP 1
+```
+
+Having a given truncation level is a proposition. Two proofs that a type is a proposition agree because its path types are propositions. At a successor level the predicate is a product of predicates of the preceding level.
+
+```agda
+isPropIsNType : (n : ℕ) → isProp (isNType n A)
+isPropIsNType zero f g i a b = isProp→isSet f a b (f a b) (g a b) i
+isPropIsNType (suc n) = isPropΠ λ _ → isPropΠ λ _ → isPropIsNType n
+
+isPropIsSet : isProp (isSet A)
+isPropIsSet = isPropIsNType 1
+
+isPropIsGroupoid : isProp (isGroupoid A)
+isPropIsGroupoid = isPropIsNType 2
 ```
 
 ## Types of sets and groupoids
@@ -197,7 +215,7 @@ gΠ A B = hgpd ((a : A) → GDom (B a))
               (isGroupoidΠ (λ a → isGroupoidDom (B a)))
 ```
 
-## Propositional codes for paths
+## Sethood of basic types
 
 To show that a type is a set, it suffices to assign each pair a proposition that implies equality and holds on the diagonal. Path induction shows that decoding retracts the encoding.
 
@@ -214,16 +232,11 @@ private
     enc p = subst (R x) p (base x)
 ```
 
-## Paths in a coproduct
+### Coproducts and booleans
 
-The code for a path between elements in the same summand is a path between their arguments. Different summands have empty code.
+The code for a path between elements in the same summand of a [coproduct](/Bonak/Lib/Prelude.lagda.md#basic-types) is a path between their arguments. Different summands have empty code.
 
 ```agda
-infixr 6 _⊎_
-data _⊎_ (A B : Set) : Set where
-  inl : A → A ⊎ B
-  inr : B → A ⊎ B
-
 module _ {A B : Set} where
   private
     Code : A ⊎ B → A ⊎ B → Set
@@ -256,7 +269,16 @@ module _ {A B : Set} where
     unique (inr _) (inl _) = isProp⊥
 ```
 
-## Natural numbers
+The booleans are a retract of the coproduct of two unit types.
+
+```agda
+isSetBool : isSet Bool
+isSetBool = truncatedRetract 1
+  (λ { false → inl tt ; true → inr tt }) (λ { (inl _) → false ; (inr _) → true })
+  (λ { false → refl ; true → refl }) (isSet⊎ isSet⊤ isSet⊤)
+```
+
+### Natural numbers
 
 Stripping matching successors reduces the code for equality to the unit or empty type.
 

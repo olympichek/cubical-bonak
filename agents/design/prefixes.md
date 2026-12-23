@@ -21,7 +21,7 @@ reduce to the same term with `p`, `k` and `D` still variable.
 The prefix stores only fillers. Frames, layers and paintings are
 computed from the prefix in one mutual block. At length zero the
 prefix is `Unit*`. At successor length it is a
-[`Snoc` record](../../Bonak/Lib/Prelude.lagda.md#extending-a-prefix).
+[`Snoc` record](../../Bonak/Lib/Prefix.lagda.md#extending-a-prefix).
 A layer matches on the implicit length. Projecting `D .pre` removes
 the last filler `D .fil` even for variable `D`. Within one prefix, frame
 recursion decreases `p` and painting recursion decreases `k`.
@@ -46,8 +46,8 @@ A public `PreAt n` stores each family at its own dimension. Its nested
 dependent pairs expose their components by projection. For a known
 length, `toPre` can therefore build a constructor-headed prefix even
 when the families are variables. The map `toFil` uses
-[`extendAt`](../../Bonak/Lib/Prelude.lagda.md) to supply the terminal
-family at other dimensions.
+[`extendAt`](../../Bonak/Lib/Prefix.lagda.md#extending-a-family-at-one-index)
+to supply the terminal family at other dimensions.
 
 The two tests catch different regressions. Use `prefix` with a known
 length and variable families to test the conversion. Use

@@ -29,7 +29,7 @@
 
 module agents.probes.TerminationDepth where
 
-open import Bonak.Lib.Prelude
+open import Bonak.Lib.Prelude hiding (⊥)
 open import agents.probes.AdditionRewriting
 
 data Box : Set₁ where

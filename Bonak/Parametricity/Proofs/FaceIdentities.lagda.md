@@ -7,19 +7,21 @@ Under [Leibniz equality](/Bonak/Parametricity/Leibniz.lagda.md), the face identi
 module Bonak.Parametricity.Proofs.FaceIdentities where
 
 open import Bonak.Lib.Prelude
+open import Bonak.Lib.Prefix
 open Snoc
 open import Bonak.Lib.LeProp
-open import Bonak.Lib.Universe
+open import Bonak.Parametricity.Universe
 open import Bonak.Lib.Coinduction using (_＝_; same)
 open import Bonak.Lib.Equiv using (_≃_; equiv; iso; compEquiv; isContr;
-  ua; ua-ungluePath; pathToEquiv; Rigid; rigidΣ; fibreRigid; pathProp)
+  ua; ua-ungluePath; pathToEquiv)
+open import Bonak.Lib.Relations using (Rigid; rigidΣ; fibreRigid; pathProp)
 import Bonak.Lib.Equiv as Eq
 
 import Bonak.Parametricity.νType as Stored
 import Bonak.Parametricity.Leibniz as Law
 open Law using (Leibniz; SplitLeibniz; preimage; Names; names; N; disc;
   extra; Arg; select; none)
-open import Bonak.Lib.Truncation using (isProp; isSet⊤; inl; inr; isSetℕ)
+open import Bonak.Lib.Truncation using (isProp; isSet⊤; isSetℕ)
 open import Bonak.Truncations.Coherence.Hexagon using (Hexagon; cohLayerP)
 open import Bonak.Parametricity.Proofs.SectionHexagon using (module SectionHexagon)
 ```

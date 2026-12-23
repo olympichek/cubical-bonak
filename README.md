@@ -5,6 +5,8 @@ Cubical Bonak formalizes **ν-types** in Cubical Agda. A ν-type generalizes aug
 - [Truncations](/Bonak/Truncations/README.md) constructs ν-sets and ν-groupoids.
 - [Parametricity](/Bonak/Parametricity/README.md) constructs ν-types without imposing any truncation bound on the fillers. Under the Leibniz principle, restricting the fillers to sets or groupoids recovers the corresponding towers.
 
+Both developments share a [support library](/Bonak/Lib/README.md) of general definitions about paths, truncation levels and equivalences.
+
 ## Typechecking and documentation
 
 Install [Agda 2.9.0](https://github.com/agda/agda/releases/tag/v2.9.0). The project uses Agda’s built-in cubical primitives and requires no external libraries. To check the library and all examples from the repository root, run

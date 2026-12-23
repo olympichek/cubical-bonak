@@ -51,6 +51,7 @@ function Link(link)
     ["README.md"] = "index.html",
     ["Bonak/Truncations/README.md"] = "truncations.html",
     ["Bonak/Parametricity/README.md"] = "parametricity.html",
+    ["Bonak/Lib/README.md"] = "library.html",
     ["docs/README.md"] = "documentation.html",
   }
   local page = pages[source] or figure_path(source)
