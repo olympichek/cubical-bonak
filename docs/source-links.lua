@@ -47,7 +47,12 @@ function Link(link)
   end
   local source, suffix = repository_path(link.target)
   if not source then return end
-  local pages = { ["README.md"] = "index.html", ["docs/README.md"] = "documentation.html" }
+  local pages = {
+    ["README.md"] = "index.html",
+    ["Bonak/Truncations/README.md"] = "truncations.html",
+    ["Bonak/Parametricity/README.md"] = "parametricity.html",
+    ["docs/README.md"] = "documentation.html",
+  }
   local page = pages[source] or figure_path(source)
   if page then
     link.target = page .. suffix

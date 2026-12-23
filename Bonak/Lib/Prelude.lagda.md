@@ -171,6 +171,14 @@ funExtP : {T : Set ℓ} {P : I → T → Set ℓ'}
 funExtP h i t = h t i
 ```
 
+## Path induction
+
+```agda
+pathInduction : {x y : A} (P : ∀ y → x ≡ y → Set ℓ') →
+                P x refl → (p : x ≡ y) → P y p
+pathInduction P d p = transport (λ i → P (p i) (λ j → p (i ∧ j))) d
+```
+
 ## Dependent paths
 
 A dependent path is the same as a path from the transport of its left endpoint.
@@ -188,4 +196,35 @@ toPathP h = transport (sym (PathP≡Path _ _ _)) h
 fromPathP : {P : I → Set ℓ} {x : P i0} {y : P i1}
             → PathP P x y → transport (λ i → P i) x ≡ y
 fromPathP {P = P} p i = transp (λ j → P (i ∨ j)) i (p i)
+```
+
+## Raising the universe level
+
+`Lift` places a type one universe higher. Its constructor and projection cancel by conversion.
+
+```agda
+record Lift (A : Set ℓ) : Set (lsuc ℓ) where
+  constructor raiseLift
+  field lowerLift : A
+open Lift public
+```
+
+## Computing with a family extended at one index
+
+At its own index, `extendAt` returns the supplied family. Applying a function before or after extension gives the same result when the default value is mapped along with the family. Both proofs work at variable indices.
+
+```agda
+extendAt-self : (b : B) (n : ℕ) (Q : ℕ → Set ℓ') (f : Q n → B) (x : Q n) →
+                extendAt b n Q f n x ≡ f x
+extendAt-self b zero Q f x = refl
+extendAt-self b (suc n) Q f x = extendAt-self b n (λ j → Q (suc j)) f x
+
+extendAt-map : {B : Set ℓ} {C : Set ℓ'} (b : B) (g : B → C)
+               (n : ℕ) (Q : ℕ → Set ℓ'') (f : Q n → B) (p : ℕ) (x : Q p) →
+               extendAt (g b) n Q (λ y → g (f y)) p x ≡ g (extendAt b n Q f p x)
+extendAt-map b g zero Q f zero x = refl
+extendAt-map b g zero Q f (suc p) x = refl
+extendAt-map b g (suc n) Q f zero x = refl
+extendAt-map b g (suc n) Q f (suc p) x =
+  extendAt-map b g n (λ j → Q (suc j)) f p x
 ```

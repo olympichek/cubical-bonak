@@ -17,10 +17,10 @@ library and examples are literate Cubical Agda under `Bonak/`.
 ## Agda changes
 
 - Before editing `Bonak/`, read the relevant [design note](agents/index.md).
-  The towers are `Bonak/Truncations/νSet.lagda.md` and
-  `Bonak/Truncations/νGpd.lagda.md`. General operations live in
-  `Bonak/Lib/` and the hexagon and permutahedron constructions in
-  `Bonak/Truncations/Coherence/`.
+  General operations live in `Bonak/Lib/`. The history and ν-type
+  constructions and their comparisons live in `Bonak/Parametricity/`.
+  The set and groupoid towers live in `Bonak/Truncations/`, with their
+  coherence proofs in `Coherence/` and examples in `Examples/`.
 - Preserve definitional reductions used downstream. Keep `_+1` through
   `_+4` as postfix patterns so termination checking sees the constructors.
   For implicit bounds such as `Hr ↕ ↑ Hq`, use the operators from

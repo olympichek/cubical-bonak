@@ -13,7 +13,7 @@ and `agents.probes.BoundTransport`.
 agda -Werror agents/probes/Checks.agda
 ```
 
-[Checks.agda](Checks.agda) imports the following six modules. The checks
+[Checks.agda](Checks.agda) imports the following eight modules. The checks
 use `refl` on open terms so a change in definitional equality is visible
 even when the public examples still typecheck.
 
@@ -24,6 +24,8 @@ even when the public examples still typecheck.
 | [HexagonMaps](HexagonMaps.agda) | The three-map boundary and its lift unfold to the expected mapped paths. Reassembling the two squares and diagonal recovers the hexagon. |
 | [FrameHexagon](FrameHexagon.agda) | Projecting a paired frame or painting hexagon recovers both recursive components for variable fillers. |
 | [FunExtHexagon](FunExtHexagon.agda) | Assembling a family of lifts by `ΠHexagonP` evaluates the diagonal and each square pointwise. |
+| [Parametricity](Parametricity.agda) | `NType` and `isNType` agree at every index. A stored coherence choice, the frame pair and restriction at zero compute for a general universe. With one or two labels, unit and dependent sums suffice to form full frames. Both `ParamL` and `UPA` give `decode` as the chosen inverse. The history comparison works for an arbitrary filler universe. At variable height the comparison path reduces to univalence applied to the equivalence. |
+| [TypeComputation](TypeComputation.agda) | The first four type-valued expressions agree with the computed ν-type prefixes by `refl`, using the regularised forms at lengths three and four. At length five the fourth triangle has the three expected edges by conversion. |
 
 ## Isolated experiments
 

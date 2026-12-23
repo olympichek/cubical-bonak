@@ -133,12 +133,14 @@ def build(library_file):
             if not (site / page_file(name)).is_file():
                 raise SystemExit(f"Missing documentation for {name}. Check the imports in {ENTRY}.")
         build_viewer(site)
-        index = ROOT / "README.md"
-        render(index.read_text(encoding="utf-8"), "Cubical Bonak",
-               site / "index.html", index.relative_to(ROOT))
-        guide = DOCS / "README.md"
-        render(guide.read_text(encoding="utf-8"), "Documentation",
-               site / "documentation.html", guide.relative_to(ROOT))
+        for source, title, page in [
+            ("README.md", "Cubical Bonak", "index.html"),
+            ("Bonak/Truncations/README.md", "Truncations", "truncations.html"),
+            ("Bonak/Parametricity/README.md", "Parametricity", "parametricity.html"),
+            ("docs/README.md", "Documentation", "documentation.html"),
+        ]:
+            markdown = (ROOT / source).read_text(encoding="utf-8")
+            render(markdown, title, site / page, Path(source))
         render(module_index(modules), "Module index", site / "modules.html")
 
         # Only replace the previous preview after all pages render successfully.

@@ -4,6 +4,7 @@
 module Bonak.Lib.Truncation where
 
 open import Bonak.Lib.Prelude
+open import Bonak.Lib.LeProp public using (⊥)
 
 private variable
   ℓ ℓ' : Level
@@ -12,21 +13,24 @@ private variable
 
 ## Truncation levels
 
-The index of `isNType` counts from propositions at zero. Each successor requires the preceding level for every path type, so sets have index 1 and groupoids have index 2.
+The predicates `isTruncated` and `isNType` use the same index, counting from propositions at zero. Each successor requires the preceding level for every path type, so sets have index 1 and groupoids have index 2.
 
 ```agda
 isProp : Set ℓ → Set ℓ
 isProp A = (x y : A) → x ≡ y
 
+isTruncated : ℕ → Set ℓ → Set ℓ
+isTruncated zero = isProp
+isTruncated (suc n) A = (x y : A) → isTruncated n (x ≡ y)
+
 isNType : ℕ → Set ℓ → Set ℓ
-isNType zero = isProp
-isNType (suc n) A = (x y : A) → isNType n (x ≡ y)
+isNType = isTruncated
 
 isSet : Set ℓ → Set ℓ
-isSet = isNType 1
+isSet = isTruncated 1
 
 isGroupoid : Set ℓ → Set ℓ
-isGroupoid = isNType 2
+isGroupoid = isTruncated 2
 ```
 
 A retract inherits the truncation level of its ambient type. At each successor level, `back` and `law` exhibit the corresponding retraction on paths.
@@ -75,71 +79,78 @@ isProp→PathP : {P : I → Set ℓ} (h : (i : I) → isProp (P i))
 isProp→PathP {P = P} h x y = toPathP (h i1 (transport (λ i → P i) x) y)
 ```
 
-Sets are closed under dependent products and sums.
+## Closure under sums and products
+
+For a dependent sum, the first component of a path is a path in the base and the second is a dependent path over it. For a function type, the path is a family of paths.
 
 ```agda
 isProp⊤ : isProp ⊤
 isProp⊤ _ _ _ = tt
 
-isSet⊤ : isSet ⊤
-isSet⊤ = isProp→isSet isProp⊤
+isProp⊥ : isProp ⊥
+isProp⊥ ()
 
-isSetΠ : {B : A → Set ℓ'} → ((a : A) → isSet (B a))
-         → isSet ((a : A) → B a)
-isSetΠ sB f g p q j i a = sB a (f a) (g a) (λ k → p k a) (λ k → q k a) j i
+isNType⊤ : (n : ℕ) → isNType n ⊤
+isNType⊤ zero = isProp⊤
+isNType⊤ (suc n) x y = truncatedRetract n (λ _ → tt) (λ _ → refl)
+  (λ _ → refl) (isNType⊤ n)
 
-isSetΣ : {B : A → Set ℓ'} → isSet A → ((a : A) → isSet (B a))
-         → isSet (Σ A B)
-isSetΣ {B = B} sA sB u v p q = λ j i → α j i , β j i
-  where
-  α : (λ i → fst (p i)) ≡ (λ i → fst (q i))
-  α = sA (fst u) (fst v) (λ i → fst (p i)) (λ i → fst (q i))
-  β : PathP (λ j → PathP (λ i → B (α j i)) (snd u) (snd v))
-            (λ i → snd (p i)) (λ i → snd (q i))
-  β = isProp→PathP
-        (λ j → isSet→isPropPathP (λ i → B (α j i)) (sB (fst v))
-               (snd u) (snd v))
-        (λ i → snd (p i)) (λ i → snd (q i))
+isNTypeΠ : {B : A → Set ℓ'} (n : ℕ) →
+  (∀ a → isNType n (B a)) → isNType n ((a : A) → B a)
+isNTypeΠ zero h f g i x = h x (f x) (g x) i
+isNTypeΠ {A = A} {B} (suc n) h f g =
+  truncatedRetract {B = (x : A) → f x ≡ g x} n
+    (λ p x i → p i x) (λ t i x → t x i) (λ _ → refl)
+    (isNTypeΠ n (λ x → h x (f x) (g x)))
+
+private
+  paths : ∀ {ℓ ℓ'} {A : Set ℓ} {B : A → Set ℓ'} (x y : Σ A B) → Set (ℓ ⊔ ℓ')
+  paths {B = B} x y = Σ (fst x ≡ fst y) λ p →
+    PathP (λ i → B (p i)) (snd x) (snd y)
+
+isNTypeΣ : {B : A → Set ℓ'} (n : ℕ) → isNType n A →
+  (∀ a → isNType n (B a)) → isNType n (Σ A B)
+isNTypeΣ zero h k x y i = h (fst x) (fst y) i ,
+  isProp→PathP (λ j → k (h (fst x) (fst y) j)) (snd x) (snd y) i
+isNTypeΣ {B = B} (suc n) h k x y =
+  truncatedRetract {B = paths x y} n
+    (λ p → (λ i → fst (p i)) , (λ i → snd (p i)))
+    (λ p i → fst p i , snd p i) (λ _ → refl)
+    (isNTypeΣ n (h (fst x) (fst y))
+      (λ p → isNTypePathP n (λ i → B (p i)) (k (fst y)) (snd x) (snd y)))
 ```
 
-## Groupoids
+## Sets and groupoids
+
+Specializing the closure proofs to levels one and two gives the operations on sets and groupoids.
 
 ```agda
+isSet⊤ : isSet ⊤
+isSet⊤ = isNType⊤ 1
+
+isSetΠ : {B : A → Set ℓ'} → ((a : A) → isSet (B a)) → isSet ((a : A) → B a)
+isSetΠ = isNTypeΠ 1
+
+isSetΣ : {B : A → Set ℓ'} → isSet A → ((a : A) → isSet (B a)) → isSet (Σ A B)
+isSetΣ = isNTypeΣ 1
+
 isSet→isGroupoid : isSet A → isGroupoid A
 isSet→isGroupoid h x y = isProp→isSet (h x y)
 
 isGroupoid⊤ : isGroupoid ⊤
-isGroupoid⊤ = isSet→isGroupoid isSet⊤
+isGroupoid⊤ = isNType⊤ 2
 
-isGroupoidΠ : {B : A → Set ℓ'} → ((a : A) → isGroupoid (B a))
-              → isGroupoid ((a : A) → B a)
-isGroupoidΠ gB f g p q α β j i k a =
-  gB a (f a) (g a) (λ m → p m a) (λ m → q m a)
-       (λ m n → α m n a) (λ m n → β m n a) j i k
+isGroupoidΠ : {B : A → Set ℓ'} → ((a : A) → isGroupoid (B a)) →
+              isGroupoid ((a : A) → B a)
+isGroupoidΠ = isNTypeΠ 2
+
+isGroupoidΣ : {B : A → Set ℓ'} → isGroupoid A →
+              ((a : A) → isGroupoid (B a)) → isGroupoid (Σ A B)
+isGroupoidΣ = isNTypeΣ 2
 
 isGroupoid→isSetPathP : (P : I → Set ℓ) → isGroupoid (P i1)
                         → (x : P i0) (y : P i1) → isSet (PathP P x y)
 isGroupoid→isSetPathP = isNTypePathP 1
-
-isGroupoidΣ : {B : A → Set ℓ'} → isGroupoid A
-              → ((a : A) → isGroupoid (B a)) → isGroupoid (Σ A B)
-isGroupoidΣ {B = B} gA gB u v p q α β = λ m j i → base m j i , over m j i
-  where
-  base : PathP (λ _ → (λ i → fst (p i)) ≡ (λ i → fst (q i)))
-               (λ j i → fst (α j i)) (λ j i → fst (β j i))
-  base = gA (fst u) (fst v) (λ i → fst (p i)) (λ i → fst (q i))
-            (λ j i → fst (α j i)) (λ j i → fst (β j i))
-  over : PathP (λ m → PathP (λ j → PathP (λ i → B (base m j i))
-                                   (snd u) (snd v))
-                       (λ i → snd (p i)) (λ i → snd (q i)))
-               (λ j i → snd (α j i)) (λ j i → snd (β j i))
-  over = isProp→PathP
-    (λ m → isSet→isPropPathP
-      (λ j → PathP (λ i → B (base m j i)) (snd u) (snd v))
-      (isGroupoid→isSetPathP (λ i → B (fst (q i))) (gB (fst v))
-        (snd u) (snd v))
-      (λ i → snd (p i)) (λ i → snd (q i)))
-    (λ j i → snd (α j i)) (λ j i → snd (β j i))
 ```
 
 ## Types of sets and groupoids
@@ -164,7 +175,6 @@ hΣ A B = hset (Σ (Dom A) (λ a → Dom (B a)))
 hΠ : (A : Set ℓ) (B : A → HSet ℓ') → HSet (ℓ ⊔ ℓ')
 hΠ A B = hset ((a : A) → Dom (B a)) (isSetΠ (λ a → isSetDom (B a)))
 
-
 record HGpd (ℓ : Level) : Set (lsuc ℓ) where
   constructor hgpd
   field
@@ -185,4 +195,97 @@ gΣ A B = hgpd (Σ (GDom A) (λ a → GDom (B a)))
 gΠ : (A : Set ℓ) (B : A → HGpd ℓ') → HGpd (ℓ ⊔ ℓ')
 gΠ A B = hgpd ((a : A) → GDom (B a))
               (isGroupoidΠ (λ a → isGroupoidDom (B a)))
+```
+
+## Propositional codes for paths
+
+To show that a type is a set, it suffices to assign each pair a proposition that implies equality and holds on the diagonal. Path induction shows that decoding retracts the encoding.
+
+```agda
+private
+  setByCode : ∀ {A : Set} (R : A → A → Set) (base : ∀ x → R x x)
+    (decode : ∀ x y → R x y → x ≡ y) → (∀ x → decode x x (base x) ≡ refl) →
+    (∀ x y → isProp (R x y)) → isSet A
+  setByCode R base decode β prop x y = truncatedRetract 0 enc (decode x y)
+    (pathInduction (λ z p → decode x z (enc p) ≡ p)
+       (cong (decode x x) (transportRefl (base x)) ∙ β x)) (prop x y)
+    where
+    enc : ∀ {z} → x ≡ z → R x z
+    enc p = subst (R x) p (base x)
+```
+
+## Paths in a coproduct
+
+The code for a path between elements in the same summand is a path between their arguments. Different summands have empty code.
+
+```agda
+infixr 6 _⊎_
+data _⊎_ (A B : Set) : Set where
+  inl : A → A ⊎ B
+  inr : B → A ⊎ B
+
+module _ {A B : Set} where
+  private
+    Code : A ⊎ B → A ⊎ B → Set
+    Code (inl a) (inl b) = a ≡ b
+    Code (inr a) (inr b) = a ≡ b
+    Code (inl _) (inr _) = ⊥
+    Code (inr _) (inl _) = ⊥
+
+    base : ∀ x → Code x x
+    base (inl _) = refl
+    base (inr _) = refl
+
+    decode : ∀ x y → Code x y → x ≡ y
+    decode (inl _) (inl _) = cong inl
+    decode (inr _) (inr _) = cong inr
+    decode (inl _) (inr _) ()
+    decode (inr _) (inl _) ()
+
+    decodeBase : ∀ x → decode x x (base x) ≡ refl
+    decodeBase (inl _) = refl
+    decodeBase (inr _) = refl
+
+  isSet⊎ : isSet A → isSet B → isSet (A ⊎ B)
+  isSet⊎ h k = setByCode Code base decode decodeBase unique
+    where
+    unique : ∀ a b → isProp (Code a b)
+    unique (inl a) (inl b) = h a b
+    unique (inr a) (inr b) = k a b
+    unique (inl _) (inr _) = isProp⊥
+    unique (inr _) (inl _) = isProp⊥
+```
+
+## Natural numbers
+
+Stripping matching successors reduces the code for equality to the unit or empty type.
+
+```agda
+private
+  code : ℕ → ℕ → Set
+  code zero zero = ⊤
+  code zero (suc _) = ⊥
+  code (suc _) zero = ⊥
+  code (suc a) (suc b) = code a b
+
+  unique : ∀ a b → isProp (code a b)
+  unique zero zero _ _ = refl
+  unique zero (suc _) ()
+  unique (suc _) zero ()
+  unique (suc a) (suc b) = unique a b
+
+  base : ∀ a → code a a
+  base zero = tt
+  base (suc n) = base n
+
+  decode : ∀ a b → code a b → a ≡ b
+  decode zero zero _ = refl
+  decode (suc n) (suc m) p = cong suc (decode n m p)
+
+  decodeBase : ∀ n → decode n n (base n) ≡ refl
+  decodeBase zero = refl
+  decodeBase (suc n) = cong (cong suc) (decodeBase n)
+
+isSetℕ : isSet ℕ
+isSetℕ = setByCode code base decode decodeBase unique
 ```
