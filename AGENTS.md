@@ -27,6 +27,11 @@ library and examples are literate Cubical Agda under `Bonak/`.
   `_+4` as postfix patterns so termination checking sees the constructors.
   For implicit bounds such as `Hr ↕ ↑ Hq`, use the operators from
   `Bonak.Lib.LeProp` with `--no-require-unique-meta-solutions`.
+- Name an equivalence or an equality of types by its two sides, as in
+  `PreAt≃Stage` and `νhTypes₀≡νSets`. Add `-β` for its computation rule
+  and `-forget` for its compatibility with truncating a prefix. Name an
+  `Iso` with the suffix `Iso`. Theorems that assume `Leibniz` belong to a
+  module `Compare`.
 - Aim for 90 columns in code and 72 in comments. Break applications
   before a subexpression and keep the last arguments together.
 - Put experimental checks in [agents/probes/](agents/probes/index.md).
