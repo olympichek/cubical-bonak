@@ -4,7 +4,7 @@ Under [Leibniz equality](/Bonak/Parametricity/Leibniz.lagda.md), the face identi
 
 ```agda
 {-# OPTIONS --no-require-unique-meta-solutions --termination-depth=4 #-}
-module Bonak.Parametricity.Proofs.FaceIdentities where
+module Bonak.Parametricity.ContractibleCoherence where
 
 open import Bonak.Lib.Prelude
 open import Bonak.Lib.Prefix

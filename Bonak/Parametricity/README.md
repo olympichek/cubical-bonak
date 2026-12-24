@@ -16,7 +16,7 @@ Frames, layers and paintings are built from unit, dependent sums and dependent p
 
 A path from `x` to `y` in `A` transports elements of `P x` to `P y` for every small family `P` over `A`. The [Leibniz principle](/Bonak/Parametricity/Leibniz.lagda.md) states that the canonical map from paths to such polymorphic transport operations is an equivalence.
 
-Under this assumption, after any finite prefix the type of choices for the next [stream of face identities](/Bonak/Parametricity/Proofs/FaceIdentities.lagda.md#the-comparison-theorem) is contractible. The proof constructs a canonical choice and a path from it to every other choice. This allows the comparison proofs to replace stored coherences with computed ones.
+Under this assumption, after any finite prefix the type of choices for the next [stream of face identities](/Bonak/Parametricity/ContractibleCoherence.lagda.md#the-comparison-theorem) is contractible. The proof constructs a canonical choice and a path from it to every other choice. This allows the comparison proofs to replace stored coherences with computed ones.
 
 ## Comparison theorems
 
@@ -24,11 +24,11 @@ The following equalities are obtained from equivalences by univalence.
 
 The [finite prefix comparisons](/Bonak/Parametricity/Examples/νType.lagda.md#equalities-of-finite-prefixes) identify `νTypes.PreAt ⊤ n` with the explicit expressions `SemiSimplicial1′` through `SemiSimplicial5′` for $n = 1, \ldots, 5$. These prefixes add colours, vertices, edges, triangles and tetrahedra in turn. The first four expressions come from the [ν-set examples](/Bonak/Truncations/Examples/νSet.lagda.md#finite-prefixes) and the fifth from the [ν-groupoid example](/Bonak/Truncations/Examples/νGpd.lagda.md?plain=1#L49), with untruncated types as fillers.
 
-For a type of face labels `T`, [matching the successive filler families](/Bonak/Parametricity/νTypeTruncations.lagda.md#matching-observations) gives the comparisons at heights zero and one.
+For a type of face labels `T`, [matching the successive filler families](/Bonak/Parametricity/Truncations.lagda.md#matching-observations) gives the comparisons at heights zero and one.
 
-- [`νhTypes 0 T ≡ νSets T`](/Bonak/Parametricity/νTypeTruncations.lagda.md?plain=1#L516) — For a set `T`, set-valued fillers recover the [ν-set tower](/Bonak/Truncations/νSet.lagda.md).
-- [`νhTypes 1 T ≡ νGpds T`](/Bonak/Parametricity/νTypeTruncations.lagda.md?plain=1#L519) — For a groupoid `T`, groupoid-valued fillers recover the [ν-groupoid tower](/Bonak/Truncations/νGpd.lagda.md).
+- [`νhTypes 0 T ≡ νSets T`](/Bonak/Parametricity/Truncations.lagda.md?plain=1#L516) — For a set `T`, set-valued fillers recover the [ν-set tower](/Bonak/Truncations/νSet.lagda.md).
+- [`νhTypes 1 T ≡ νGpds T`](/Bonak/Parametricity/Truncations.lagda.md?plain=1#L519) — For a groupoid `T`, groupoid-valued fillers recover the [ν-groupoid tower](/Bonak/Truncations/νGpd.lagda.md).
 
 ## Agda features
 
-The modules of this directory use the flags described in the [Truncations guide](/Bonak/Truncations/README.md#agda-features). The construction of [`νType`](/Bonak/Parametricity/νType.lagda.md) checks at `--termination-depth=2`, as the ν-set tower does. The modules [`Proofs/FaceIdentities`](/Bonak/Parametricity/Proofs/FaceIdentities.lagda.md) and [`νTypeTruncations`](/Bonak/Parametricity/νTypeTruncations.lagda.md) check at `--termination-depth=4`. The last one also sets `--lossy-unification`, which shortens the check of the composite equivalence `νhTypes₁≃νGpds`.
+The modules of this directory use the flags described in the [Truncations guide](/Bonak/Truncations/README.md#agda-features). The construction of [`νType`](/Bonak/Parametricity/νType.lagda.md) checks at `--termination-depth=2`, as the ν-set tower does. The modules [`ContractibleCoherence`](/Bonak/Parametricity/ContractibleCoherence.lagda.md) and [`Truncations`](/Bonak/Parametricity/Truncations.lagda.md) check at `--termination-depth=4`. The last one also sets `--lossy-unification`, which shortens the check of the composite equivalence `νhTypes₁≃νGpds`.

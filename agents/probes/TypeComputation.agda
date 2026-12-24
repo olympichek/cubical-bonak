@@ -3,7 +3,7 @@ module agents.probes.TypeComputation where
 open import Bonak.Lib.Prelude
 open import Bonak.Parametricity.Universe using (module Class; AllTypes)
 open import Bonak.Parametricity.Leibniz using (Leibniz; preimage)
-open import Bonak.Parametricity.Proofs.FaceIdentities using (module Computed)
+open import Bonak.Parametricity.ContractibleCoherence using (module Computed)
 open import Bonak.Parametricity.Examples.νType
 open import Bonak.Truncations.Examples.Regularise using (regularise)
 

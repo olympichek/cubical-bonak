@@ -94,8 +94,8 @@ module _ (V : Class) (open Class V) (open Over V)
 open import Bonak.Lib.Equiv using (ua)
 open import Bonak.Parametricity.Leibniz using
   (Leibniz; preimage; ParamL; UPA; LeibnizEq; decode; ParamL→SplitLeibniz; UPA→SplitLeibniz)
-import Bonak.Parametricity.Proofs.FaceIdentities as Faces
-import Bonak.Parametricity.νTypeTruncations as Tr
+import Bonak.Parametricity.ContractibleCoherence as Faces
+import Bonak.Parametricity.Truncations as Tr
 import Bonak.Truncations.νSet
 import Bonak.Truncations.νGpd
 

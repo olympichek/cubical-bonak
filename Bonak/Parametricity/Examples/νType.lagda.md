@@ -14,7 +14,7 @@ open import Bonak.Lib.Identity using () renaming (refl to same)
 open import Bonak.Parametricity.Universe using (module Class; AllTypes)
 open import Bonak.Parametricity.Leibniz using (Leibniz; preimage)
 open import Bonak.Parametricity.νType using (module Over; module νTypes)
-import Bonak.Parametricity.Proofs.FaceIdentities as Faces
+import Bonak.Parametricity.ContractibleCoherence as Faces
 
 open Class AllTypes using (Universe)
 ```

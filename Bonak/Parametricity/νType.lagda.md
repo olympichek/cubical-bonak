@@ -2,7 +2,7 @@
 
 The type of face labels determines the shapes. Unit gives augmented semi-simplicial types, and two labels give semi-cubical types. The tower is defined over a [universe](/Bonak/Parametricity/Universe.lagda.md) of small types, from which the labels and the fillers are taken. Its instances `νTypes` and `νhTypes` use the universe of all small types and the universe of types of a given truncation height. The tower stores the face identities used in the decomposition into frames, layers and paintings, and its definition takes no parametricity argument.
 
-See [the coinductive tower](#the-coinductive-tower) for the observations and [the comparison theorem](/Bonak/Parametricity/Proofs/FaceIdentities.lagda.md#the-comparison-theorem) for the role of the Leibniz principle.
+See [the coinductive tower](#the-coinductive-tower) for the observations and [the comparison theorem](/Bonak/Parametricity/ContractibleCoherence.lagda.md#the-comparison-theorem) for the role of the Leibniz principle.
 
 ## Design
 

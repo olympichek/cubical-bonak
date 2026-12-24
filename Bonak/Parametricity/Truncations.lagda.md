@@ -8,7 +8,7 @@ We first compare the towers with computed face identities. A [match](/Bonak/Lib/
 
 ```agda
 {-# OPTIONS --no-require-unique-meta-solutions --termination-depth=4 --lossy-unification #-}
-module Bonak.Parametricity.νTypeTruncations where
+module Bonak.Parametricity.Truncations where
 
 open import Bonak.Lib.Prelude
 open import Bonak.Lib.Prefix
@@ -24,7 +24,7 @@ open import Bonak.Truncations.Coherence.Hexagon
   using (cohLayerP; Hexagon; isGroupoid→isPropHexagon; isSet→Hexagon)
 open import Bonak.Parametricity.Leibniz using (SplitLeibniz; Leibniz; preimage)
 import Bonak.Parametricity.νType as Nu
-import Bonak.Parametricity.Proofs.FaceIdentities as Faces
+import Bonak.Parametricity.ContractibleCoherence as Faces
 import Bonak.Truncations.νSet
 import Bonak.Truncations.νGpd
 
@@ -498,7 +498,7 @@ The final filling here is the recursively computed `coh2-frame`. Uniqueness of a
 
 ## Equivalences and equalities
 
-Use [contractibility of the face identities](/Bonak/Parametricity/Proofs/FaceIdentities.lagda.md#the-comparison-theorem) to remove the explicit stream of choices and compose with the corresponding match. Univalence gives paths of types. Transport along either path acts by the forward map of the equivalence.
+Use [contractibility of the face identities](/Bonak/Parametricity/ContractibleCoherence.lagda.md#the-comparison-theorem) to remove the explicit stream of choices and compose with the corresponding match. Univalence gives paths of types. Transport along either path acts by the forward map of the equivalence.
 
 ```agda
 module Compare (l : Leibniz) where
