@@ -7,7 +7,7 @@ module Bonak.Parametricity.Proofs.SectionHexagon where
 
 open import Bonak.Lib.Prelude
 open import Bonak.Lib.Equiv using (Path)
-open import Bonak.Lib.Relations using (Rigid; pathProp)
+open import Bonak.Lib.Rigidity using (Rigid; pathProp)
 open import Bonak.Truncations.Coherence.Hexagon using (Hexagon; hexagon)
 open import Bonak.Lib.MoorePath using (last; _▹_; closeMoorePathP)
 

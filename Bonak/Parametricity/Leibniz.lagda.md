@@ -10,9 +10,8 @@ open import Bonak.Lib.Truncation using (isProp⊥; isProp→isSet; isSet; isSet�
 open import Bonak.Lib.Equiv using
   (J; Path; _≃_; equiv; iso; isEquiv; equiv-proof; fiber; pathToEquiv;
    ua; ua-gluePt; ua-unglue)
-open import Bonak.Lib.Relations using (Rigid)
+open import Bonak.Lib.Rigidity using (Rigid)
 open import Bonak.Parametricity.Universe using (Class)
-import Bonak.Lib.Identity as Id
 
 LeibnizEq : (A : Set) → A → A → Set₁
 LeibnizEq A x y = (P : A → Set) → P x → P y
@@ -125,21 +124,7 @@ module _ (L : SplitLeibniz) where
     e P = subst (λ a → P (a , false)) (r (P (x , true)))
 ```
 
-## Inductive identities
-
-Converting a path to an inductive identity preserves transport up to a path. Thus the same assumption supplies the endpoint rule for inductive identities.
-
-```agda
-Endpoint : Set₁
-Endpoint = (A : Set) (x y : A) (f : Set → x Id.≡ y) → f ⊥ Id.≡ f ⊤
-
-endpoint : SplitLeibniz → Endpoint
-endpoint l A x y f = Id.identity
-  (sym (Id.round (f ⊥)) ∙ cong Id.identity (endpoints l (λ X → Id.line (f X)))
-   ∙ Id.round (f ⊤))
-```
-
-## Factoring a map with cubical paths
+## Factoring a map
 
 For $f : R → A$, use the intermediate type of pairs of $a : A$ and a function from the index type to the fibre over $a$. Projection is an equivalence at the empty index. Insertion is an equivalence at the unit index.
 
@@ -177,7 +162,7 @@ UPA : Set₁
 UPA = ((X Y : Set) → isEquiv (pathToEquiv {A = X} {B = Y})) × Superconnected
 ```
 
-To prove naturality for a map `f`, factor it pointwise using [the intermediate type](#factoring-a-map-with-cubical-paths). Apply `e` to the intermediate family and project back to the fixed small type `Q y`. The unit endpoint gives the left side of naturality, and the empty endpoint gives the right side. Cubical univalence supplies the paths identifying both endpoints, so the proof needs only the superconnectedness component of `UPA`.
+To prove naturality for a map `f`, factor it pointwise using [the intermediate type](#factoring-a-map). Apply `e` to the intermediate family and project back to the fixed small type `Q y`. The unit endpoint gives the left side of naturality, and the empty endpoint gives the right side. Cubical univalence supplies the paths identifying both endpoints, so the proof needs only the superconnectedness component of `UPA`.
 
 ```agda
 Superconnected→Naturality : Superconnected → Naturality

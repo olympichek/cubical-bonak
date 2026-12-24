@@ -25,11 +25,6 @@ Path _ = _≡_
 isContr→isProp : isContr A → isProp A
 isContr→isProp (c , h) x y = sym (h x) ∙ h y
 
-isContrΣ : {B : A → Set ℓ'} → isContr A → (∀ x → isContr (B x)) → isContr (Σ A B)
-isContrΣ {B = B} (x , h) c = (x , fst (c x)) ,
-  λ { (y , v) i → h y i , isProp→PathP (λ j → isContr→isProp (c (h y j)))
-                              (fst (c x)) v i }
-
 isContrSingl : (a : A) → isContr (Σ[ x ∈ A ] (a ≡ x))
 isContrSingl a = (a , refl) , λ { (x , p) i → p i , λ j → p (i ∧ j) }
 

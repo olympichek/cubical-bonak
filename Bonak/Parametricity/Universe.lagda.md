@@ -1,6 +1,6 @@
 # Universes of small types
 
-The [ν-types](/Bonak/Parametricity/νType.lagda.md) and the [histories](/Bonak/Parametricity/SST.lagda.md) are defined over a universe whose elements are the small types that may occur as fillers. Such a universe is determined by a class of small types with suitable closure properties. This page defines these classes and gives two instances. One contains all small types and the other contains the types of a given truncation height.
+The [ν-types](/Bonak/Parametricity/νType.lagda.md) are defined over a universe whose elements are the small types that may occur as fillers. Such a universe is determined by a class of small types with suitable closure properties. This page defines these classes and gives two instances. One contains all small types and the other contains the types of a given truncation height.
 
 ```agda
 module Bonak.Parametricity.Universe where

@@ -15,7 +15,7 @@ open import Bonak.Lib.Equiv using (_≃_; equiv; iso; compEquiv; isContr;
   ua; ua-ungluePath; pathToEquiv)
 open import Bonak.Lib.Sigma using (Σ-iso)
 open import Bonak.Lib.Identity using (Between; substBetween)
-open import Bonak.Lib.Relations using (Rigid; rigidΣ; fibreRigid; pathProp)
+open import Bonak.Lib.Rigidity using (Rigid; rigidΣ; fibreRigid; pathProp)
 import Bonak.Lib.Equiv as Eq
 
 import Bonak.Parametricity.νType as Nu

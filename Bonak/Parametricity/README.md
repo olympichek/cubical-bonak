@@ -1,22 +1,14 @@
 # Parametricity in Cubical Bonak
 
-This directory contains two constructions of augmented semi-simplicial types. Both are defined over a [universe](/Bonak/Parametricity/Universe.lagda.md) of small types, closed under unit, dependent sums, dependent products and paths and containing all sets. The universe of all small types gives unrestricted fillers, and the universe of types of height `h` gives truncated ones. The definitions require no parametricity assumption. The comparison theorems assume the Leibniz principle.
-
-## Semi-simplicial types as histories
-
-[`SST`](/Bonak/Parametricity/SST.lagda.md#finite-histories) is the inverse limit of finite histories. Rank zero consists of a type of colours, the augmentation. Rank one adds a type of vertices for each colour. Rank two adds a type of edges for each ordered pair of vertices of the same colour. Each subsequent rank adds a family of fillers indexed by the boundaries determined by the preceding ranks.
-
-Each extension also records a [naturality square](/Bonak/Parametricity/SST.lagda.md#prefixes-and-boundaries) witnessing that applying a map commutes with forgetting the added labels. The operation `truncate` removes the last step of a finite history. An element of `SST` gives a history at every rank and a proof at each rank that `truncate` recovers the preceding history.
-
-In `SST`, the colour type and fillers can be any small types, including untruncated types. In [`SST≤ h`](/Bonak/Parametricity/SST.lagda.md#unrestricted-and-truncated-histories), they are truncated at height `h`. Height zero gives sets and height one gives groupoids. In both cases the history extends through all dimensions. The naturality squares quantify over prefixes in the same universe as the fillers.
+This directory extends the [ν-set and ν-groupoid towers](/Bonak/Truncations/README.md) to types without a truncation bound. The construction is defined over a [universe](/Bonak/Parametricity/Universe.lagda.md) of small types, closed under unit, dependent sums, dependent products and paths and containing all sets. The universe of all small types gives unrestricted fillers, and the universe of types of height `h` gives truncated ones. The definition requires no parametricity assumption. The comparison theorems assume the Leibniz principle.
 
 ## ν-types as coinductive towers
 
-[ν-types](/Bonak/Parametricity/νType.lagda.md#the-coinductive-tower) give an alternative construction that follows the original [ν-set and ν-groupoid development](/Bonak/Truncations/README.md) more closely. All three use Bonak’s decomposition of boundaries into frames, layers and paintings. A *frame* records the layers already supplied. A *painting* supplies the remaining layers and a filler for the completed boundary.
+[ν-types](/Bonak/Parametricity/νType.lagda.md#the-coinductive-tower) follow the construction of ν-sets and ν-groupoids. All three use Bonak’s decomposition of boundaries into frames, layers and paintings. A *frame* records the layers already supplied. A *painting* supplies the remaining layers and a filler for the completed boundary.
 
 The original towers store only filler families and use truncation to compute the required coherences. The general ν-type tower defines its operations by the same mutual recursion and stores the face identities explicitly. At each step, `this` gives the filler family over complete frames, `coh` supplies the face identities needed to compute restrictions, and `next` continues the tower over the extended prefix.
 
-The type `T` of face labels determines the shapes. One label (`⊤`) gives augmented semi-simplicial types and two labels (`Bool`) give semi-cubical types. The labels are taken from the same universe as the fillers. The instance `νTypes T` takes any small type `T` and imposes no truncation bound. The instance `νhTypes h T` uses the same height convention as `SST≤ h` and requires `T` to have height `h`, so the labels form a set at height zero.
+The type `T` of face labels determines the shapes. One label (`⊤`) gives augmented semi-simplicial types and two labels (`Bool`) give semi-cubical types. The labels are taken from the same universe as the fillers. The instance `νTypes T` takes any small type `T` and imposes no truncation bound. The instance `νhTypes h T` takes fillers of truncation height `h`, where height zero means sets and height one means groupoids. It requires `T` to have height `h` as well, so the labels form a set at height zero. In both instances the tower extends through all dimensions.
 
 Frames, layers and paintings are built from unit, dependent sums and dependent products of the universe, so all [boundaries belong to it](/Bonak/Parametricity/νType.lagda.md#definitions) by construction. Closure under paths and the presence of all sets are used in the comparison proofs.
 
@@ -24,7 +16,7 @@ Frames, layers and paintings are built from unit, dependent sums and dependent p
 
 A path from `x` to `y` in `A` transports elements of `P x` to `P y` for every small family `P` over `A`. The [Leibniz principle](/Bonak/Parametricity/Leibniz.lagda.md) states that the canonical map from paths to such polymorphic transport operations is an equivalence.
 
-Under this assumption, after any finite prefix the type of choices for the next [naturality square](/Bonak/Parametricity/Proofs/HistorySquares.lagda.md#contractibility-after-every-finite-history) or [stream of face identities](/Bonak/Parametricity/Proofs/FaceIdentities.lagda.md#the-comparison-theorem) is contractible. Each proof constructs a canonical choice and a path from it to every other choice. This allows the comparison proofs to replace stored coherences with computed ones.
+Under this assumption, after any finite prefix the type of choices for the next [stream of face identities](/Bonak/Parametricity/Proofs/FaceIdentities.lagda.md#the-comparison-theorem) is contractible. The proof constructs a canonical choice and a path from it to every other choice. This allows the comparison proofs to replace stored coherences with computed ones.
 
 ## Comparison theorems
 
