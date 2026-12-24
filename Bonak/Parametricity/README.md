@@ -28,14 +28,9 @@ Under this assumption, after any finite prefix the type of choices for the next 
 
 ## Comparison theorems
 
-The ν-type tower serves as an intermediate construction between semi-simplicial histories and the original ν-set and ν-groupoid towers. The following equalities are obtained from equivalences by univalence.
+The following equalities are obtained from equivalences by univalence.
 
 The [finite prefix comparisons](/Bonak/Parametricity/Examples/νType.lagda.md#equalities-of-finite-prefixes) identify `νTypes.PreAt ⊤ n` with the explicit expressions `SemiSimplicial1′` through `SemiSimplicial5′` for $n = 1, \ldots, 5$. These prefixes add colours, vertices, edges, triangles and tetrahedra in turn. The first four expressions come from the [ν-set examples](/Bonak/Truncations/Examples/νSet.lagda.md#finite-prefixes) and the fifth from the [ν-groupoid example](/Bonak/Truncations/Examples/νGpd.lagda.md?plain=1#L49), with untruncated types as fillers.
-
-With one face label, a history of rank `n` corresponds to a ν-type prefix of length `suc n`, since rank zero already contains the colours. The [finite comparisons](/Bonak/Parametricity/SSTEquiv.lagda.md#the-comparison-square) commute with forgetting the last step and therefore induce equivalences on the inverse limits.
-
-- [`νTypes ⊤ ≡ SST`](/Bonak/Parametricity/SSTEquiv.lagda.md?plain=1#L821) — The two constructions agree without any truncation bound.
-- [`νhTypes h ⊤ ≡ SST≤ h`](/Bonak/Parametricity/SSTEquiv.lagda.md?plain=1#L833) — They also agree at every truncation height `h`.
 
 For a type of face labels `T`, [matching the successive filler families](/Bonak/Parametricity/νTypeTruncations.lagda.md#matching-observations) gives the comparisons at heights zero and one.
 
@@ -44,4 +39,4 @@ For a type of face labels `T`, [matching the successive filler families](/Bonak/
 
 ## Agda features
 
-The modules of this directory use the flags described in the [Truncations guide](/Bonak/Truncations/README.md#agda-features). The construction of [`νType`](/Bonak/Parametricity/νType.lagda.md) checks at `--termination-depth=2`, as the ν-set tower does. The modules [`SSTEquiv`](/Bonak/Parametricity/SSTEquiv.lagda.md), [`Proofs/FaceIdentities`](/Bonak/Parametricity/Proofs/FaceIdentities.lagda.md) and [`νTypeTruncations`](/Bonak/Parametricity/νTypeTruncations.lagda.md) check at `--termination-depth=4`. The last one also sets `--lossy-unification`, which shortens the check of the composite equivalence `νhTypes₁≃νGpds`.
+The modules of this directory use the flags described in the [Truncations guide](/Bonak/Truncations/README.md#agda-features). The construction of [`νType`](/Bonak/Parametricity/νType.lagda.md) checks at `--termination-depth=2`, as the ν-set tower does. The modules [`Proofs/FaceIdentities`](/Bonak/Parametricity/Proofs/FaceIdentities.lagda.md) and [`νTypeTruncations`](/Bonak/Parametricity/νTypeTruncations.lagda.md) check at `--termination-depth=4`. The last one also sets `--lossy-unification`, which shortens the check of the composite equivalence `νhTypes₁≃νGpds`.

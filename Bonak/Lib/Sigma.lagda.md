@@ -56,6 +56,19 @@ To invert the map induced by an equivalence `e` of the bases, we take the centre
     p i , subst-filler B (sym p) v (~ i)
 ```
 
+To compare two sums over different bases, compare the fibers over each point of the first base and then reindex along the isomorphism of the bases.
+
+```agda
+Σ-iso : {A B : Set ℓ} {F : A → Set ℓ'} {G : B → Set ℓ'} (e : Iso A B)
+        → (∀ a → Iso (F a) (G (to e a))) → Iso (Σ A F) (Σ B G)
+Σ-iso {G = G} e m = compose (iso
+  (λ u → fst u , to (m (fst u)) (snd u))
+  (λ v → fst v , back (m (fst v)) (snd v))
+  (λ u i → fst u , left (m (fst u)) (snd u) i)
+  (λ v i → fst v , right (m (fst v)) (snd v) i))
+  (asIso (Σ-cong-equiv-fst {B = G} (equiv e)))
+```
+
 ## Contractible components
 
 Over a contractible base, the total space is equivalent to the fiber at the centre. The inverse pairs an element of that fiber with the centre. A contractible type is a set, so the path from the centre to itself is reflexivity, which gives the second inverse law.

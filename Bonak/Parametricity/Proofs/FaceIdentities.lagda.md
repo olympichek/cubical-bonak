@@ -13,6 +13,8 @@ open import Bonak.Lib.LeProp
 open import Bonak.Parametricity.Universe using (Class)
 open import Bonak.Lib.Equiv using (_≃_; equiv; iso; compEquiv; isContr;
   ua; ua-ungluePath; pathToEquiv)
+open import Bonak.Lib.Sigma using (Σ-iso)
+open import Bonak.Lib.Identity using (Between; substBetween)
 open import Bonak.Lib.Relations using (Rigid; rigidΣ; fibreRigid; pathProp)
 import Bonak.Lib.Equiv as Eq
 
@@ -1316,7 +1318,7 @@ The choices are paths between sections, so rigidity of the source suffices. Appl
 
 ## Agreement of the operations
 
-Every store gives the same operations as the computed ones. We construct a path for each operation of the ν-type block, by the clause that defines the operation. The endpoints then agree by computation. Where the clause for a layer uses a stored identity, its path uses `coh-frame-path`, from the canonical identity to the stored one. This path exists because the type of identities is a proposition at the computed end, and hence along the whole path of types `coh-frame-type-path`.
+Every store gives the same operations as the computed ones. The computed identities are cubical paths and the stored ones are inductive identities, so the comparison also follows the [path between the two presentations](/Bonak/Lib/Identity.lagda.md#a-path-between-the-two-presentations). We construct a path for each operation of the ν-type block, by the clause that defines the operation. The endpoints then agree by computation. Where the clause for a layer uses a stored identity, its path uses `coh-frame-path`, from the canonical identity to the stored one. This path exists because the type of identities is a proposition at the computed end, and hence along the whole path of types `coh-frame-type-path`.
 
 ```agda
   module Stored = Nu.Over V
@@ -1385,10 +1387,11 @@ In each clause the recursive calls are replaced by the corresponding paths at `i
     (k q : ℕ) .(Hq : q ≤ k) (r : ℕ) .(Hr : r ≤ q)
     (T : Universe) (D : Pre-path T ((S , s) , t) i) (ε ω : Dom T)
     (d : Dom (frame-path T p (k +2) ((S , s) , t) c i D)) →
-    restr-frame-path T p k S s (past t p) i (D .pre) q Hq ε
-      (restr-frame-path T p (k +1) (S , s) t c i D r (Hr ↕ ↑ Hq) ω d)
-    ≡ restr-frame-path T p k S s (past t p) i (D .pre) r (Hr ↕ Hq) ω
-        (restr-frame-path T p (k +1) (S , s) t c i D (q +1) Hq ε d)
+    Between i
+      (restr-frame-path T p k S s (past t p) i (D .pre) q Hq ε
+        (restr-frame-path T p (k +1) (S , s) t c i D r (Hr ↕ ↑ Hq) ω d))
+      (restr-frame-path T p k S s (past t p) i (D .pre) r (Hr ↕ Hq) ω
+        (restr-frame-path T p (k +1) (S , s) t c i D (q +1) Hq ε d))
 
   coh-frame-path {n} S p c a = isProp→PathP
     (λ i → transport (λ j → isProp (coh-frame-type-path S p c (i ∧ j))) (unique n p))
@@ -1421,7 +1424,7 @@ In each clause the recursive calls are replaced by the corresponding paths at `i
 
   restr-layer-path T {zero} p k S s c a i D q Hq ε d l = tt
   restr-layer-path T {suc n} p k (S , s) t c a i D q Hq ε d l ω =
-    subst (λ x → Dom (painting-path T p k S s i (D .pre .pre) (D .pre .fil) x))
+    substBetween i (λ x → Dom (painting-path T p k S s i (D .pre .pre) (D .pre .fil) x))
       (coh-frame-path ((S , s) , t) p c a i k q Hq 0 tt T D ε ω d)
       (restr-painting-path T p k S s t i (D .pre) (D .fil) q Hq ε _ (l ω))
 ```
@@ -1431,9 +1434,12 @@ In each clause the recursive calls are replaced by the corresponding paths at `i
 Along `coh-frame-type-path`, each type of stored identities is contractible. Hence so is [the stream](/Bonak/Lib/Coinduction.lagda.md#uniqueness-of-a-stream), over any store.
 
 ```agda
-  contract : ∀ {n} (S : Store n) → isContr (Choices S)
-  contract {n} S = Stored.Identities.contract S λ p c →
+  contractAt : ∀ {n} (S : Store n) p c → isContr (Stored.coh-frame-type S p c)
+  contractAt {n} S p c =
     subst isContr (coh-frame-type-path S p c) (canonical n p , unique n p (canonical n p))
+
+  contract : ∀ {n} (S : Store n) → isContr (Choices S)
+  contract S = Stored.Identities.contract S (contractAt S)
 ```
 
 ## Comparing the observations
@@ -1486,16 +1492,14 @@ A response matches the next observation. Whenever two observations are related o
 
 ## Comparing finite prefixes
 
-At each length we compare the prefixes and relate their decoded fillers. The relation lets `respond` identify the types of possible extensions. Transporting a filler along this identification also relates the extended prefixes. The [dependent sum of these isomorphisms](/Bonak/Lib/Limits.lagda.md#comparing-dependent-pairs) compares the extended prefixes.
+At each length we compare the prefixes and relate their decoded fillers. The relation lets `respond` identify the types of possible extensions. Transporting a filler along this identification also relates the extended prefixes. The [dependent sum of these isomorphisms](/Bonak/Lib/Sigma.lagda.md#changing-the-fibers-or-the-base) compares the extended prefixes.
 
 ```agda
   private
-    open import Bonak.Lib.Limits using (total)
-
     paired : ∀ n → Σ[ e ∈ Eq.Iso (D.PreAt n) (X.PreAt n) ]
       ((d : D.PreAt n) → Related n d (Eq.to e d))
     paired zero = iso (λ d → d) (λ d → d) (λ _ → refl) (λ _ → refl) , λ _ → refl
-    paired (suc n) = total {F = Family n} {G = Ask n}
+    paired (suc n) = Σ-iso {F = Family n} {G = Ask n}
       e (λ d → Eq.asIso (pathToEquiv (fst (step d)))) ,
       λ { (d , x) → snd (step d) (subst-filler (λ A → A) (fst (step d)) x) }
       where
@@ -1565,4 +1569,17 @@ module Proof (l : Leibniz) (V : Class) (T : Class.Universe V) where
 
   νTypes≡Computed-β : (x : X.νTypes) → transport νTypes≡Computed x ≡ fst νTypes≃Computed x
   νTypes≡Computed-β = Eq.uaβ νTypes≃Computed
+```
+
+Contractibility also describes the finite prefixes when we choose the stored identities ourselves. Given a presentation `e` of the prefixes of length `n`, a presentation `f` of the filler families over them and any streams `s`, the pairs of a prefix and a filler family present the prefixes of length `suc n`.
+
+```agda
+  insert : {A : Set₁} {F : A → Set₁} (n : ℕ) (e : Eq.Iso A (X.PreAt n)) →
+    ((a : A) → Eq.Iso (F a) (X.FilAt n (Eq.to e a))) →
+    ((a : A) → X.CohAt n (Eq.to e a)) → Eq.Iso (Σ A F) (X.PreAt (suc n))
+  insert n e f s = Σ-iso e λ a → iso
+    (λ u → Eq.to (f a) u , s a)
+    (λ y → Eq.back (f a) (fst y))
+    (Eq.left (f a))
+    (λ y i → Eq.right (f a) (fst y) i , Eq.isContr→isProp (contract n _) (s a) (snd y) i)
 ```

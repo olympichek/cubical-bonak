@@ -6,7 +6,7 @@ See [the coinductive tower](#the-coinductive-tower) for the observations and [th
 
 ## Design
 
-Frames, layers, paintings and their restrictions are defined in one mutual block, with the indices and the bounds of the [ν-set tower](/Bonak/Truncations/νSet.lagda.md#design). A layer is restricted by transport along the identity that exchanges two faces of a frame. For sets this identity is computed, because the hexagon needed to continue holds in every set. Arbitrary types have no such hexagon, so here the identity is stored.
+Frames, layers, paintings and their restrictions are defined in one mutual block, with the indices and the bounds of the [ν-set tower](/Bonak/Truncations/νSet.lagda.md#design). A layer is restricted by transport along the identity that exchanges two faces of a frame. For sets this identity is computed, because the hexagon needed to continue holds in every set. Arbitrary types have no such hexagon, so here the identity is stored. It is an [inductive identity](/Bonak/Lib/Identity.lagda.md), because transport along reflexivity then computes on a variable family. This simplifies the boundary whenever the two faces agree by computation, as in the [first five prefixes](/Bonak/Parametricity/Examples/νType.lagda.md#face-identities-that-hold-by-computation).
 
 The identities at one length form a sequence in `p`. The identity at `p +1` compares restrictions of frames with `p +1` layers, and these are defined using the identities below `p +1`. The sequence is therefore a [dependent stream](/Bonak/Lib/Coinduction.lagda.md#dependent-streams-of-choices) whose state at `p` consists of the first `p` identities. Every operation on frames at `p` takes this state as an argument.
 
@@ -22,6 +22,7 @@ open import Bonak.Lib.Prelude
 open import Bonak.Lib.Prefix
 open Snoc public
 open import Bonak.Lib.LeProp
+open import Bonak.Lib.Identity using () renaming (_≡_ to _≡ᵉ_; subst to cast)
 open import Bonak.Parametricity.Universe public
 open import Bonak.Lib.Coinduction using (module Chain)
 
@@ -120,8 +121,8 @@ The identity at `p` states that the faces with indices `r ≤ q ≤ k` commute. 
     (T : Universe) (D : Pre T ((S , s) , t)) (ε ω : Dom T) (d : Dom (frame p (k +2) c D)) →
     restr-frame p k (past t p) (D .pre) q Hq ε
       (restr-frame p (k +1) c D r (Hr ↕ ↑ Hq) ω d)
-    ≡ restr-frame p k (past t p) (D .pre) r (Hr ↕ Hq) ω
-        (restr-frame p (k +1) c D (q +1) Hq ε d)
+    ≡ᵉ restr-frame p k (past t p) (D .pre) r (Hr ↕ Hq) ω
+         (restr-frame p (k +1) c D (q +1) Hq ε d)
 ```
 
 ## Definitions
@@ -152,12 +153,12 @@ A frame at `p +1` splits its state into the identities used by the frame at `p` 
     restr-painting (p +1) k t D E q Hq ε (d , l) e
 ```
 
-Restricting a layer uses the identity at `r = 0`.
+Restricting a layer transports along the identity at `r = 0`.
 
 ```agda
   restr-layer {n = zero} p k c a D q Hq ε d l = tt
   restr-layer {n = suc n} {S , s} {t} p k c a D q Hq ε d l ω =
-    subst (λ x → Dom (painting p k s (D .pre .pre) (D .pre .fil) x))
+    cast (λ x → Dom (painting p k s (D .pre .pre) (D .pre .fil) x))
       (a k q Hq 0 tt _ D ε ω d)
       (restr-painting p k t (D .pre) (D .fil) q Hq ε _ (l ω))
 ```

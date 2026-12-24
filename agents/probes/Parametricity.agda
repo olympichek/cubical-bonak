@@ -3,6 +3,7 @@ module agents.probes.Parametricity where
 
 open import Bonak.Parametricity.νType
 open import Bonak.Lib.Prelude
+open import Bonak.Lib.Identity using () renaming (_≡_ to _≡ᵉ_)
 open import Bonak.Lib.LeProp
 open import Bonak.Lib.Prefix using (snoc)
 open import Bonak.Lib.Truncation using (isNType; isSet; isGroupoid)
@@ -86,15 +87,14 @@ module _ (V : Class) (open Class V) (open Over V)
         (d : Dom (frame p (k +2) (past u p) (snoc D E))) →
         restr-frame p k (past t p) D q h ε
           (restr-frame p (suc k) (past u p) (snoc D E) r (g ↕ ↑ h) ω d)
-        ≡ restr-frame p k (past t p) D r (g ↕ h) ω
+        ≡ᵉ restr-frame p k (past t p) D r (g ↕ h) ω
             (restr-frame p (suc k) (past u p) (snoc D E) (suc q) h ε d)
       first-coherence q h r g ε ω = coh-frame u p k q h r g T (snoc D E) ε ω
 
-open import Bonak.Lib.Equiv using (_≃_; ua)
+open import Bonak.Lib.Equiv using (ua)
 open import Bonak.Parametricity.Leibniz using
-  (Leibniz; ParamL; UPA; LeibnizEq; decode; ParamL→SplitLeibniz; UPA→SplitLeibniz)
-import Bonak.Parametricity.SST as History
-import Bonak.Parametricity.SSTEquiv as SE
+  (Leibniz; preimage; ParamL; UPA; LeibnizEq; decode; ParamL→SplitLeibniz; UPA→SplitLeibniz)
+import Bonak.Parametricity.Proofs.FaceIdentities as Faces
 import Bonak.Parametricity.νTypeTruncations as Tr
 import Bonak.Truncations.νSet
 import Bonak.Truncations.νGpd
@@ -107,18 +107,12 @@ module _ (A : Set) (x y : A) (e : LeibnizEq A x y) where
   from-UPA u = refl
 
 module _ (l : Leibniz) where
-  history : νTypes ⊤ ≡ History.SST
-  history = SE.Compare.νTypes≡SST l
+  generic : (V : Class) (T : Class.Universe V) →
+    Over.Tower.νTypes V T ≡ Faces.Computed.Tower.νTypes V (preimage l) T
+  generic = Faces.Proof.νTypes≡Computed l
 
-  generic : (V : Class) →
-    Over.Tower.νTypes V (Class.`⊤ V) ≃ History.Histories.Limit V
-  generic = SE.Compare.ForUniverse.comparisonEquiv l
-
-  bounded : ∀ h → νhTypes h (Class.`⊤ (HTypes h)) ≡ History.SST≤ h
-  bounded = SE.Compare.νhTypes≡SST≤ l
-
-  bounded-ua : ∀ h → bounded h ≡ ua (SE.Compare.νhTypes≃SST≤ l h)
-  bounded-ua h = refl
+  generic-ua : ∀ V T → generic V T ≡ ua (Faces.Proof.νTypes≃Computed l V T)
+  generic-ua V T = refl
 
   sets : (T : HType 0) → νhTypes 0 T ≡ Bonak.Truncations.νSet.νSets (T .fst)
   sets = Tr.Compare.νhTypes₀≡νSets l

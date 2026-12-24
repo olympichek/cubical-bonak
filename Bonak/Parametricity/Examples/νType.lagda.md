@@ -8,14 +8,15 @@ The first four expressions come from the [ν-set examples](/Bonak/Truncations/Ex
 module Bonak.Parametricity.Examples.νType where
 
 open import Bonak.Lib.Prelude
-open import Bonak.Lib.Equiv using (_≃_; Iso; to; back; left; right; inverseIso;
-  equiv; compEquiv; ua)
-open import Bonak.Parametricity.Universe using (module Class; AllTypes)
-open import Bonak.Parametricity.Leibniz using (Leibniz)
-open import Bonak.Parametricity.νType using (module νTypes)
-import Bonak.Parametricity.Proofs.FaceIdentities as Faces
-import Bonak.Parametricity.SSTEquiv as Hist
+open import Bonak.Lib.Coinduction using (module Chain)
+open import Bonak.Lib.Equiv using (Iso; iso; via)
 open import Bonak.Lib.Identity using () renaming (refl to same)
+open import Bonak.Parametricity.Universe using (module Class; AllTypes)
+open import Bonak.Parametricity.Leibniz using (Leibniz; preimage)
+open import Bonak.Parametricity.νType using (module Over; module νTypes)
+import Bonak.Parametricity.Proofs.FaceIdentities as Faces
+
+open Class AllTypes using (Universe)
 ```
 
 ## Normal forms
@@ -104,124 +105,112 @@ SemiSimplicial5′ = Σ SemiSimplicial4′ λ { ((((_ , C) , V) , E) , F) →
           (λ _ → b tt .fst tt .fst , b tt .snd .fst tt)) , d tt .fst) }) → Set }
 ```
 
-## From stored choices to finite rows
+## Face identities that hold by computation
 
-The [finite prefix comparison](/Bonak/Parametricity/Proofs/FaceIdentities.lagda.md#comparing-finite-prefixes) replaces the stored choices by computed ones. The [translation to history rows](/Bonak/Parametricity/SSTEquiv.lagda.md#translating-a-finite-prefix) then gives a row of rank `n` from a prefix of length `suc n`. The shift accounts for the augmentation at rank zero.
+A finite prefix also stores streams of face identities. At the indices used by these five expressions, both sides of an identity compute to the same frame, so reflexivity is an identity. The streams below take reflexivity at these indices and the canonical choice elsewhere. Transport along reflexivity disappears, which leaves the boundaries displayed above.
 
 ```agda
 module Compare (l : Leibniz) where
   private
-    open Class AllTypes using (Universe)
-    module S = Hist.Compare.ForUniverse l AllTypes
-    module H = S.H
-    module Raw = H.Raw
+    module Canonical = Faces.CanonicalChoices AllTypes (preimage l)
+    open Over AllTypes
+    open Chain.Stream
 
-    code : Set → Universe
-    code A = A , tt
+    Stream : {n : ℕ} (S : Store n) (p : ℕ) → Past S p → Set₁
+    Stream S = Identities.Stream S
 
-    compare : ∀ {X : Set₁} (n : ℕ) → Iso X (H.Row n) → νTypes.PreAt ⊤ (suc n) ≃ X
-    compare n e = compEquiv
-      (Faces.Proof.Compare.PreAt≃Computed l AllTypes (⊤ , tt) (suc n))
-      (compEquiv (S.translate n , S.prefix n) (equiv (inverseIso e)))
-```
+    canonical : {n : ℕ} (S : Store n) (p : ℕ) (c : Past S p) → coh-frame-type S p c
+    canonical S p c = fst (Canonical.contractAt S p c)
 
-## Removing the unit arguments
+    others : {n : ℕ} (S : Store n) (p : ℕ) (c : Past S p) → Stream S p c
+    others S = Identities.fill S (canonical S)
 
-A triangle boundary in a history row consists of a colour `c`, vertices `u`, `v`, `w` and edges `uv`, `uw`, `vw`. The maps below insert or evaluate the functions on the single face label. They also convert between a small type and its code with `code` and `fst`. The inverse laws hold by the η-rules for unit, functions and dependent pairs.
+    at₀ : {n : ℕ} (S : Store (n +2)) → coh-frame-type S 0 tt*
+    at₀ S k q Hq r Hr T D ε ω d = same
 
-```agda
-    row1 : Iso SemiSimplicial1′ (H.Row 0)
-    to row1 D = code (D .snd tt)
-    back row1 C = tt* , λ _ → fst C
-    left row1 _ = refl
-    right row1 _ = refl
+    start : {n : ℕ} (S : Store (n +2)) → Stream S 1 (tt* , at₀ S) → Choices S
+    choose (start S s) = at₀ S
+    later (start S s) = s
 
-    row2 : Iso SemiSimplicial2′ (H.Row 1)
-    to row2 (D , V) = to row1 D , λ c → code (V (tt , λ _ → c))
-    back row2 (C , V) = back row1 C , λ z → fst (V (z .snd tt))
-    left row2 _ = refl
-    right row2 _ = refl
+    at₁ : {n : ℕ} (S : Store (n +2)) (s : Stream S 1 (tt* , at₀ S)) →
+      let S′ = S , start S s in coh-frame-type {n +3} S′ 1 (tt* , at₀ S′)
+    at₁ S s k q Hq zero Hr T D ε ω d = same
+    at₁ {n} S s k q Hq (suc r) Hr =
+      let S′ = S , start S s in canonical {n +3} S′ 1 (tt* , at₀ S′) k q Hq (suc r) Hr
 
-    row3 : Iso SemiSimplicial3′ (H.Row 2)
-    to row3 (D , E) = to row2 D ,
-      λ { ((c , u) , v) → code (E ((tt , (λ _ → (λ _ → c) , u)) , (λ _ → v))) }
-    back row3 (D , E) = back row2 D ,
-      λ { ((_ , a) , b) → fst (E ((a tt .fst tt , a tt .snd) , b tt)) }
-    left row3 _ = refl
-    right row3 _ = refl
+    S₂ : Store 2
+    S₂ = (tt* , νTypes.current ⊤ 0 tt*) , others _ 0 tt*
 
-    row4 : Iso SemiSimplicial4′ (H.Row 3)
-    to row4 (D , F) = to row3 D , λ { ((((c , u) , (v , uv)) , (w , uw)) , vw) →
-      code (F (((tt , (λ _ → (λ _ → (λ _ → c) , u) , (λ _ → v) , uv)) ,
-         (λ _ → (λ _ → w) , uw)) , (λ _ → vw))) }
-    back row4 (D , F) = back row3 D , λ { (((_ , a) , b) , t) →
-      let (x , y , uv) = a tt
-          (z , uw) = b tt
-      in fst (F ((((x tt .fst tt , x tt .snd) , (y tt , uv)) , (z tt , uw)) , t tt)) }
-    left row4 _ = refl
-    right row4 _ = refl
-```
+    t₂ : Stream {2} S₂ 1 (tt* , at₀ S₂)
+    t₂ = others {2} S₂ 1 (tt* , at₀ S₂)
 
-## The fourth face
+    S₃ : Store 3
+    S₃ = S₂ , start S₂ t₂
 
-At length five the naturality square at rank one enters the type of the boundary. Both routes around that square compute to the same map, so reflexivity gives a square. By [contractibility of history squares](/Bonak/Parametricity/Proofs/HistorySquares.lagda.md#contractibility-after-every-finite-history), the canonical square equals this reflexive one. This lets us compute the index of the last face using its three edges directly.
+    c₃ : Past {3} S₃ 2
+    c₃ = (tt* , at₀ S₃) , at₁ S₂ t₂
 
-```agda
-    strict : Raw.NaturalitySquare (H.d 1)
-    strict _ _ _ _ _ _ _ = same
+    t₃ : Stream {3} S₃ 1 (tt* , at₀ S₃)
+    choose t₃ = at₁ S₂ t₂
+    later t₃ = others {3} S₃ 2 c₃
 
-    Fifth : Raw.NaturalitySquare (H.d 1) → Set₁
-    Fifth s = Σ[ D ∈ H.Row 3 ] (Raw.NextBoundary (Raw.next (H.d 1) s) D → Universe)
+    S₄ : Store 4
+    S₄ = S₃ , start S₃ t₃
 
-    adjust : H.Row 4 ≡ Fifth strict
-    adjust = cong Fifth
-      (snd (H.Squares.Induction.contraction S.C.ep (snd (H.row 1))) strict)
+    c₄ : Past {4} S₄ 2
+    c₄ = (tt* , at₀ S₄) , at₁ S₃ t₃
 
-    row5Strict : Iso SemiSimplicial5′ (Fifth strict)
-    to row5Strict (D , G) = to row4 D ,
-      λ { ((((((c , u) , (v , uv)) , ((w , uw) , (vw , uvw))) ,
-              ((x , ux) , (vx , uvx))) , (wx , uwx)) , vwx) →
-        let a = λ _ → (λ _ → (λ _ → (λ _ → c) , u) , (λ _ → v) , uv) ,
-                      (λ _ → (λ _ → w) , uw) , (λ _ → vw) , uvw
-            b = λ _ → (λ _ → (λ _ → x) , ux) , (λ _ → vx) , uvx
-            d = λ _ → (λ _ → wx) , uwx
-        in code (G ((((tt , a) , b) , d) , λ _ → vwx)) }
-    back row5Strict (D , G) = back row4 D ,
-      λ { ((((_ , a) , b) , d) , t) →
-        let (edge , uw , vw , uvw) = a tt
-            (w , edge-uw) = uw tt
-            (ux , vx , uvx) = b tt
-            (x , edge-ux) = ux tt
-            (wx , uwx) = d tt
-            (vertex , v , uv) = edge tt
-            (c , u) = vertex tt
-        in fst (G ((((((c tt , u) , (v tt , uv)) ,
-                  ((w tt , edge-uw) , (vw tt , uvw))) ,
-                 ((x tt , edge-ux) , (vx tt , uvx))) , (wx tt , uwx)) , t tt)) }
-    left row5Strict _ = refl
-    right row5Strict _ = refl
+    at₂ : coh-frame-type {4} S₄ 2 c₄
+    at₂ zero zero Hq zero Hr T D ε ω d = same
+    at₂ zero (suc q) ()
+    at₂ zero zero Hq (suc r) ()
+    at₂ (suc k) q Hq r Hr = canonical {4} S₄ 2 c₄ (suc k) q Hq r Hr
 
-    row5 : Iso SemiSimplicial5′ (H.Row 4)
-    row5 = subst (Iso SemiSimplicial5′) (sym adjust) row5Strict
+    t₄ : Stream {4} S₄ 1 (tt* , at₀ S₄)
+    choose t₄ = at₁ S₃ t₃
+    choose (later t₄) = at₂
+    later (later t₄) = others {4} S₄ 3 (c₄ , at₂)
 ```
 
 ## Equalities of finite prefixes
 
-Univalence identifies each finite prefix with its type-valued normal form.
+By the Leibniz principle the stream stored at each step is unique, so we may assume that it is the one above. Each prefix is then a sequence of filler families, and the comparison only converts between a small type and its code. Univalence turns the resulting equivalences into equalities.
 
 ```agda
+    module X = νTypes ⊤
+    open Faces.Proof l AllTypes (⊤ , tt) using (insert)
+
+    codes : {B : Set} → Iso (B → Set) (B → Universe)
+    codes = iso (λ F x → F x , tt) (λ F x → fst (F x)) (λ _ → refl) (λ _ → refl)
+
+    e₁ : Iso SemiSimplicial1′ (X.PreAt 1)
+    e₁ = insert 0 (iso (λ x → x) (λ x → x) (λ _ → refl) (λ _ → refl)) (λ _ → codes)
+      (λ _ → others _ 0 tt*)
+
+    e₂ : Iso SemiSimplicial2′ (X.PreAt 2)
+    e₂ = insert 1 e₁ (λ _ → codes) (λ _ → start S₂ t₂)
+
+    e₃ : Iso SemiSimplicial3′ (X.PreAt 3)
+    e₃ = insert 2 e₂ (λ _ → codes) (λ _ → start S₃ t₃)
+
+    e₄ : Iso SemiSimplicial4′ (X.PreAt 4)
+    e₄ = insert 3 e₃ (λ _ → codes) (λ _ → start S₄ t₄)
+
+    e₅ : Iso SemiSimplicial5′ (X.PreAt 5)
+    e₅ = insert 4 e₄ (λ _ → codes) (λ _ → others _ 0 tt*)
+
   SemiSimplicial1≡SemiSimplicial1′ : νTypes.PreAt ⊤ 1 ≡ SemiSimplicial1′
-  SemiSimplicial1≡SemiSimplicial1′ = ua (compare 0 row1)
+  SemiSimplicial1≡SemiSimplicial1′ = sym (via e₁)
 
   SemiSimplicial2≡SemiSimplicial2′ : νTypes.PreAt ⊤ 2 ≡ SemiSimplicial2′
-  SemiSimplicial2≡SemiSimplicial2′ = ua (compare 1 row2)
+  SemiSimplicial2≡SemiSimplicial2′ = sym (via e₂)
 
   SemiSimplicial3≡SemiSimplicial3′ : νTypes.PreAt ⊤ 3 ≡ SemiSimplicial3′
-  SemiSimplicial3≡SemiSimplicial3′ = ua (compare 2 row3)
+  SemiSimplicial3≡SemiSimplicial3′ = sym (via e₃)
 
   SemiSimplicial4≡SemiSimplicial4′ : νTypes.PreAt ⊤ 4 ≡ SemiSimplicial4′
-  SemiSimplicial4≡SemiSimplicial4′ = ua (compare 3 row4)
+  SemiSimplicial4≡SemiSimplicial4′ = sym (via e₄)
 
   SemiSimplicial5≡SemiSimplicial5′ : νTypes.PreAt ⊤ 5 ≡ SemiSimplicial5′
-  SemiSimplicial5≡SemiSimplicial5′ = ua (compare 4 row5)
+  SemiSimplicial5≡SemiSimplicial5′ = sym (via e₅)
 ```
