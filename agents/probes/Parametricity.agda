@@ -4,6 +4,7 @@ module agents.probes.Parametricity where
 open import Bonak.Parametricity.νType
 open import Bonak.Lib.Prelude
 open import Bonak.Lib.LeProp
+open import Bonak.Lib.Prefix using (snoc)
 open import Bonak.Lib.Truncation using (isNType; isProp; isSet; isGroupoid)
 
 level : ∀ n → NType n ≡ Σ Set (isNType n)
@@ -59,24 +60,38 @@ module _ (T : Set) (V : Universe) where
       coh (extend F c v) ≡ c
     stored F c v = refl
 
-  module _ (n p k : ℕ) (d : PreAt (suc n)) where
-    pair : frame (suc n) (suc p) k d ≡
-      Σ (frame (suc n) p (suc k) d) (layer (suc n) p k d)
-    pair = refl
+  -- The current stream of an extended prefix is the one just stored.
+  current-step : ∀ n (d : PreAt n) (E : FilAt n d) (t : CohAt n d) →
+    current (suc n) (d , E , t) ≡ t
+  current-step n d E t = refl
 
-    zero-face : (E : FilAt (suc n) d) (ε : T) (x : frame (suc n) p (suc k) d)
-      (l : layer (suc n) p k d x) (z : painting (suc n) (suc p) k d E (x , l)) →
-      restr-painting n p k d E 0 tt ε x (l , z) ≡ l ε
-    zero-face E ε x l z = refl
+-- Reductions of the operations with variable length, indices and stores.
+module _ {T : Set} {n : ℕ} {S : Store n} (p k : ℕ) where
+  frame-step : (s : Choices S) (D : Pre T S) →
+    frame (suc p) k (past s (suc p)) D ≡
+    Σ (frame p (suc k) (past s p) D) (layer p k (past s p) D)
+  frame-step s D = refl
 
-    first-coherence : ∀ q .(h : q ≤ k) r .(g : r ≤ q) ε ω
-      (E : FilAt (suc n) d) (c : CohAt (suc n) d)
-      (x : frame (n +2) p (k +2) (d , E , c)) →
-      restr-frame n p k d q h ε
-        (restr-frame (suc n) p (suc k) (d , E , c) r (g ↕ ↑ h) ω x)
-      ≡ restr-frame n p k d r (g ↕ h) ω
-          (restr-frame (suc n) p (suc k) (d , E , c) (suc q) h ε x)
-    first-coherence q h r g ε ω E c = coh-frame n p k (d , E , c) q h r g ε ω
+  painting-step : (s : Choices S) (D : Pre T S) (E : Fil s D)
+    (d : frame p (suc k) (past s p) D) →
+    painting p (suc k) s D E d ≡
+    Σ (layer p k (past s p) D d) (λ l → painting (suc p) k s D E (d , l))
+  painting-step s D E d = refl
+
+  module _ {s : Choices S} (t : Choices (S , s)) (D : Pre T (S , s)) (E : Fil t D) where
+    zero-face : (ε : T) (d : frame p (suc k) (past t p) D)
+      (l : layer p k (past t p) D d) (e : painting (suc p) k t D E (d , l)) →
+      restr-painting p k t D E 0 tt ε d (l , e) ≡ l ε
+    zero-face ε d l e = refl
+
+    module _ (u : Choices ((S , s) , t)) where
+      first-coherence : ∀ q .(h : q ≤ k) r .(g : r ≤ q) (ε ω : T)
+        (d : frame p (k +2) (past u p) (snoc D E)) →
+        restr-frame p k (past t p) D q h ε
+          (restr-frame p (suc k) (past u p) (snoc D E) r (g ↕ ↑ h) ω d)
+        ≡ restr-frame p k (past t p) D r (g ↕ h) ω
+            (restr-frame p (suc k) (past u p) (snoc D E) (suc q) h ε d)
+      first-coherence q h r g ε ω = coh-frame u p k q h r g T (snoc D E) ε ω
 
 -- One or two labels require only unit and dependent sums in V.
 module _ (V : Universe) (u : Contains V ⊤) where

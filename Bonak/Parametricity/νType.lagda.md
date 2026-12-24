@@ -4,343 +4,214 @@ The type of face labels determines the shapes. Unit gives augmented semi-simplic
 
 See [the coinductive tower](#the-coinductive-tower) for the observations and [the comparison theorem](/Bonak/Parametricity/Proofs/FaceIdentities.lagda.md#the-comparison-theorem) for the role of the Leibniz principle.
 
-At a fixed prefix length, compute one row for each number of exposed layers. Within a row the restriction maps are available before the next coherence choice. This order lets the choice be a field of an ordinary dependent stream.
+## Design
+
+Frames, layers, paintings and their restrictions are defined in one mutual block, with the indices and the bounds of the [ν-set tower](/Bonak/Truncations/νSet.lagda.md#design). A layer is restricted by transport along the identity that exchanges two faces of a frame. For sets this identity is computed, because the hexagon needed to continue holds in every set. Arbitrary types have no such hexagon, so here the identity is stored.
+
+The identities at one length form a sequence in `p`. The identity at `p +1` compares restrictions of frames with `p +1` layers, and these are defined using the identities below `p +1`. The sequence is therefore a [dependent stream](/Bonak/Lib/Coinduction.lagda.md#dependent-streams-of-choices) whose state at `p` consists of the first `p` identities. Every operation on frames at `p` takes this state as an argument.
+
+A prefix has two parts. The store `S : Store n` holds one stream of identities for each length below `n`. The prefix `D : Pre T S` holds the filler families, for a type `T` of labels. A store mentions neither labels nor fillers, because each of its identities is one operation on all label types and all prefixes over the preceding stores. A family of unrelated pointwise choices would require a different uniqueness argument.
 
 ```agda
-{-# OPTIONS --no-require-unique-meta-solutions --termination-depth=4 #-}
+{-# OPTIONS --no-require-unique-meta-solutions --termination-depth=2 #-}
 module Bonak.Parametricity.νType where
 
 open import Bonak.Lib.Prelude
 open import Bonak.Lib.Prefix
-open Snoc
+open Snoc public
 open import Bonak.Lib.LeProp
 open import Bonak.Parametricity.Universe public
-open import Bonak.Lib.Coinduction using
-  (module Chain; module Rec; _≡ᵉ_; same; cast; reverse)
-
-record Frames : Set₂ where
-  field
-    Pre : Set → Set₁
-    frame : (T : Set) (p k : ℕ) → Pre T → Set
-    empty : ∀ T k D → frame T zero k D
-    layer : ∀ T p k D → frame T p (suc k) D → Set
-    push : ∀ T p k D x → layer T p k D x → frame T (suc p) k D
-
-  Fil : ∀ T → Pre T → Set₁
-  Fil T D = (p : ℕ) → frame T p zero D → Set
-
-  Longer : Set → Set₁
-  Longer T = Snoc (Pre T) (Fil T)
-
-module Paintings (X : Frames) where
-  open Frames X
-
-  Family : ℕ → Set₁
-  Family k = (T : Set) (p : ℕ) (D : Pre T) → Fil T D → frame T p k D → Set
-
-  base : Family zero
-  base T p D E x = E p x
-
-  add : (k : ℕ) → Family k → Family (suc k)
-  add k P T p D E x = Σ[ l ∈ layer T p k D x ] P T (suc p) D E (push T p k D x l)
-
-  open Rec Family base add public
-  module Of (t : Table) where
-    paint : ∀ T p k D → Fil T D → frame T p k D → Set
-    paint T p k = at t k T p
-
-    box : ∀ T p k D E x → add k (at t k) T p D E x → paint T p (suc k) D E x
-    box T p k D E x = cast (λ P → P T p D E x) (link t k)
-
-    unbox : ∀ T p k D E x → paint T p (suc k) D E x → add k (at t k) T p D E x
-    unbox T p k D E x = cast (λ P → P T p D E x) (reverse (link t k))
-
-record Shape : Set₂ where
-  constructor shape
-  field
-    frames : Frames
-    table : Paintings.Table frames
-  open Frames frames public
-  open Paintings.Of frames table public
+open import Bonak.Lib.Coinduction using (module Chain)
 ```
 
-## One row of restrictions
+## Stored identities
 
-Given the preceding shape, a row at $p$ gives partial frames and the restriction to any allowed face. A layer takes one painting of face zero per label.
+`Past S p` consists of the first `p` identities at length `n`, and `coh-frame-type S p c` is the type of the next one.
 
 ```agda
-record Row (S : Shape) (p : ℕ) : Set₁ where
-  open Shape S
-  field
-    F : (T : Set) (k : ℕ) → Longer T → Set
-    rf : ∀ T k D q → .(q ≤ k) → T → F T (suc k) D → frame T p k (D .pre)
+Store : ℕ → Set₁
+Past : {n : ℕ} → Store n → ℕ → Set₁
+coh-frame-type : {n : ℕ} (S : Store n) (p : ℕ) → Past S p → Set₁
 
-  L : ∀ T k D → F T (suc k) D → Set
-  L T k D x = (ε : T) → paint T p k (D .pre) (D .fil) (rf T k D 0 tt ε x)
+Past S zero = Unit*
+Past S (p +1) = Σ (Past S p) (coh-frame-type S p)
 
-record Stage : Set₂ where
-  field
-    shapeAt : Shape
-  open Shape shapeAt public
-  field
-    Choice : (p : ℕ) → Row shapeAt p → Set₁
-    restrict : ∀ p (w : Row shapeAt p) → Choice p w →
-      ∀ T k D q .(h : q ≤ k) (ε : T) (x : Row.F w T (k +2) D) →
-      Row.L w T (suc k) D x →
-      layer T p k (D .pre) (Row.rf w T (suc k) D (suc q) h ε x)
+module Identities {n : ℕ} (S : Store n) =
+  Chain (Past S) tt* (coh-frame-type S) (λ p c a → c , a)
+
+Choices : {n : ℕ} → Store n → Set₁
+Choices S = Identities.Choices S
+
+Store zero = Unit*
+Store (suc n) = Σ (Store n) Choices
 ```
 
-## Adding an exposed layer
-
-Each new frame is the pair of the preceding frame and a layer. Restrict its first component at the shifted face index and transport the restricted layer along the chosen path. The table keeps the two components indexed by the same transition.
+A stream `s` determines the first `p` identities and the next one at every `p`. By definition `past s (p +1)` is the pair of `past s p` and `coh-frame s p`.
 
 ```agda
-module Grow (A : Stage) where
-  open Stage A
-  private S = shapeAt
+past : {n : ℕ} {S : Store n} → Choices S → (p : ℕ) → Past S p
+past {S = S} s p = fst (Identities.scan S s p)
 
-  start : Row S 0
-  Row.F start _ _ _ = ⊤
-  Row.rf start T k D q h ε x = empty T k (D .pre)
-
-  step : ∀ p (w : Row S p) → Choice p w → Row S (suc p)
-  Row.F (step p w c) T k D = Σ (Row.F w T (suc k) D) (Row.L w T k D)
-  Row.rf (step p w c) T k D q h ε (x , l) =
-    push T p k (D .pre) (Row.rf w T (suc k) D (suc q) h ε x)
-      (restrict p w c T k D q h ε x l)
-
-  open Chain (Row S) start Choice step public
-
-  module At (t : Table) where
-    private
-      w = at t
-      c = value t
-
-    nextFrames : Frames
-    Frames.Pre nextFrames = Longer
-    Frames.frame nextFrames T p = Row.F (w p) T
-    Frames.empty nextFrames T k D = cast (λ r → Row.F r T k D) (first t) tt
-    Frames.layer nextFrames T p = Row.L (w p) T
-    Frames.push nextFrames T p k D x l =
-      cast (λ r → Row.F r T k D) (link t p) (x , l)
+coh-frame : {n : ℕ} {S : Store n} (s : Choices S) (p : ℕ)
+            → coh-frame-type S p (past s p)
+coh-frame {S = S} s p = Chain.Stream.choose (snd (Identities.scan S s p))
 ```
 
-The transition carries both components, so restricting a pair gives the pair of restrictions along the very same equation.
+## Signatures
+
+The fillers over `D : Pre T S` form a family over the full frames at every `p`, as in the ν-set tower. These frames use the identities at the length of `D`, so a prefix of length `suc n` consists of the stream `s` in its store, a prefix over `S` and fillers over that prefix.
 
 ```agda
-    pairStep : ∀ T p k D q .(h : q ≤ k) ε (x : Row.F (w p) T (k +2) D)
-      (l : Row.L (w p) T (suc k) D x) →
-      push T p k (D .pre) (Row.rf (w p) T (suc k) D (suc q) h ε x)
-        (restrict p (w p) (c p) T k D q h ε x l)
-      ≡ᵉ Row.rf (w (suc p)) T k D q h ε (Frames.push nextFrames T p (suc k) D x l)
-    pairStep T p k D q h ε x l = go _ (link t p)
-      where
-      go : (r : Row S (suc p)) (e : step p (w p) (c p) ≡ᵉ r) →
-        Row.rf (step p (w p) (c p)) T k D q h ε (x , l) ≡ᵉ
-        Row.rf r T k D q h ε (cast (λ v → Row.F v T (suc k) D) e (x , l))
-      go ._ same = same
+Pre : (T : Set) {n : ℕ} → Store n → Set₁
+Fil : {T : Set} {n : ℕ} {S : Store n} → Choices S → Pre T S → Set₁
+
+Pre T {zero} S = Unit*
+Pre T {suc n} (S , s) = Snoc (Pre T S) (Fil s)
+
+frame : {T : Set} {n : ℕ} {S : Store n} (p k : ℕ) (c : Past S p) (D : Pre T S) → Set
+Fil s D = (p : ℕ) → frame p 0 (past s p) D → Set
+
+painting : {T : Set} {n : ℕ} {S : Store n} (p k : ℕ) (s : Choices S)
+           (D : Pre T S) (E : Fil s D) (d : frame p k (past s p) D) → Set
+
+layer : {T : Set} {n : ℕ} {S : Store n} (p k : ℕ) (c : Past S p)
+        (D : Pre T S) (d : frame p (k +1) c D) → Set
 ```
 
-## Restricting a painting
-
-Face zero selects an entry. At a positive face we restrict the leading layer and recurse on the remaining painting. In `Square`, the face identity is one operation quantified over the label type, the internal prefix and the partial frame. A family of unrelated pointwise choices would require a different uniqueness argument.
+Restricting a frame uses the identities `c` at the length of `D`. The resulting frame uses the stream `s` one length below. Restricting a layer also takes the identity `a` that follows `c`.
 
 ```agda
-    module New (u : Paintings.Table nextFrames) where
-      B : Shape
-      B = shape nextFrames u
-      private module N = Shape B
+restr-frame : {T : Set} {n : ℕ} {S : Store n} {s : Choices S}
+              (p k : ℕ) (c : Past (S , s) p) (D : Pre T (S , s))
+              (q : ℕ) .(Hq : q ≤ k) (ε : T)
+              (d : frame p (k +1) c D)
+              → frame p k (past s p) (D .pre)
 
-      RP : Set₁
-      RP = ∀ T p k D E q .(h : q ≤ k) (ε : T) (x : N.frame T p (suc k) D) →
-        N.paint T p (suc k) D E x →
-        paint T p k (D .pre) (D .fil) (Row.rf (w p) T k D q h ε x)
+restr-painting : {T : Set} {n : ℕ} {S : Store n} {s : Choices S}
+                 (p k : ℕ) (t : Choices (S , s)) (D : Pre T (S , s)) (E : Fil t D)
+                 (q : ℕ) .(Hq : q ≤ k) (ε : T)
+                 (d : frame p (k +1) (past t p) D)
+                 (e : painting p (k +1) t D E d)
+                 → painting p k s (D .pre) (D .fil)
+                     (restr-frame p k (past t p) D q Hq ε d)
 
-      restrict-painting : RP
-      restrict-painting T p k D E zero h ε x y =
-        fst (N.unbox T p k D E x y) ε
-      restrict-painting T p zero D E (suc q) ()
-      restrict-painting T p (suc k) D E (suc q) h ε x y =
-        let l , z = N.unbox T p (suc k) D E x y
-            m = restrict p (w p) (c p) T k D q h ε x l
-            a = Row.rf (w p) T (suc k) D (suc q) h ε x
-            v = restrict-painting T (suc p) k D E q h ε
-              (N.push T p (suc k) D x l) z
-        in box T p k (D .pre) (D .fil) a
-          (m , cast (paint T (suc p) k (D .pre) (D .fil))
-            (reverse (pairStep T p k D q h ε x l)) v)
+restr-layer : {T : Set} {n : ℕ} {S : Store n} {s : Choices S}
+              (p k : ℕ) (c : Past (S , s) p) (a : coh-frame-type (S , s) p c)
+              (D : Pre T (S , s)) (q : ℕ) .(Hq : q ≤ k) (ε : T)
+              (d : frame p (k +2) c D)
+              (l : layer p (k +1) c D d)
+              → layer p k (past s p) (D .pre)
+                  (restr-frame p (k +1) c D (q +1) Hq ε d)
 ```
 
-Each choice is an operation on all prefixes of this length. Restricting a layer uses the case $r = 0$.
+The identity at `p` states that the faces with indices `r ≤ q ≤ k` commute. Two restrictions need a prefix of length at least two, so the identities at lengths zero and one are trivial.
 
 ```agda
-      Square : ∀ p → Row B p → Set₁
-      Square p v = (k q : ℕ) .(h : q ≤ k) (r : ℕ) .(g : r ≤ q)
-        (T : Set) (D : N.Longer T) (ε ω : T) (x : Row.F v T (k +2) D) →
-        Row.rf (w p) T k (D .pre) q h ε
-          (Row.rf v T (suc k) D r (g ↕ ↑ h) ω x)
-        ≡ Row.rf (w p) T k (D .pre) r (g ↕ h) ω
-          (Row.rf v T (suc k) D (suc q) h ε x)
-
-      assemble : RP → Stage
-      Stage.shapeAt (assemble rp) = B
-      Stage.Choice (assemble rp) = Square
-      Stage.restrict (assemble rp) p v a T k D q h ε x l ω =
-        subst (paint T p k (D .pre .pre) (D .pre .fil))
-          (a k q h 0 tt T D ε ω x)
-          (rp T p k (D .pre) (D .fil) q h ε
-            (Row.rf v T (suc k) D 0 tt ω x) (l ω))
-
-    eval : (u : Paintings.Table nextFrames) → Stage
-    eval u = New.assemble u (New.restrict-painting u)
-
-    result : Stage
-    result = eval (Paintings.computed nextFrames)
-
-  nextStage : Choices → Stage
-  nextStage s = At.result (tabulate s)
+coh-frame-type {zero} S p c = Unit*
+coh-frame-type {suc zero} S p c = Unit*
+coh-frame-type {suc (suc n)} ((S , s) , t) p c =
+  (k q : ℕ) .(Hq : q ≤ k) (r : ℕ) .(Hr : r ≤ q)
+  (T : Set) (D : Pre T ((S , s) , t)) (ε ω : T) (d : frame p (k +2) c D) →
+  restr-frame p k (past t p) (D .pre) q Hq ε
+    (restr-frame p (k +1) c D r (Hr ↕ ↑ Hq) ω d)
+  ≡ restr-frame p k (past t p) (D .pre) r (Hr ↕ Hq) ω
+      (restr-frame p (k +1) c D (q +1) Hq ε d)
 ```
 
-## The empty prefix
+## Definitions
 
-The first step has no pairs of faces to compare. Its choice type is terminal.
+A frame at `p +1` splits its state into the identities used by the frame at `p` and the identity used to restrict the new layer.
 
 ```agda
-module Initial where
-  Family : ℕ → Set₁
-  Family _ = (T : Set) (k : ℕ) → Unit* {lsuc lzero} → Set
+frame zero k c D = ⊤
+frame (p +1) k (c , a) D = Σ (frame p (k +1) c D) (layer p k c D)
 
-  start : Family zero
-  start T k D = ⊤
+painting p zero s D E d = E p d
+painting p (k +1) s D E d =
+  Σ (layer p k (past s p) D d) (λ l → painting (p +1) k s D E (d , l))
 
-  step : ∀ p → Family p → Family (suc p)
-  step p X T k D = X T (suc k) D × ⊤
+layer {n = zero} p k c D d = ⊤
+layer {T} {suc n} {S , s} p k c D d =
+  (ε : T) → painting p k s (D .pre) (D .fil) (restr-frame p k c D 0 tt ε d)
 
-  module Rows = Rec Family start step
+restr-frame zero k c D q Hq ε d = tt
+restr-frame (p +1) k (c , a) D q Hq ε (d , l) =
+  restr-frame p (k +1) c D (q +1) Hq ε d ,
+  restr-layer p k c a D q Hq ε d l
 
-  emptyFrames : Rows.Table → Frames
-  Frames.Pre (emptyFrames t) T = Unit*
-  Frames.frame (emptyFrames t) T p = Rows.at t p T
-  Frames.empty (emptyFrames t) T k D = cast (λ r → r T k D) (Rows.first t) tt
-  Frames.layer (emptyFrames t) T p k D x = ⊤
-  Frames.push (emptyFrames t) T p k D x l = cast (λ r → r T k D) (Rows.link t p) (x , l)
+restr-painting p k t D E zero Hq ε d (l , _) = l ε
+restr-painting p zero t D E (q +1) ()
+restr-painting p (k +1) t D E (q +1) Hq ε d (l , e) =
+  restr-layer p k (past t p) (coh-frame t p) D q Hq ε d l ,
+  restr-painting (p +1) k t D E q Hq ε (d , l) e
+```
 
-  build : (t : Rows.Table) → Paintings.Table (emptyFrames t) → Stage
-  Stage.shapeAt (build t u) = shape (emptyFrames t) u
-  Stage.Choice (build t u) p w = Unit*
-  Stage.restrict (build t u) p v a T k D q h ε x l = tt
+Restricting a layer uses the identity at `r = 0`.
 
-  eval : Rows.Table → Stage
-  eval t = build t (Paintings.computed (emptyFrames t))
-
-initial : Stage
-initial = Initial.eval Initial.Rows.computed
+```agda
+restr-layer {n = zero} p k c a D q Hq ε d l = tt
+restr-layer {n = suc n} {S , s} {t} p k c a D q Hq ε d l ω =
+  subst (painting p k s (D .pre .pre) (D .pre .fil))
+    (a k q Hq 0 tt _ D ε ω d)
+    (restr-painting p k t (D .pre) (D .fil) q Hq ε _ (l ω))
 ```
 
 ## The coinductive tower
 
-The finite prefix stores a filler family and a [dependent stream](/Bonak/Lib/Coinduction.lagda.md#dependent-streams-of-choices) of face identities for each step. At a prefix `d`, `stageAt` computes the current stage and `toPre` decodes the stored families. The field `this` supplies a filler family of type `FilAt n d`. The field `coh` supplies the stream of type `CohAt n d` used to compute restrictions at the next prefix length. The first entry of `PreAt` after the empty prefix gives the augmentation in the one-label case.
+A finite prefix `PreAt n` stores for each step a filler family of type `FilAt n d`, over the full frames only, and a stream of type `CohAt n d`. The stream supplies the identities at length `suc n`, which the next step uses. The functions `store` and `current` collect the streams of the preceding steps and the stream at length `n`, and `toPre` decodes the filler families. At length zero the identities are trivial. The first entry of `PreAt` after the empty prefix gives the augmentation in the one-label case.
 
 ```agda
 module Tower (T : Set) (V : Universe) where
-  open Stage using (Pre; Fil)
-  Input : (n : ℕ) (A : Stage) → Pre A T → Set₁
-  Input n A D = Stage.frame A T n 0 D → Code V
-
-  toFil : (n : ℕ) (A : Stage) (D : Pre A T) → Input n A D → Fil A T D
-  toFil n A D E = extendAt ⊤ n (λ p → Stage.frame A T p 0 D) (λ x → El V (E x))
-
   PreAt : ℕ → Set₁
-  stageAt : ∀ n → PreAt n → Stage
-  toPre : ∀ n (d : PreAt n) → Pre (stageAt n d) T
-  FilAt : ∀ n → PreAt n → Set₁
-  CohAt : ∀ n → PreAt n → Set₁
+  store : ∀ n → PreAt n → Store n
+  current : ∀ n (d : PreAt n) → Choices (store n d)
+  toPre : ∀ n (d : PreAt n) → Pre T (store n d)
 
-  FilAt n d = Input n (stageAt n d) (toPre n d)
-  CohAt n d = Grow.Choices (stageAt n d)
+  fullframe : ∀ n → PreAt n → Set
+  fullframe n d = frame n 0 (past (current n d) n) (toPre n d)
+
+  FilAt : ∀ n → PreAt n → Set₁
+  FilAt n d = fullframe n d → Code V
+
+  CohAt : ∀ n → PreAt n → Set₁
+  CohAt n d = Choices (store n d , current n d)
 
   PreAt zero = Unit*
   PreAt (suc n) = Σ[ d ∈ PreAt n ] (FilAt n d × CohAt n d)
 
-  stageAt zero d = initial
-  stageAt (suc n) (d , E , c) = Grow.nextStage (stageAt n d) c
+  store zero d = tt*
+  store (suc n) (d , E , t) = store n d , current n d
+
+  current zero d = Identities.fill tt* (λ _ _ → tt*) 0 tt*
+  current (suc n) (d , E , t) = t
+
+  toFil : ∀ n d → FilAt n d → Fil (current n d) (toPre n d)
+  toFil n d E = extendAt ⊤ n (λ p → frame p 0 (past (current n d) p) (toPre n d))
+    (λ x → El V (E x))
+
   toPre zero d = tt*
-  toPre (suc n) (d , E , c) =
-    snoc (toPre n d) (toFil n (stageAt n d) (toPre n d) E)
+  toPre (suc n) (d , E , t) = snoc (toPre n d) (toFil n d E)
+```
 
-  fullframe : ∀ n → PreAt n → Set
-  fullframe n d = Stage.frame (stageAt n d) T n 0 (toPre n d)
+The field `this` supplies the next filler family and `coh` supplies the next stream of face identities.
 
-  record ν→ (n : ℕ) (D : PreAt n) : Set₁ where
+```agda
+  record ν→ (n : ℕ) (d : PreAt n) : Set₁ where
     coinductive
     constructor extend
     field
-      this : FilAt n D
-      coh : CohAt n D
-      next : ν→ (suc n) (D , this , coh)
+      this : FilAt n d
+      coh : CohAt n d
+      next : ν→ (suc n) (d , this , coh)
   open ν→ public
 
   νTypes : Set₁
   νTypes = ν→ 0 tt*
 ```
 
-## Operations on prefixes
-
-The length n indexes the stored families. The indices p and k specify the split of the frame. The restrictions use the row and choice read from the stored stream.
-
-```agda
-  frame : ∀ n p k → PreAt n → Set
-  frame n p k d = Stage.frame (stageAt n d) T p k (toPre n d)
-
-  layer : ∀ n p k d → frame n p (suc k) d → Set
-  layer n p k d = Stage.layer (stageAt n d) T p k (toPre n d)
-
-  painting : ∀ n p k d → FilAt n d → frame n p k d → Set
-  painting n p k d E = Stage.paint (stageAt n d) T p k (toPre n d)
-    (toFil n (stageAt n d) (toPre n d) E)
-
-  restr-frame : ∀ n p k (d : PreAt (suc n)) q → .(q ≤ k) → T →
-    frame (suc n) p (suc k) d → frame n p k (fst d)
-  restr-frame n p k (d , E , c) =
-    Row.rf (Grow.at {A} (Grow.tabulate A c) p) T k (toPre (suc n) (d , E , c))
-    where A = stageAt n d
-
-  restr-layer : ∀ n p k (d : PreAt (suc n)) q .(h : q ≤ k) ε
-    (x : frame (suc n) p (k +2) d) → layer (suc n) p (suc k) d x →
-    layer n p k (fst d) (restr-frame n p (suc k) d (suc q) h ε x)
-  restr-layer n p k (d , E , c) =
-    Stage.restrict A p (Grow.at {A} t p) (Grow.value {A} t p) T k
-      (toPre (suc n) (d , E , c))
-    where
-    A = stageAt n d
-    t = Grow.tabulate A c
-
-  restr-painting : ∀ n p k (d : PreAt (suc n)) E q .(h : q ≤ k) ε
-    (x : frame (suc n) p (suc k) d) → painting (suc n) p (suc k) d E x →
-    painting n p k (fst d) (fst (snd d)) (restr-frame n p k d q h ε x)
-  restr-painting n p k (d , E , c) G =
-    M.restrict-painting T p k (toPre (suc n) z)
-      (toFil (suc n) (stageAt (suc n) z) (toPre (suc n) z) G)
-    where
-    z : PreAt (suc n)
-    z = d , E , c
-    module A = Grow.At (stageAt n d) (Grow.tabulate (stageAt n d) c)
-    module M = A.New (Paintings.computed A.nextFrames)
-
-  coh-frame : ∀ n p k (d : PreAt (n +2)) q .(h : q ≤ k) r .(g : r ≤ q) (ε ω : T)
-    (x : frame (n +2) p (k +2) d) →
-    restr-frame n p k (fst d) q h ε
-      (restr-frame (suc n) p (suc k) d r (g ↕ ↑ h) ω x)
-    ≡ restr-frame n p k (fst d) r (g ↕ h) ω
-      (restr-frame (suc n) p (suc k) d (suc q) h ε x)
-  coh-frame n p k d q h r g =
-    Grow.value {A} (Grow.tabulate A (d .snd .snd)) p k q h r g T (toPre (n +2) d)
-    where A = stageAt (suc n) (fst d)
-```
-
 ## Closure of the boundaries
 
-Given unit and products indexed by the type of labels, [closure under dependent sums](/Bonak/Parametricity/Universe.lagda.md) propagates from fillers to all partial frames, layers and paintings. The proof works for arbitrary stored choices.
+Given unit and products indexed by the type of labels, [closure under dependent sums](/Bonak/Parametricity/Universe.lagda.md) propagates from fillers to all partial frames, layers and paintings. The proof works for arbitrary stored identities.
 
 ```agda
   module Formation (closed : BoundaryClosure T V) where
@@ -352,32 +223,27 @@ Given unit and products indexed by the type of labels, [closure under dependent 
       extension (suc n) A E zero x = unit closed
       extension (suc n) A E (suc p) x = extension n (λ k → A (suc k)) E p x
 
-    frame-in : ∀ n p k d → Contains V (frame n p k d)
-    layer-in : ∀ n p k d x → Contains V (layer n p k d x)
-    painting-in : ∀ n p k d E x → Contains V (painting n p k d E x)
+    frame-in : ∀ n p k d →
+      Contains V (frame p k (past (current n d) p) (toPre n d))
+    layer-in : ∀ n p k d x →
+      Contains V (layer p k (past (current n d) p) (toPre n d) x)
+    painting-in : ∀ n p k d E x →
+      Contains V (painting p k (current n d) (toPre n d) (toFil n d E) x)
 
-    frame-in zero zero k d = unit closed
-    frame-in (suc n) zero k d = unit closed
-    frame-in zero (suc p) k d =
-      sum V {B = layer 0 p k d} (frame-in 0 p (suc k) d) (layer-in 0 p k d)
-    frame-in (suc n) (suc p) k d =
-      sum V {B = layer (suc n) p k d}
-        (frame-in (suc n) p (suc k) d) (layer-in (suc n) p k d)
+    frame-in n zero k d = unit closed
+    frame-in n (suc p) k d =
+      sum V {B = layer p k (past (current n d) p) (toPre n d)}
+        (frame-in n p (suc k) d) (layer-in n p k d)
 
     layer-in zero p k d x = unit closed
-    layer-in (suc n) p k d x = product closed λ ε →
-      painting-in n p k (fst d) (d .snd .fst) (restr-frame n p k d 0 tt ε x)
+    layer-in (suc n) p k (d , E , t) x =
+      product closed λ ε → painting-in n p k d E _
 
-    painting-in zero p zero d E x = extension 0 (λ j → frame 0 j 0 d) E p x
-    painting-in (suc n) p zero d E x =
-      extension (suc n) (λ j → frame (suc n) j 0 d) E p x
-    painting-in zero p (suc k) d E x =
-      sum V {B = λ l → painting 0 (suc p) k d E (x , l)}
-        (layer-in 0 p k d x) (λ l → painting-in 0 (suc p) k d E (x , l))
-    painting-in (suc n) p (suc k) d E x =
-      sum V {B = λ l → painting (suc n) (suc p) k d E (x , l)}
-        (layer-in (suc n) p k d x)
-        (λ l → painting-in (suc n) (suc p) k d E (x , l))
+    painting-in n p zero d E x =
+      extension n (λ j → frame j 0 (past (current n d) j) (toPre n d)) E p x
+    painting-in n p (suc k) d E x =
+      sum V {B = λ l → painting (suc p) k (current n d) (toPre n d) (toFil n d E) (x , l)}
+        (layer-in n p k d x) (λ l → painting-in n (suc p) k d E (x , l))
 
     fullframe-in : ∀ n d → Contains V (fullframe n d)
     fullframe-in n d = frame-in n n zero d
@@ -385,7 +251,7 @@ Given unit and products indexed by the type of labels, [closure under dependent 
 
 ## Unrestricted and truncated types
 
-In a type expression `νTypes T` denotes the infinite tower. In a module application, `module A = νTypes T` exposes its operations, including `A.PreAt n` for prefixes of length `n`. The same convention applies to `νhTypes T h`.
+In a type expression `νTypes T` denotes the infinite tower. In a module application, `module A = νTypes T` exposes its prefixes and observations, including `A.PreAt n` for prefixes of length `n`. The same convention applies to `νhTypes T h`.
 
 The continuations `νType→` and `νhType→` specialize the same coinductive record `ν→`. In `νhTypes T h` the height $h$ bounds the colour and each filler. Height zero means sets and height one means groupoids, so the [truncation index](/Bonak/Parametricity/Universe.lagda.md#truncation-heights) is `suc h`. The number of layers remains unrestricted.
 

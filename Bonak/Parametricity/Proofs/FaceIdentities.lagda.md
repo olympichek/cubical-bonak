@@ -11,7 +11,6 @@ open import Bonak.Lib.Prefix
 open Snoc
 open import Bonak.Lib.LeProp
 open import Bonak.Parametricity.Universe
-open import Bonak.Lib.Coinduction using (_≡ᵉ_; same)
 open import Bonak.Lib.Equiv using (_≃_; equiv; iso; compEquiv; isContr;
   ua; ua-ungluePath; pathToEquiv)
 open import Bonak.Lib.Relations using (Rigid; rigidΣ; fibreRigid; pathProp)
@@ -21,7 +20,7 @@ import Bonak.Parametricity.νType as Stored
 import Bonak.Parametricity.Leibniz as Law
 open Law using (Leibniz; SplitLeibniz; preimage; Names; names; N; disc;
   extra; Arg; select; none)
-open import Bonak.Lib.Truncation using (isProp; isSet⊤; isSetℕ)
+open import Bonak.Lib.Truncation using (isProp; isProp→PathP; isSet⊤; isSetℕ)
 open import Bonak.Truncations.Coherence.Hexagon using (Hexagon; cohLayerP)
 open import Bonak.Parametricity.Proofs.SectionHexagon using (module SectionHexagon)
 ```
@@ -1235,59 +1234,28 @@ The reference tower is a run of a [coinductive system](/Bonak/Lib/Coinduction.la
 
 ## Canonical face identities
 
-The computed operations supply the distinguished table. At the canonical stages the recursive equations hold by conversion, so the transition equations are inductive identities by reflexivity.
+The computed operations supply a distinguished identity at every length and every `p`.
 
 ```agda
 module CanonicalChoices (law : SplitLeibniz) where
-  open Stored
   module U = Computed law
 
-  canonicalFrames : ℕ → Frames
-  Frames.Pre (canonicalFrames n) T = U.Pre T n
-  Frames.frame (canonicalFrames n) T = U.frame T {n}
-  Frames.empty (canonicalFrames n) _ _ _ = tt
-  Frames.layer (canonicalFrames n) T = U.layer T {n}
-  Frames.push (canonicalFrames n) _ _ _ _ x l = x , l
+  coh-frame-type : ℕ → ℕ → Set₁
+  coh-frame-type zero p = Unit*
+  coh-frame-type (suc zero) p = Unit*
+  coh-frame-type (suc (suc n)) p =
+    (k q : ℕ) .(Hq : q ≤ k) (r : ℕ) .(Hr : r ≤ q)
+    (T : Set) (D : U.Pre T (n +2)) (ε ω : T) (d : U.frame T p (k +2) D) →
+    U.restr-frame T p k (D .pre) q Hq ε
+      (U.restr-frame T p (k +1) D r (Hr ↕ ↑ Hq) ω d)
+    ≡ U.restr-frame T p k (D .pre) r (Hr ↕ Hq) ω
+        (U.restr-frame T p (k +1) D (q +1) Hq ε d)
 
-  canonicalPaint : ∀ n → Paintings.Table (canonicalFrames n)
-  canonicalPaint n = record
-    { at = λ k T p → U.painting T {n} p k
-    ; first = same
-    ; value = λ _ → tt*
-    ; link = λ _ → same }
-
-  canonicalShape : ℕ → Shape
-  canonicalShape n = shape (canonicalFrames n) (canonicalPaint n)
-
-  canonicalStage : ℕ → Stage
-  Stage.shapeAt (canonicalStage n) = canonicalShape n
-  Stage.Choice (canonicalStage zero) p w = Unit*
-  Stage.Choice (canonicalStage (suc n)) p w =
-    (k q : ℕ) .(h : q ≤ k) (r : ℕ) .(g : r ≤ q)
-    (T : Set) (D : U.Pre T (n +2)) (ε ω : T) (x : Row.F w T (k +2) D) →
-    U.restr-frame T p k (D .pre) q h ε
-      (Row.rf w T (suc k) D r (g ↕ ↑ h) ω x)
-    ≡ U.restr-frame T p k (D .pre) r (g ↕ h) ω
-      (Row.rf w T (suc k) D (suc q) h ε x)
-  Stage.restrict (canonicalStage zero) p w a T k D q h ε x l = tt
-  Stage.restrict (canonicalStage (suc n)) p w a T k D q h ε x l ω =
-    subst (U.painting T p k (D .pre .pre) (D .pre .fil))
-      (a k q h 0 tt T D ε ω x)
-      (U.restr-painting T p k (D .pre) (D .fil) q h ε
-        (Row.rf w T (suc k) D 0 tt ω x) (l ω))
-
-  canonicalRow : ∀ n p → Row (canonicalShape n) p
-  Row.F (canonicalRow n p) T k D = U.frame T p k D
-  Row.rf (canonicalRow n p) T k D = U.restr-frame T p k D
-
-  chosen : ∀ n p → Stage.Choice (canonicalStage n) p (canonicalRow n p)
-  chosen zero p = tt*
-  chosen (suc n) p k q h r g T D ε ω = U.coh-frame T p k D q h r g ε ω
-
-  links : ∀ n p → Grow.step (canonicalStage n) p (canonicalRow n p) (chosen n p)
-    ≡ᵉ canonicalRow n (suc p)
-  links zero p = same
-  links (suc n) p = same
+  canonical : ∀ n p → coh-frame-type n p
+  canonical zero p = tt*
+  canonical (suc zero) p = tt*
+  canonical (suc (suc n)) p k q Hq r Hr T D ε ω =
+    U.coh-frame T p k D q Hq r Hr ε ω
 ```
 
 ## Uniqueness for two restrictions
@@ -1316,12 +1284,10 @@ The choices are paths between sections, so rigidity of the source suffices. Appl
       (keepF J p k Y (hard Y) q h a x
         (keepF J p (k +1) D (hard D) r (g ↕ ↑ h) b (d J) (source J)))
 
-    Square = Stage.Choice (canonicalStage (suc n)) p (canonicalRow (suc n) p)
-
-    onRows : Square → left ≡ right
+    onRows : coh-frame-type (n +2) p → left ≡ right
     onRows e i w = e k q h r g (w .fst .fst) (D (w .fst)) (w .snd a) (w .snd b) (d J w) i
 
-    equal : (e f : Square) (T : Set) (P : U.Pre T (n +2)) (ε ω : T)
+    equal : (e f : coh-frame-type (n +2) p) (T : Set) (P : U.Pre T (n +2)) (ε ω : T)
       (y : U.frame T p (k +2) P) → e k q h r g T P ε ω y ≡ f k q h r g T P ε ω y
     equal e f T P ε ω y =
       subst (λ u → e k q h r g T P ε ω u ≡ f k q h r g T P ε ω u)
@@ -1329,195 +1295,198 @@ The choices are paths between sections, so rigidity of the source suffices. Appl
         (λ i j → pathProp rigid (onRows e) (onRows f) i j
           ((T , P , v .snd .snd .fst T P y) , U.labs ε ω ω))
 
-  unique : ∀ n p → isProp (Stage.Choice (canonicalStage n) p (canonicalRow n p))
+  unique : ∀ n p → isProp (coh-frame-type n p)
   unique zero p _ _ = refl
-  unique (suc n) p e f i k q h r g T P ε ω y =
+  unique (suc zero) p _ _ = refl
+  unique (suc (suc n)) p e f i k q h r g T P ε ω y =
     Twice.equal n p k q h r g e f T P ε ω y i
+```
+
+## Agreement of the operations
+
+Every store gives the same operations as the computed ones. We construct a path for each operation of the ν-type block, by the clause that defines the operation. The endpoints then agree by computation. Where the clause for a layer uses a stored identity, its path uses `coh-frame-path`, from the canonical identity to the stored one. This path exists because the type of identities is a proposition at the computed end, and hence along the whole path of types `coh-frame-type-path`.
+
+```agda
+  open Stored using (Store; Past; Choices; past; coh-frame)
+
+  Pre-path : (T : Set) {n : ℕ} (S : Store n) → U.Pre T n ≡ Stored.Pre T S
+  Fil-path : (T : Set) {n : ℕ} (S : Store n) (s : Choices S) →
+    PathP (λ i → Pre-path T S i → Set₁) (U.Fil T) (Stored.Fil s)
+
+  frame-path : (T : Set) {n : ℕ} (p k : ℕ) (S : Store n) (c : Past S p) →
+    PathP (λ i → Pre-path T S i → Set) (U.frame T p k) (Stored.frame p k c)
+
+  Pre-path T {zero} S i = Unit*
+  Pre-path T {suc n} (S , s) i = Snoc (Pre-path T S i) (Fil-path T S s i)
+  Fil-path T S s i D = (p : ℕ) → frame-path T p 0 S (past s p) i D → Set
+
+  painting-path : (T : Set) {n : ℕ} (p k : ℕ) (S : Store n) (s : Choices S) →
+    PathP (λ i → (D : Pre-path T S i) (E : Fil-path T S s i D) →
+                 frame-path T p k S (past s p) i D → Set)
+      (U.painting T p k) (Stored.painting p k s)
+
+  layer-path : (T : Set) {n : ℕ} (p k : ℕ) (S : Store n) (c : Past S p) →
+    PathP (λ i → (D : Pre-path T S i) → frame-path T p (k +1) S c i D → Set)
+      (U.layer T p k) (Stored.layer p k c)
+
+  restr-frame-path : (T : Set) {n : ℕ} (p k : ℕ) (S : Store n) (s : Choices S)
+    (c : Past (S , s) p) →
+    PathP (λ i → (D : Pre-path T (S , s) i) (q : ℕ) .(Hq : q ≤ k) (ε : T) →
+                 frame-path T p (k +1) (S , s) c i D →
+                 frame-path T p k S (past s p) i (D .pre))
+      (U.restr-frame T p k) (Stored.restr-frame p k c)
+
+  restr-painting-path : (T : Set) {n : ℕ} (p k : ℕ) (S : Store n) (s : Choices S)
+    (t : Choices (S , s)) →
+    PathP (λ i → (D : Pre-path T (S , s) i) (E : Fil-path T (S , s) t i D)
+                 (q : ℕ) .(Hq : q ≤ k) (ε : T)
+                 (d : frame-path T p (k +1) (S , s) (past t p) i D) →
+                 painting-path T p (k +1) (S , s) t i D E d →
+                 painting-path T p k S s i (D .pre) (D .fil)
+                   (restr-frame-path T p k S s (past t p) i D q Hq ε d))
+      (U.restr-painting T p k) (Stored.restr-painting p k t)
+
+  restr-layer-path : (T : Set) {n : ℕ} (p k : ℕ) (S : Store n) (s : Choices S)
+    (c : Past (S , s) p) (a : Stored.coh-frame-type (S , s) p c) →
+    PathP (λ i → (D : Pre-path T (S , s) i) (q : ℕ) .(Hq : q ≤ k) (ε : T)
+                 (d : frame-path T p (k +2) (S , s) c i D) →
+                 layer-path T p (k +1) (S , s) c i D d →
+                 layer-path T p k S (past s p) i (D .pre)
+                   (restr-frame-path T p (k +1) S s c i D (q +1) Hq ε d))
+      (U.restr-layer T p k) (Stored.restr-layer p k c a)
+
+  coh-frame-type-path : {n : ℕ} (S : Store n) (p : ℕ) (c : Past S p) →
+    coh-frame-type n p ≡ Stored.coh-frame-type S p c
+
+  coh-frame-path : {n : ℕ} (S : Store n) (p : ℕ) (c : Past S p)
+    (a : Stored.coh-frame-type S p c) →
+    PathP (λ i → coh-frame-type-path S p c i) (canonical n p) a
+```
+
+In each clause the recursive calls are replaced by the corresponding paths at `i`.
+
+```agda
+  coh-frame-type-path {zero} S p c i = Unit*
+  coh-frame-type-path {suc zero} S p c i = Unit*
+  coh-frame-type-path {suc (suc n)} ((S , s) , t) p c i =
+    (k q : ℕ) .(Hq : q ≤ k) (r : ℕ) .(Hr : r ≤ q)
+    (T : Set) (D : Pre-path T ((S , s) , t) i) (ε ω : T)
+    (d : frame-path T p (k +2) ((S , s) , t) c i D) →
+    restr-frame-path T p k S s (past t p) i (D .pre) q Hq ε
+      (restr-frame-path T p (k +1) (S , s) t c i D r (Hr ↕ ↑ Hq) ω d)
+    ≡ restr-frame-path T p k S s (past t p) i (D .pre) r (Hr ↕ Hq) ω
+        (restr-frame-path T p (k +1) (S , s) t c i D (q +1) Hq ε d)
+
+  coh-frame-path {n} S p c a = isProp→PathP
+    (λ i → transport (λ j → isProp (coh-frame-type-path S p c (i ∧ j))) (unique n p))
+    (canonical n p) a
+
+  frame-path T zero k S c i D = ⊤
+  frame-path T (p +1) k S (c , a) i D =
+    Σ (frame-path T p (k +1) S c i D) (layer-path T p k S c i D)
+
+  painting-path T p zero S s i D E d = E p d
+  painting-path T p (k +1) S s i D E d =
+    Σ (layer-path T p k S (past s p) i D d)
+      (λ l → painting-path T (p +1) k S s i D E (d , l))
+
+  layer-path T {zero} p k S c i D d = ⊤
+  layer-path T {suc n} p k (S , s) c i D d =
+    (ε : T) → painting-path T p k S s i (D .pre) (D .fil)
+      (restr-frame-path T p k S s c i D 0 tt ε d)
+
+  restr-frame-path T zero k S s c i D q Hq ε d = tt
+  restr-frame-path T (p +1) k S s (c , a) i D q Hq ε (d , l) =
+    restr-frame-path T p (k +1) S s c i D (q +1) Hq ε d ,
+    restr-layer-path T p k S s c a i D q Hq ε d l
+
+  restr-painting-path T p k S s t i D E zero Hq ε d (l , _) = l ε
+  restr-painting-path T p zero S s t i D E (q +1) ()
+  restr-painting-path T p (k +1) S s t i D E (q +1) Hq ε d (l , e) =
+    restr-layer-path T p k S s (past t p) (coh-frame t p) i D q Hq ε d l ,
+    restr-painting-path T (p +1) k S s t i D E q Hq ε (d , l) e
+
+  restr-layer-path T {zero} p k S s c a i D q Hq ε d l = tt
+  restr-layer-path T {suc n} p k (S , s) t c a i D q Hq ε d l ω =
+    subst (painting-path T p k S s i (D .pre .pre) (D .pre .fil))
+      (coh-frame-path ((S , s) , t) p c a i k q Hq 0 tt T D ε ω d)
+      (restr-painting-path T p k S s t i (D .pre) (D .fil) q Hq ε _ (l ω))
 ```
 
 ## Contracting the stream
 
-The computed faces determine a canonical table. The uniqueness proof aligns every other table with this one, including all transition equations.
+Along `coh-frame-type-path`, each type of stored identities is contractible. Hence so is [the stream](/Bonak/Lib/Coinduction.lagda.md#uniqueness-of-a-stream), over any store.
 
 ```agda
-  module Fixed (n : ℕ) where
-    module G = Grow (canonicalStage n)
-    table : G.Table
-    table = record { at = canonicalRow n ; value = chosen n ; first = same ; link = links n }
-
-    centre : G.Choices
-    centre = G.build table
-
-    contract : ∀ s → centre ≡ s
-    contract = G.reduce table (G.align table (unique n))
-
-    rows : ∀ s → table ≡ G.tabulate s
-    rows s = G.align table (unique n) (G.tabulate s)
-
-  paintMatch : (X : Frames) (t : Paintings.Table X) →
-    t ≡ Paintings.computed X
-  paintMatch X t = P.deterministic t P.computed
-    where module P = Paintings X
-```
-
-## Agreement of successive stages
-
-The empty stage has only unit layers. At the next stage compare the tables of paintings and then the action on a painting by recursion on its remaining depth.
-
-```agda
-  module Base where
-    table : Initial.Rows.Table
-    table = record
-      { at = λ p T k D → U.frame T p k D
-      ; first = same
-      ; value = λ _ → tt*
-      ; link = λ _ → same }
-
-    agree : canonicalStage 0 ≡ initial
-    agree = cong (Initial.build table) (paintMatch (canonicalFrames 0) (canonicalPaint 0)) ∙
-      cong Initial.eval
-        (Initial.Rows.deterministic table Initial.Rows.computed)
-
-  module Step (n : ℕ) where
-    module A = Fixed n
-    module B = A.G.At A.table
-
-  paintAt : (n : ℕ) → Paintings.Table (Step.B.nextFrames n)
-  paintAt zero = canonicalPaint 1
-  paintAt (suc n) = canonicalPaint (n +2)
-
-  module Eval (n : ℕ) where
-    module M = Step.B.New n (paintAt n)
-    RP = M.RP
-    apply = M.assemble
-    restr-painting = M.restrict-painting
-
-  canonicalRestrPainting : ∀ n → Eval.RP n
-  canonicalRestrPainting zero T = U.restr-painting T
-  canonicalRestrPainting (suc n) T = U.restr-painting T
-
-  restr-painting-path : ∀ n → canonicalRestrPainting n ≡ Eval.restr-painting n
-  restr-painting-path zero i T p k D E zero h ε x y = y .fst ε
-  restr-painting-path zero i T p zero D E (suc q) ()
-  restr-painting-path zero i T p (suc k) D E (suc q) h ε x y =
-    U.restr-layer T p k D q h ε x (y .fst) ,
-    restr-painting-path zero i T (suc p) k D E q h ε (x , y .fst) (y .snd)
-  restr-painting-path (suc n) i T p k D E zero h ε x y = y .fst ε
-  restr-painting-path (suc n) i T p zero D E (suc q) ()
-  restr-painting-path (suc n) i T p (suc k) D E (suc q) h ε x y =
-    U.restr-layer T p k D q h ε x (y .fst) ,
-    restr-painting-path (suc n) i T (suc p) k D E q h ε (x , y .fst) (y .snd)
-
-  canonicalStage-step : ∀ n → canonicalStage (suc n) ≡ Eval.apply n (canonicalRestrPainting n)
-  canonicalStage-step zero = refl
-  canonicalStage-step (suc n) = refl
-
-  advance : ∀ n (s : Grow.Choices (canonicalStage n)) →
-            canonicalStage (suc n) ≡ Grow.nextStage (canonicalStage n) s
-  advance n s =
-    canonicalStage-step n ∙ cong (Eval.apply n) (restr-painting-path n) ∙
-    cong (Step.B.eval n) (paintMatch (Step.B.nextFrames n) (paintAt n)) ∙
-    cong (λ u → Grow.At.result (canonicalStage n) u) (Fixed.rows n s)
+  contract : ∀ {n} (S : Store n) → isContr (Choices S)
+  contract {n} S = Stored.Identities.contract S λ p c →
+    subst isContr (coh-frame-type-path S p c) (canonical n p , unique n p (canonical n p))
 ```
 
 ## Comparing the observations
 
-The state of the construction consists of the current stage together with its decoded prefix.
+Two prefixes correspond when `Pre-path` relates their decoded fillers. Nothing is required of the streams stored in the second one.
 
 ```agda
 module Comparison (law : SplitLeibniz) (T : Set) (V : Universe) where
   open import Bonak.Lib.Coinduction
   open CanonicalChoices law
-  open Stored using (Stage; module Stage; module Grow; module Initial; initial)
+  open Stored using (past)
   module D = U.Tower T V
   module X = Stored.Tower T V
 
-  State : Set₂
-  State = Σ[ A ∈ Stage ] Stage.Pre A T
-
-  at : ∀ n → D.PreAt n → State
-  at n d = canonicalStage n , D.toPre n d
-
-  begin : at 0 tt* ≡ (initial , tt*)
-  begin =
-    (λ i → Initial.build Base.table
-      (paintMatch (canonicalFrames 0) (canonicalPaint 0) i) , tt*) ∙
-    (λ i → Initial.eval
-      (Initial.Rows.deterministic Base.table Initial.Rows.computed i) , tt*)
-
-  Ask : ℕ → State → Set₁
-  Ask n (A , d) = X.Input n A d × Grow.Choices A
-
-  go : ∀ n z → Ask n z → State
-  go n (A , d) (x , c) = Grow.nextStage A c , snoc d (X.toFil n A d x)
+  Related : ∀ n → D.PreAt n → X.PreAt n → Set₁
+  Related n d e = PathP (λ i → Pre-path T (X.store n e) i) (D.toPre n d) (X.toPre n e)
 
   Family : ∀ n → D.PreAt n → Set₁
   Family n d = D.fullframe (D.toPre n d) → Code V
 
-  before : ∀ n (d : U.Pre T (suc n)) →
-    _≡_ {A = State} (canonicalStage (suc n) , d) (Eval.apply n (canonicalRestrPainting n) , d)
-  before zero d = refl
-  before (suc n) d = refl
+  Ask : ∀ n → X.PreAt n → Set₁
+  Ask n e = X.FilAt n e × X.CohAt n e
 ```
 
-## Transporting the next prefix
-
-A path of stages alone does not determine the continuation. Carry the extended prefix along the same path.
+A response matches the next observation. Whenever two observations are related over this path, so are the extended prefixes. The full frames of corresponding prefixes agree by `frame-path`, and the stream is contractible.
 
 ```agda
-  module Action (n : ℕ) (d : D.PreAt n) (x : Family n d) where
-    next : U.Pre T (suc n)
-    next = snoc (D.toPre n d) (D.toFil (D.toPre n d) x)
-    apply : Eval.RP n → State
-    apply r = Eval.apply n r , next
+  Response : ∀ n → D.PreAt n → X.PreAt n → Set₂
+  Response n d e = Σ[ a ∈ (Family n d ≡ Ask n e) ]
+    ({x : Family n d} {y : Ask n e} → PathP (λ i → a i) x y →
+     Related (suc n) (d , x) (e , y))
 
-    first : at (suc n) (d , x) ≡ apply (canonicalRestrPainting n)
-    first = before n next
-
-    step : ∀ c → at (suc n) (d , x) ≡ go n (at n d) (x , c)
-    step c = first ∙ cong apply (restr-painting-path n) ∙
-      (λ i → Step.B.eval n (paintMatch (Step.B.nextFrames n) (paintAt n) i) , next) ∙
-      (λ i → Grow.At.result (canonicalStage n) (Fixed.rows n c i) , next)
-```
-
-A response matches the next observation and all its possible continuations.
-
-```agda
-  Response : ∀ n → D.PreAt n → State → Set₂
-  Response n d z = Σ[ a ∈ (Family n d ≡ Ask n z) ]
-    ({x : Family n d} {y : Ask n z} → PathP (λ i → a i) x y →
-     at (suc n) (d , x) ≡ go n z y)
-
-  respond : ∀ n d z → at n d ≡ z → Response n d z
-  respond n d z eq = Eq.J (λ z _ → Response n d z) (ua e ,
-    λ {x} {y} h → Action.step n d x (Fixed.centre n) ∙
-      cong (go n (at n d)) (ua-ungluePath e h)) eq
+  respond : ∀ n d e → Related n d e → Response n d e
+  respond n d e h = ua answer , λ {x} {y} b i →
+    snoc (h i) (extendAt ⊤ n (λ p → F p i) (λ z → El V
+      (toPathP {P = families} {x = x} {y = fst y} (cong fst (ua-ungluePath answer b)) i z)))
     where
-    e : Family n d ≃ Ask n (at n d)
-    e = equiv (iso (λ x → x , Fixed.centre n) fst
-      (λ _ → refl) (λ y i → fst y , Fixed.contract n (snd y) i))
+    F : ℕ → I → Set
+    F p i = frame-path T p 0 (X.store n e) (past (X.current n e) p) i (h i)
+    families : I → Set₁
+    families i = F n i → Code V
+    streams : isContr (X.CohAt n e)
+    streams = contract (X.store n e , X.current n e)
+    answer : Family n d ≃ Ask n e
+    answer = compEquiv (pathToEquiv (λ i → families i))
+      (equiv (iso (λ x → x , fst streams) fst
+        (λ _ → refl) (λ y i → fst y , snd streams (snd y) i)))
 ```
 
 ## Comparing finite prefixes
 
-At each length we compare the prefixes and identify the states they determine. The state path lets `respond` identify the types of possible extensions. Transporting a filler along this identification also supplies the path needed to compare the next states. The [dependent sum of these isomorphisms](/Bonak/Lib/Limits.lagda.md#comparing-dependent-pairs) compares the extended prefixes.
+At each length we compare the prefixes and relate their decoded fillers. The relation lets `respond` identify the types of possible extensions. Transporting a filler along this identification also relates the extended prefixes. The [dependent sum of these isomorphisms](/Bonak/Lib/Limits.lagda.md#comparing-dependent-pairs) compares the extended prefixes.
 
 ```agda
-  state : ∀ n → X.PreAt n → State
-  state n d = X.stageAt n d , X.toPre n d
-
   private
     open import Bonak.Lib.Limits using (total)
 
     paired : ∀ n → Σ[ e ∈ Eq.Iso (D.PreAt n) (X.PreAt n) ]
-      ((d : D.PreAt n) → at n d ≡ state n (Eq.to e d))
-    paired zero = iso (λ d → d) (λ d → d) (λ _ → refl) (λ _ → refl) , λ _ → begin
-    paired (suc n) = total {F = Family n} {G = λ a → Ask n (state n a)}
+      ((d : D.PreAt n) → Related n d (Eq.to e d))
+    paired zero = iso (λ d → d) (λ d → d) (λ _ → refl) (λ _ → refl) , λ _ → refl
+    paired (suc n) = total {F = Family n} {G = Ask n}
       e (λ d → Eq.asIso (pathToEquiv (fst (step d)))) ,
       λ { (d , x) → snd (step d) (subst-filler (λ A → A) (fst (step d)) x) }
       where
       e = fst (paired n)
-      step : ∀ d → Response n d (state n (Eq.to e d))
+      step : ∀ d → Response n d (Eq.to e d)
       step d = respond n d _ (snd (paired n) d)
 
   PreAt≃Computed : ∀ n → X.PreAt n ≃ D.PreAt n
@@ -1529,58 +1498,36 @@ At each length we compare the prefixes and identify the states they determine. T
 Describe both observations as [coinductive systems](/Bonak/Lib/Coinduction.lagda.md#comparing-coinductive-systems). The path of inputs uses contractibility of the choices, and the match compares the two tails over every related pair of inputs.
 
 ```agda
-  explicitTree : ℕ → State → System
-  Input (explicitTree n z) = Ask n z
-  after (explicitTree n z) x = explicitTree (suc n) (go n z x)
+  explicitTree : (n : ℕ) → X.PreAt n → System
+  Input (explicitTree n e) = Ask n e
+  after (explicitTree n e) x = explicitTree (suc n) (e , x)
 
-  match : ∀ n d z → at n d ≡ z → Match (D.tree n d) (explicitTree n z)
-  inputs (match n d z h) = fst (respond n d z h)
-  extend (match n d z h) {x} {y} e =
-    match (suc n) (d , x) (go n z y) (snd (respond n d z h) e)
+  match : ∀ n d e → Related n d e → Match (D.tree n d) (explicitTree n e)
+  inputs (match n d e h) = fst (respond n d e h)
+  extend (match n d e h) {x} {y} b =
+    match (suc n) (d , x) (e , y) (snd (respond n d e h) b)
 
-  write : ∀ {n} {d : X.PreAt n} → X.ν→ n d → Run (explicitTree n (state n d))
+  write : ∀ {n} {d : X.PreAt n} → X.ν→ n d → Run (explicitTree n d)
   item (write x) = X.this x , X.coh x
   tail (write x) = write (X.next x)
 
-  read : ∀ {n} {d : X.PreAt n} → Run (explicitTree n (state n d)) → X.ν→ n d
+  read : ∀ {n} {d : X.PreAt n} → Run (explicitTree n d) → X.ν→ n d
   X.this (read x) = fst (item x)
   X.coh (read x) = snd (item x)
-  X.next (read {d = d} x) = read {d = d , fst (item x) , snd (item x)} (tail x)
+  X.next (read x) = read (tail x)
 
-  left : ∀ {n} {d : X.PreAt n} (x : X.ν→ n d) → read {d = d} (write x) ≡ x
+  left : ∀ {n} {d : X.PreAt n} (x : X.ν→ n d) → read (write x) ≡ x
   X.this (left x i) = X.this x
   X.coh (left x i) = X.coh x
   X.next (left x i) = left (X.next x) i
 
-  right : ∀ {n} {d : X.PreAt n} (x : Run (explicitTree n (state n d))) →
-    write (read {d = d} x) ≡ x
+  right : ∀ {n} {d : X.PreAt n} (x : Run (explicitTree n d)) → write (read x) ≡ x
   item (right x i) = item x
-  tail (right {d = d} x i) = right {d = d , fst (item x) , snd (item x)} (tail x) i
-
-  repr : X.νTypes ≃ Run (explicitTree 0 (initial , tt*))
-  repr = equiv (iso write read left right)
+  tail (right x i) = right (tail x) i
 
   comparisonEquiv : X.νTypes ≃ D.νTypes
-  comparisonEquiv = compEquiv repr
-    (pathToEquiv (sym (cong Run (sameSystem (match 0 tt* _ begin)))))
-```
-
-## Arbitrary previous choices
-
-Induction transports the contraction to every reachable stage. No hypothesis about the particular choices stored in the prefix is needed.
-
-```agda
-  stagePath : ∀ n d → canonicalStage n ≡ X.stageAt n d
-  stagePath zero d = Base.agree
-  stagePath (suc n) (d , x , s) = follow _ (stagePath n d) s
-    where
-    follow : ∀ A → canonicalStage n ≡ A → ∀ c → canonicalStage (suc n) ≡ Grow.nextStage A c
-    follow A e =
-      Eq.J (λ B _ → ∀ c → canonicalStage (suc n) ≡ Grow.nextStage B c) (advance n) e
-
-  contracts : ∀ n (d : X.PreAt n) → isContr (X.CohAt n d)
-  contracts n d = subst (λ A → isContr (Grow.Choices A)) (stagePath n d)
-    (Fixed.centre n , Fixed.contract n)
+  comparisonEquiv = compEquiv (equiv (iso write read left right))
+    (pathToEquiv (sym (cong Run (sameSystem (match 0 tt* tt* refl)))))
 ```
 
 ## The comparison theorem
@@ -1596,7 +1543,8 @@ module Proof (l : Leibniz) (T : Set) where
 
   contract : (V : Universe) (n : ℕ) (d : Tower.PreAt T V n) →
     isContr (Tower.CohAt T V n d)
-  contract V = Compare.contracts V
+  contract V n d = CanonicalChoices.contract (preimage l)
+    (Tower.store T V n d , Tower.current T V n d)
 
   νTypes≃Computed : νTypes T ≃ D.Tower.νTypes T TypeUniverse
   νTypes≃Computed = Compare.comparisonEquiv TypeUniverse
