@@ -52,6 +52,7 @@ function Link(link)
     ["Bonak/Truncations/README.md"] = "truncations.html",
     ["Bonak/Truncations/Presheaf/README.md"] = "presheaves.html",
     ["Bonak/Parametricity/README.md"] = "parametricity.html",
+    ["Bonak/Parametricity/TwoLTT/README.md"] = "two-level.html",
     ["Bonak/Lib/README.md"] = "library.html",
     ["docs/README.md"] = "documentation.html",
   }

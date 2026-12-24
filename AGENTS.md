@@ -18,7 +18,8 @@ library and examples are literate Cubical Agda under `Bonak/`.
 
 - Before editing `Bonak/`, read the relevant [design note](agents/index.md).
   General operations live in `Bonak/Lib/`. The ν-type
-  construction and its comparisons live in `Bonak/Parametricity/`.
+  construction and its comparisons live in `Bonak/Parametricity/`,
+  with the two-level comparison in `TwoLTT/`.
   The set and groupoid towers live in `Bonak/Truncations/`, with their
   coherence proofs in `Coherence/`, examples in `Examples/` and
   comparisons with presheaves and pseudofunctors in `Presheaf/`.

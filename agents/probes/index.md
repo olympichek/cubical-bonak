@@ -28,6 +28,7 @@ even when the public examples still typecheck.
 | [FunExtHexagon](FunExtHexagon.agda) | Assembling a family of lifts by `ΠHexagonP` evaluates the diagonal and each square pointwise. |
 | [Parametricity](Parametricity.agda) | `HType` and `isNType` agree at every height, and full frames of a truncated tower have the height of its fillers. A stored coherence choice, the frame pair and restriction at zero compute for a general universe. Both `ParamL` and `UPA` give `decode` as the chosen inverse. The comparison with computed face identities works for an arbitrary universe and type of labels, and its path reduces to univalence applied to the equivalence. |
 | [TypeComputation](TypeComputation.agda) | The boundaries in the first four type-valued expressions agree by `refl` with the full frames of the computed tower over the corresponding codes, using the regularised forms at lengths three and four. At length five the fourth triangle has the three expected edges by conversion. |
+| [TwoLevel](TwoLevel.agda) | The two-level comparison holds at a variable external length for unrestricted and truncated fillers. The curried prefix of length three is the type of colours, vertices and edges by `refl`, for a variable default choice of identities. If the type of ranks is cofibrant, both kinds of tower are equivalent to the limit of their strict prefixes. |
 
 ## Isolated experiments
 

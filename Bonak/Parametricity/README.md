@@ -29,6 +29,10 @@ For a type of face labels `T`, [matching the successive filler families](/Bonak/
 - [`νhTypes 0 T ≡ νSets T`](/Bonak/Parametricity/Truncations.lagda.md?plain=1#L516) — For a set `T`, set-valued fillers recover the [ν-set tower](/Bonak/Truncations/νSet.lagda.md).
 - [`νhTypes 1 T ≡ νGpds T`](/Bonak/Parametricity/Truncations.lagda.md?plain=1#L519) — For a groupoid `T`, groupoid-valued fillers recover the [ν-groupoid tower](/Bonak/Truncations/νGpd.lagda.md).
 
+## Comparison in two-level type theory
+
+In two-level type theory, the faces of a prefix can commute strictly, so prefixes can be defined by their filler families alone. The [two-level comparison](/Bonak/Parametricity/TwoLTT/README.md) proves that such prefixes are equivalent to those of the ν-type tower under the Leibniz principle. With one face label, it also identifies them with the usual curried form of augmented semi-simplicial types. If the type of external natural numbers is cofibrant, the whole tower is equivalent to the limit of the strict prefixes.
+
 ## Agda features
 
 The modules of this directory use the flags described in the [Truncations guide](/Bonak/Truncations/README.md#agda-features). The construction of [`νType`](/Bonak/Parametricity/νType.lagda.md) checks at `--termination-depth=2`, as the ν-set tower does. The modules [`ContractibleCoherence`](/Bonak/Parametricity/ContractibleCoherence.lagda.md) and [`Truncations`](/Bonak/Parametricity/Truncations.lagda.md) check at `--termination-depth=4`. The last one also sets `--lossy-unification`, which shortens the check of the composite equivalence `νhTypes₁≃νGpds`.

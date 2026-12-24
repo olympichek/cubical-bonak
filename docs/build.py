@@ -138,6 +138,7 @@ def build(library_file):
             ("Bonak/Truncations/README.md", "Truncations", "truncations.html"),
             ("Bonak/Truncations/Presheaf/README.md", "Presheaves", "presheaves.html"),
             ("Bonak/Parametricity/README.md", "Parametricity", "parametricity.html"),
+            ("Bonak/Parametricity/TwoLTT/README.md", "Two-level type theory", "two-level.html"),
             ("Bonak/Lib/README.md", "Library", "library.html"),
             ("docs/README.md", "Documentation", "documentation.html"),
         ]:
