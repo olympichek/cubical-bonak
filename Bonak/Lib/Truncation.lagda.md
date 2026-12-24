@@ -171,6 +171,18 @@ isPropIsGroupoid : isProp (isGroupoid A)
 isPropIsGroupoid = isPropIsNType 2
 ```
 
+A type of a given truncation level also has every higher level. In particular a set has every level from one onwards.
+
+```agda
+isNTypeSuc : (n : ℕ) → isNType n A → isNType (suc n) A
+isNTypeSuc zero = isProp→isSet
+isNTypeSuc (suc n) h x y = isNTypeSuc n (h x y)
+
+isSet→isNType : (n : ℕ) → isSet A → isNType (suc n) A
+isSet→isNType zero h = h
+isSet→isNType (suc n) h = isNTypeSuc (suc n) (isSet→isNType n h)
+```
+
 ## Types of sets and groupoids
 
 An `HSet` is a type with a proof that it is a set, and an `HGpd` is a type with a proof that it is a groupoid. Both are closed under the unit type, Σ-types and Π-types.
