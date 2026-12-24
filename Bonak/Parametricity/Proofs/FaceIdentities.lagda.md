@@ -10,16 +10,16 @@ open import Bonak.Lib.Prelude
 open import Bonak.Lib.Prefix
 open Snoc
 open import Bonak.Lib.LeProp
-open import Bonak.Parametricity.Universe
+open import Bonak.Parametricity.Universe using (Universe)
 open import Bonak.Lib.Equiv using (_≃_; equiv; iso; compEquiv; isContr;
   ua; ua-ungluePath; pathToEquiv)
 open import Bonak.Lib.Relations using (Rigid; rigidΣ; fibreRigid; pathProp)
 import Bonak.Lib.Equiv as Eq
 
-import Bonak.Parametricity.νType as Stored
+import Bonak.Parametricity.νType as Nu
 import Bonak.Parametricity.Leibniz as Law
 open Law using (Leibniz; SplitLeibniz; preimage; Names; names; N; disc;
-  extra; Arg; select; none)
+  extra; none)
 open import Bonak.Lib.Truncation using (isProp; isProp→PathP; isSet⊤; isSetℕ)
 open import Bonak.Truncations.Coherence.Hexagon using (Hexagon; cohLayerP)
 open import Bonak.Parametricity.Proofs.SectionHexagon using (module SectionHexagon)
@@ -27,71 +27,74 @@ open import Bonak.Parametricity.Proofs.SectionHexagon using (module SectionHexag
 
 ## The reference equations
 
-The following mutual block constructs the reference operations and their rigidity proofs together. It quantifies over unrestricted small families, even when the visible tower stores codes for truncated types.
+The following mutual block constructs the reference operations and their rigidity proofs together. The prefixes, labels and boundaries belong to a universe `V`, and the clauses are those of the ν-type tower with `coh-frame` computed.
 
 ```agda
-module Computed (law : SplitLeibniz) where
-  Pre : (T : Set) → ℕ → Set₁
-  Fil : (T : Set) → {n : ℕ} → Pre T n → Set₁
+module Computed (V : Universe) (law : SplitLeibniz) where
+  open Universe V
+  open Law.Within V using (Arg; select; module Weaken; module Row)
+
+  Pre : (T : Code) → ℕ → Set₁
+  Fil : (T : Code) → {n : ℕ} → Pre T n → Set₁
 
   Pre T zero = Unit*
   Pre T (suc n) = Snoc (Pre T n) (Fil T {n})
 
-  nil : (T : Set) → Pre T 0
+  nil : (T : Code) → Pre T 0
   nil T = tt*
 
-  frame : (T : Set) → {n : ℕ} (p k : ℕ) (D : Pre T n) → Set
-  Fil T D = (p : ℕ) → (frame T p 0 D) → Set
+  frame : (T : Code) → {n : ℕ} (p k : ℕ) (D : Pre T n) → Code
+  Fil T D = (p : ℕ) → El (frame T p 0 D) → Code
 
-  painting : (T : Set) → {n : ℕ} (p k : ℕ) (D : Pre T n) (E : Fil T D)
-             (d : (frame T p k D)) → Set
+  painting : (T : Code) → {n : ℕ} (p k : ℕ) (D : Pre T n) (E : Fil T D)
+             (d : El (frame T p k D)) → Code
 
-  layer : (T : Set) → {n : ℕ} (p k : ℕ) (D : Pre T n)
-          (d : (frame T p (k +1) D)) → Set
+  layer : (T : Code) → {n : ℕ} (p k : ℕ) (D : Pre T n)
+          (d : El (frame T p (k +1) D)) → Code
 
-  restr-frame : (T : Set) → {n : ℕ} (p k : ℕ) (D : Pre T (n +1))
-                (q : ℕ) .(Hq : q ≤ k) (ε : T)
-                (d : (frame T p (k +1) D))
-                → (frame T p k (D .pre))
+  restr-frame : (T : Code) → {n : ℕ} (p k : ℕ) (D : Pre T (n +1))
+                (q : ℕ) .(Hq : q ≤ k) (ε : El T)
+                (d : El (frame T p (k +1) D))
+                → El (frame T p k (D .pre))
 
-  restr-painting : (T : Set) → {n : ℕ} (p k : ℕ) (D : Pre T (n +1)) (E : Fil T D)
-                   (q : ℕ) .(Hq : q ≤ k) (ε : T)
-                   (d : (frame T p (k +1) D))
-                   (c : (painting T p (k +1) D E d))
-                   → (painting T p k (D .pre) (D .fil)
+  restr-painting : (T : Code) → {n : ℕ} (p k : ℕ) (D : Pre T (n +1)) (E : Fil T D)
+                   (q : ℕ) .(Hq : q ≤ k) (ε : El T)
+                   (d : El (frame T p (k +1) D))
+                   (c : El (painting T p (k +1) D E d))
+                   → El (painting T p k (D .pre) (D .fil)
                              (restr-frame T p k D q Hq ε d))
 
-  restr-layer : (T : Set) → {n : ℕ} (p k : ℕ) (D : Pre T (n +1))
-                (q : ℕ) .(Hq : q ≤ k) (ε : T)
-                (d : (frame T p (k +2) D))
-                (l : (layer T p (k +1) D d))
-                → (layer T p k (D .pre)
+  restr-layer : (T : Code) → {n : ℕ} (p k : ℕ) (D : Pre T (n +1))
+                (q : ℕ) .(Hq : q ≤ k) (ε : El T)
+                (d : El (frame T p (k +2) D))
+                (l : El (layer T p (k +1) D d))
+                → El (layer T p k (D .pre)
                           (restr-frame T p (k +1) D (q +1) Hq ε d))
 
-  coh-frame : (T : Set) → {n : ℕ} (p k : ℕ) (D : Pre T (n +2))
-              (q : ℕ) .(Hq : q ≤ k) (r : ℕ) .(Hr : r ≤ q) (ε ω : T)
-              (d : (frame T p (k +2) D))
+  coh-frame : (T : Code) → {n : ℕ} (p k : ℕ) (D : Pre T (n +2))
+              (q : ℕ) .(Hq : q ≤ k) (r : ℕ) .(Hr : r ≤ q) (ε ω : El T)
+              (d : El (frame T p (k +2) D))
               → restr-frame T p k (D .pre) q Hq ε
                   (restr-frame T p (k +1) D r (Hr ↕ ↑ Hq) ω d)
                 ≡ restr-frame T p k (D .pre) r (Hr ↕ Hq) ω
                     (restr-frame T p (k +1) D (q +1) Hq ε d)
 
-  coh-painting : (T : Set) → {n : ℕ} (p k : ℕ) (D : Pre T (n +2)) (E : Fil T D)
-                 (q : ℕ) .(Hq : q ≤ k) (r : ℕ) .(Hr : r ≤ q) (ε ω : T)
-                 (d : (frame T p (k +2) D))
-                 (c : (painting T p (k +2) D E d))
-                 → PathP (λ i → (painting T p k (D .pre .pre) (D .pre .fil)
+  coh-painting : (T : Code) → {n : ℕ} (p k : ℕ) (D : Pre T (n +2)) (E : Fil T D)
+                 (q : ℕ) .(Hq : q ≤ k) (r : ℕ) .(Hr : r ≤ q) (ε ω : El T)
+                 (d : El (frame T p (k +2) D))
+                 (c : El (painting T p (k +2) D E d))
+                 → PathP (λ i → El (painting T p k (D .pre .pre) (D .pre .fil)
                             (coh-frame T p k D q Hq r Hr ε ω d i)))
                      (restr-painting T p k (D .pre) (D .fil) q Hq ε _
                         (restr-painting T p (k +1) D E r (Hr ↕ ↑ Hq) ω d c))
                      (restr-painting T p k (D .pre) (D .fil) r (Hr ↕ Hq) ω _
                         (restr-painting T p (k +1) D E (q +1) Hq ε d c))
 
-  coh-layer : (T : Set) → {n : ℕ} (p k : ℕ) (D : Pre T (n +2))
-              (q : ℕ) .(Hq : q ≤ k) (r : ℕ) .(Hr : r ≤ q) (ε ω : T)
-              (d : (frame T p (k +3) D))
-              (l : (layer T p (k +2) D d))
-              → PathP (λ i → (layer T p k (D .pre .pre)
+  coh-layer : (T : Code) → {n : ℕ} (p k : ℕ) (D : Pre T (n +2))
+              (q : ℕ) .(Hq : q ≤ k) (r : ℕ) .(Hr : r ≤ q) (ε ω : El T)
+              (d : El (frame T p (k +3) D))
+              (l : El (layer T p (k +2) D d))
+              → PathP (λ i → El (layer T p k (D .pre .pre)
                          (coh-frame T p (k +1) D (q +1) Hq (r +1) Hr ε ω d i)))
                   (restr-layer T p k (D .pre) q Hq ε _
                      (restr-layer T p (k +1) D r (Hr ↕ ↑ Hq) ω d l))
@@ -104,17 +107,17 @@ module Computed (law : SplitLeibniz) where
 These are the recursive equations for the distinguished choice. Frame and painting paths pair their components directly. The only step that requires a higher filling is the construction of `coh-layer`.
 
 ```agda
-  frame T zero k D = ⊤
+  frame T zero k D = `⊤
   frame T (p +1) k D =
-    Σ (frame T p (k +1) D) (layer T p k D)
+    `Σ (frame T p (k +1) D) (layer T p k D)
 
   painting T p zero D E d = E p d
   painting T p (k +1) D E d =
-    Σ (layer T p k D d) (λ l → painting T (p +1) k D E (d , l))
+    `Σ (layer T p k D d) (λ l → painting T (p +1) k D E (d , l))
 
-  layer T {zero} p k _ d = ⊤
+  layer T {zero} p k _ d = `⊤
   layer T {suc n} p k D d =
-    (ε : T) → painting T p k (D .pre) (D .fil) (restr-frame T p k D 0 tt ε d)
+    `Π (El T) (λ ε → painting T p k (D .pre) (D .fil) (restr-frame T p k D 0 tt ε d))
 
   restr-frame T zero k D q Hq ε d = tt
   restr-frame T (p +1) k D q Hq ε (d , l) =
@@ -129,7 +132,7 @@ These are the recursive equations for the distinguished choice. Frame and painti
 
   restr-layer T {zero} p k _ q Hq ε d l = tt
   restr-layer T {suc n} p k D₂ q Hq ε d l ω =
-    subst (λ x → (painting T p k (D₂ .pre .pre) (D₂ .pre .fil) x))
+    subst (λ x → El (painting T p k (D₂ .pre .pre) (D₂ .pre .fil) x))
       (coh-frame T p k D₂ q Hq 0 tt ε ω d)
       (restr-painting T p k (D₂ .pre) (D₂ .fil) q Hq ε _ (l ω))
 
@@ -139,7 +142,7 @@ These are the recursive equations for the distinguished choice. Frame and painti
     coh-layer T p k D q Hq r Hr ε ω d l i
 
   coh-painting T p k D₂ E q Hq zero Hr ε ω d (l , c) =
-    subst-filler (λ x → (painting T p k (D₂ .pre .pre) (D₂ .pre .fil) x))
+    subst-filler (λ x → El (painting T p k (D₂ .pre .pre) (D₂ .pre .fil) x))
       (coh-frame T p k D₂ q Hq 0 tt ε ω d)
       (restr-painting T p k (D₂ .pre) (D₂ .fil) q Hq ε _ (l ω))
   coh-painting T p k D₂ E zero Hq (r +1) ()
@@ -154,9 +157,9 @@ These are the recursive equations for the distinguished choice. Frame and painti
 A section varies over a context of prefixes and a list of free labels. A predicate on total cells induces predicates on frames, paintings and layers. At a layer the predicate must hold after any renaming of the labels and selection of one entry.
 
 ```agda
-  module Sections {Γ : Set₁} (A : Γ → Set) where
+  module Sections {Γ : Set₁} (A : Γ → Code) where
     Env : Names → Set₁
-    Env J = Σ[ x ∈ Γ ] (N J → A x)
+    Env J = Σ[ x ∈ Γ ] (N J → El (A x))
 
     pull : {J K : Names} → (N J → N K) → Env K → Env J
     pull h (x , c) = x , λ j → c (h j)
@@ -168,14 +171,14 @@ A section varies over a context of prefixes and a list of free labels. A predica
     low D x = D x .pre
 
     F : {n : ℕ} → Names → ℕ → ℕ → P n → Set₁
-    F J p k D = (w : Env J) → frame (A (w .fst)) p k (D (w .fst))
+    F J p k D = (w : Env J) → El (frame (A (w .fst)) p k (D (w .fst)))
 
     C : {n : ℕ} (J : Names) (p k : ℕ) (D : P (suc n)) → F J p k (low D) → Set₁
-    C J p k D d = (w : Env J) → painting (A (w .fst)) p k
-      (D (w .fst) .pre) (D (w .fst) .fil) (d w)
+    C J p k D d = (w : Env J) → El (painting (A (w .fst)) p k
+      (D (w .fst) .pre) (D (w .fst) .fil) (d w))
 
     L : {n : ℕ} (J : Names) (p k : ℕ) (D : P n) → F J p (k +1) D → Set₁
-    L J p k D d = (w : Env J) → layer (A (w .fst)) p k (D (w .fst)) (d w)
+    L J p k D d = (w : Env J) → El (layer (A (w .fst)) p k (D (w .fst)) (d w))
 
     rf : {n : ℕ} (J : Names) (p k : ℕ) (D : P (n +1)) (q : ℕ) .(h : q ≤ k)
          (ε : N J) → F J p (k +1) D → F J p k (low D)
@@ -254,7 +257,7 @@ The transport filler in `keepL` gives a path of inputs to the predicate, includi
       u w = l (pull {J} {K} f w) (w .snd t)
       moved : (i : I) → C K p k (low D) (path i)
       moved i w = subst-filler
-        (painting _ p k (D (w .fst) .pre .pre) (D (w .fst) .pre .fil))
+        (λ y → El (painting _ p k (D (w .fst) .pre .pre) (D (w .fst) .pre .fil) y))
         (λ j → path j w)
         (restr-painting _ p k (D (w .fst) .pre) (D (w .fst) .fil) q h
           (w .snd (f ε)) (rf K p (suc k) D 0 tt t x w) (u w)) i
@@ -310,7 +313,7 @@ For the predicate `hard`, each total cell is rigid. Combining this fact with rig
       where
       K = extra J
       drop = pull {J} {K} inl
-      add : N K → A x
+      add : N K → El (A x)
       add (inl a) = c a
       add (inr _) = t
 ```
@@ -320,7 +323,7 @@ For the predicate `hard`, each total cell is rigid. Combining this fact with rig
 Strengthen rigidity by requiring each section to agree with its value after a change of auxiliary data. The first application will replace the last family by a terminal one.
 
 ```agda
-  module Erase {Ξ : Set₁} (T : Ξ → Set) (R : Ξ → Set₁) (zap : (x : Ξ) → R x → R x) where
+  module Erase {Ξ : Set₁} (T : Ξ → Code) (R : Ξ → Set₁) (zap : (x : Ξ) → R x → R x) where
     module A = Sections T
     open Sections {Σ Ξ R} (λ z → T (z .fst))
     lift : ∀ {n} → A.P n → P n
@@ -389,7 +392,7 @@ Strengthen rigidity by requiring each section to agree with its value after a ch
       where
       K = extra J
       drop = pull {J} {K} inl
-      add : (w : Env J) → T (w .fst .fst) → Env K
+      add : (w : Env J) → El (T (w .fst .fst)) → Env K
       add (x , f) t = x , λ { (inl a) → f a ; (inr _) → t }
       m = stableC K p k D (rf K p k (lift D) 0 tt (inr tt) (λ w → d (drop w)))
         (λ w → l (drop w) (w .snd (inr tt)))
@@ -403,10 +406,10 @@ A layout groups all uses of one filler family into a row. A tag identifies an oc
 
 ```agda
   Scope : ℕ → Set₁
-  Scope n = (T : Set) → Pre T n → Set
+  Scope n = (T : Code) → Pre T n → Set
 
   Rules : ∀ {n} → Scope n → Set₃
-  Rules {n} X = {Γ : Set₁} (A : Γ → Set) (D : Sections.P A n) → Sections.Pred A D →
+  Rules {n} X = {Γ : Set₁} (A : Γ → Code) (D : Sections.P A n) → Sections.Pred A D →
       ((x : Γ) → X (A x) (D x)) → Set₂
 
   record Slots : Set₁ where
@@ -416,18 +419,18 @@ A layout groups all uses of one filler family into a row. A tag identifies an oc
       dim : N tags → ℕ
       args : N tags → Names
     Tag = N tags
-    Pos : Set → Set
-    Pos T = Σ[ i ∈ Tag ] Arg (args i) T
+    Pos : Code → Code
+    Pos T = `Σ (`Set Tag (disc tags)) λ i → `Π (N (args i)) λ _ → T
   open Slots
 
   Domain : ∀ {n} → Scope n → Slots → Set₁
-  Domain {n} X S = (i : Tag S) (T : Set) (D : Pre T n) → X T D →
-                    Arg (args S i) T → frame T (dim S i) 0 D
+  Domain {n} X S = (i : Tag S) (T : Code) (D : Pre T n) → X T D →
+                    Arg (args S i) T → El (frame T (dim S i) 0 D)
 
   extend : ∀ {n} (X : Scope n) (S : Slots) → Domain X S → Scope (suc n)
   extend X S b T D =
     Σ[ x ∈ X T (D .pre) ] ((i : Tag S) (s : Arg (args S i) T) →
-                           D .fil (dim S i) (b i T (D .pre) x s))
+                           El (D .fil (dim S i) (b i T (D .pre) x s)))
 
   plus : ∀ {n} {X : Scope n} (S : Slots) (b : Domain X S) → Rules X → Rules (extend X S b)
   plus S b e A D O x = e A (Sections.low A D) (O .fst) (λ w → x w .fst) ×
@@ -452,7 +455,7 @@ A layout groups all uses of one filler family into a row. A tag identifies an oc
 Reindexing the predicate on each total cell reindexes the policy of the whole layout. In particular, adjoining a new row preserves rigidity of all earlier selections.
 
 ```agda
-  module Change {Γ Δ : Set₁} (A : Γ → Set) (r : Δ → Γ) where
+  module Change {Γ Δ : Set₁} (A : Γ → Code) (r : Δ → Γ) where
     module G = Sections A
     module H = Sections {Δ} (λ x → A (r x))
     res : ∀ {n} → G.P n → H.P n
@@ -481,7 +484,7 @@ Reindexing the predicate on each total cell reindexes the policy of the whole la
 Vary the new family and all its inputs together. The selection lemma applies to the whole dependent pair. The internal dimension of the selected cell is a natural number, so its rigidity lets us remove that component.
 
 ```agda
-  module Contexts (Index : Set₁) (arity : Index → Set)
+  module Contexts (Index : Set₁) (arity : Index → Code)
     (selectAt : (H J : Names) → (f : N J → N H) →
       Rigid {A = (j : Index) → Arg H (arity j) → Arg J (arity j)}
         (λ _ c x → c (f x))) where
@@ -502,25 +505,27 @@ Vary the new family and all its inputs together. The selection lemma applies to 
       forget H (w , c) = down w , c
 
       module At (H : Names) where
-        U : A.Env H → Set
+        U : A.Env H → Code
         U w = Pos S (arity (w .fst .fst))
-        Z : A.Env H → Set
-        Z w = Σ[ p ∈ ℕ ] frame (arity (w .fst .fst)) p 0 (A.prefix (w .fst))
-        elt : (w : A.Env H) → U w → Z w
+        Z : A.Env H → Code
+        Z w = `Σ (`Set ℕ isSetℕ) λ p → frame (arity (w .fst .fst)) p 0 (A.prefix (w .fst))
+        elt : (w : A.Env H) → El (U w) → El (Z w)
         elt ((T , D , x) , c) (i , t) = dim S i , b i (arity T) D x t
 
-        expand : (w : A.Env H) (F : Z w → Set) (a : (s : U w) → F (elt w s)) → B.Env H
+        expand : (w : A.Env H) (F : El (Z w) → Code)
+          (a : (s : El (U w)) → El (F (elt w s))) → B.Env H
         expand ((T , D , x) , c) F a =
           (T , snoc D (λ p d → F (p , d)) , x , (λ i t → a (i , t))) , c
 
         old : (P : A.Env H → Set) (u : ∀ w → P w) → Rigid u →
           Rigid {A = ∀ w → P (forget H w)} (λ w → u (forget H w))
         old P u h p i j ((T , snoc D E , x , a) , c) =
-          Law.Weaken.weaken Z U elt P u law h (λ m w F v → p m (expand w F v))
+          Weaken.weaken (λ w → El (Z w)) (λ w → El (U w)) elt P u law h
+            (λ m w F v → p m (expand w F v))
             i j ((T , D , x) , c) (λ z → E (z .fst) (z .snd)) (λ z → a (z .fst) (z .snd))
 
         module Field (i : Tag S) (f : N (args S i) → N H) where
-          pos : (w : A.Env H) → U w
+          pos : (w : A.Env H) → El (U w)
           pos w = i , λ j → w .snd (f j)
 
           chosen : B.Pair H (dim S i) B.prefix
@@ -529,16 +534,17 @@ Vary the new family and all its inputs together. The selection lemma applies to 
                    (λ w → w .fst .snd .snd .snd i (λ j → w .snd (f j)))
 
           full : (w : B.Env H) → Set
-          full ((T , D , _) , _) = Σ[ z ∈ Z' (arity T) (D .pre) ] D .fil (z .fst) (z .snd)
-            where Z' : (T : Set) → Pre T n → Set
-                  Z' T D = Σ[ p ∈ ℕ ] frame T p 0 D
+          full ((T , D , _) , _) =
+            Σ[ z ∈ Z' (arity T) (D .pre) ] El (D .fil (z .fst) (z .snd))
+            where Z' : (T : Code) → Pre T n → Set
+                  Z' T D = Σ[ p ∈ ℕ ] El (frame T p 0 D)
 
           embed : B.Pair H (dim S i) B.prefix → (w : B.Env H) → full w
           embed u w = (dim S i , u .fst w) , u .snd w
 
           total : Rigid pos → Rigid (embed chosen)
           total h p k j ((T , snoc D E , x , a) , c) =
-            Law.Row.projection Z U elt pos law h (λ m w F v → p m (expand w F v))
+            Row.projection Z U elt pos law h (λ m w F v → p m (expand w F v))
               k j ((T , D , x) , c) (λ z → E (z .fst) (z .snd)) (λ z → a (z .fst) (z .snd))
 
           result : Rigid pos → Rigid chosen
@@ -547,8 +553,8 @@ Vary the new family and all its inputs together. The selection lemma applies to 
             where
             ψ : (B.Env H → ℕ) → Set₁
             ψ r = Σ[ d ∈ ((w : B.Env H) →
-              frame (arity (w .fst .fst)) (r w) 0 (B.prefix (w .fst) .pre)) ]
-              ((w : B.Env H) → B.prefix (w .fst) .fil (r w) (d w))
+              El (frame (arity (w .fst .fst)) (r w) 0 (B.prefix (w .fst) .pre))) ]
+              ((w : B.Env H) → El (B.prefix (w .fst) .fil (r w) (d w)))
             u : Σ _ ψ
             u = (λ _ → dim S i) , chosen
             fullH : Rigid u
@@ -583,8 +589,8 @@ Vary the new family and all its inputs together. The selection lemma applies to 
           (λ w → v i j w .fst) , (λ w → v i j w .snd)
           where
           v = At.old H
-            (λ w → Σ (frame (arity (w .fst .fst)) p 0 (D (w .fst) .pre))
-              (D (w .fst) .fil p))
+            (λ w → Σ (El (frame (arity (w .fst .fst)) p 0 (D (w .fst) .pre)))
+              λ d → El (D (w .fst) .fil p d))
             (λ w → u .fst w , u .snd w)
             (λ a r s w → let t = h (λ m → (λ y → a m y .fst) , (λ y → a m y .snd)) r s
                          in t .fst w , t .snd w)
@@ -612,7 +618,7 @@ Vary the new family and all its inputs together. The selection lemma applies to 
       open Raise X S b
       module M = Change {Ctx X} {Ctx Y} (λ w → arity (fst w)) down
 
-  open Contexts Set (λ X → X) (λ H J → select H J law) public
+  open Contexts Code (λ T → T) (λ H J → select H J law) public
 ```
 
 ## Projecting to a prefix
@@ -621,14 +627,14 @@ A cut specifies which suffix to forget. A cover packs a layout into the requeste
 
 ```agda
   Projection : ℕ → ℕ → Set₁
-  Projection n m = (T : Set) → Pre T n → Pre T m
+  Projection n m = (T : Code) → Pre T n → Pre T m
 
   data Cut : ∀ {n m} → Projection n m → Set₁ where
     here : ∀ {n} → Cut {n} {n} (λ T D → D)
     under : ∀ {n m} {π : Projection n m} → Cut π →
             Cut {suc n} {m} (λ T D → π T (D .pre))
 
-  module Project {Γ : Set₁} (A : Γ → Set) where
+  module Project {Γ : Set₁} (A : Γ → Code) where
     open Sections A
     sub : ∀ {n m} (π : Projection n m) → P n → P m
     sub π D x = π (A x) (D x)
@@ -637,10 +643,10 @@ A cut specifies which suffix to forget. A cover packs a layout into the requeste
     take (under c) D O = take c (low D) (O .fst)
 
   Map : ∀ {n} → Scope n → Scope n → Set₁
-  Map {n} X Y = (T : Set) (D : Pre T n) → X T D → Y T D
+  Map {n} X Y = (T : Code) (D : Pre T n) → X T D → Y T D
 
   Pres : ∀ {n} {X Y : Scope n} → Rules X → Rules Y → Map X Y → Set₂
-  Pres a b f = ∀ {Γ} (A : Γ → Set) D O x → a A D O x →
+  Pres a b f = ∀ {Γ} (A : Γ → Code) D O x → a A D O x →
      b A D O (λ v → f (A v) (D v) (x v))
 ```
 
@@ -649,14 +655,14 @@ A cell is a new family of inputs indexed by a list of free labels.
 ```agda
   module Cell {n m : ℕ} {π : Projection n (suc m)} (c : Cut π)
               {X : Scope n} (e : Rules X) (H : Names) (p : ℕ) where
-    Boundary = (T : Set) (D : Pre T n) → X T D → Arg H T → frame T p 0 (π T D .pre)
+    Boundary = (T : Code) (D : Pre T n) → X T D → Arg H T → El (frame T p 0 (π T D .pre))
     Good : Boundary → Set₂
-    Good d = ∀ {Γ} (A : Γ → Set) D O x → e A D O x →
+    Good d = ∀ {Γ} (A : Γ → Code) D O x → e A D O x →
       Sections.gf A H p 0 (Sections.low A (Project.sub A π D)) (Project.take A c D O .fst)
         (λ w → d (A (w .fst)) (D (w .fst)) (x (w .fst)) (w .snd))
     module _ (d : Boundary) where
-      Val : (T : Set) (D : Pre T n) → X T D → Set
-      Val T D x = (u : Arg H T) → π T D .fil p (d T D x u)
+      Val : (T : Code) (D : Pre T n) → X T D → Set
+      Val T D x = (u : Arg H T) → El (π T D .fil p (d T D x u))
       Out : Scope n
       Out T D = Σ (X T D) (Val T D)
       ok : Rules Out
@@ -668,7 +674,7 @@ A cell is a new family of inputs indexed by a list of free labels.
   Cover : ∀ {n} {X : Scope n} → Rules X → Set₂
   Cover {n} {X} e =
     Σ[ t ∈ Layout n ] Σ[ f ∈ Map (Space t) X ] Σ[ g ∈ Map X (Space t) ]
-      (((T : Set) (D : Pre T n) (x : X T D) → f T D (g T D x) ≡ x) ×
+      (((T : Code) (D : Pre T n) (x : X T D) → f T D (g T D x) ≡ x) ×
        Pres {X = Space t} {Y = X} (Policy t) e f)
 
   cover : ∀ {n} {X : Scope n} {e : Rules X} (t : Layout n) (f : Map (Space t) X)
@@ -690,9 +696,9 @@ Replacing the last family by unit leaves the earlier boundary unchanged up to a 
     open Raise X S b
     R : Ctx X → Set₁
     R (T , D , x) = Σ[ E ∈ Fil T D ] ((i : Tag S) (s : Arg (args S i) T) →
-                                     E (dim S i) (b i T D x s))
+                                     El (E (dim S i) (b i T D x s)))
     terminal : (w : Ctx X) → R w
-    terminal w = (λ _ _ → ⊤) , (λ _ _ → tt)
+    terminal w = (λ _ _ → `⊤) , (λ _ _ → tt)
     module Z = Erase {Ctx X} fst R (λ w _ → terminal w)
     Ω = Σ (Ctx X) R
     module M = Change {Ctx X} {Ω} fst fst
@@ -711,8 +717,9 @@ Replacing the last family by unit leaves the earlier boundary unchanged up to a 
         in (λ w → r w .fst) , λ w → r w .snd) , refl
       where
       hard : (H : Names) (p : ℕ) (u : A.Pair H p D) (h : Rigid u) →
-        Rigid {A = (w : C.Env H) → Σ (frame (w .fst .fst .fst) p 0 (D (w .fst .fst) .pre))
-                                      (D (w .fst .fst) .fil p)}
+        Rigid {A = (w : C.Env H) →
+                 Σ (El (frame (w .fst .fst .fst) p 0 (D (w .fst .fst) .pre)))
+                   λ d → El (D (w .fst .fst) .fil p d)}
           (λ (w : C.Env H) → u .fst (w .fst .fst , w .snd) , u .snd (w .fst .fst , w .snd))
       hard H p u h k i j w =
         let m = Step.good X S b D .snd H p u h
@@ -741,12 +748,12 @@ Replacing the last family by unit leaves the earlier boundary unchanged up to a 
       module Top = Cell (under c) {Y} (plus S b e) H p
       module Low = Cell c {X} e H p
       bot : Top.Boundary → Low.Boundary
-      bot d T D x = d T (snoc D (λ _ _ → ⊤)) (x , λ _ _ → tt)
+      bot d T D x = d T (snoc D (λ _ _ → `⊤)) (x , λ _ _ → tt)
       raise : Low.Boundary → Top.Boundary
       raise d T D x = d T (D .pre) (x .fst)
 
       smaller : (d : Top.Boundary) → Top.Good d → Low.Good (bot d)
-      smaller d h G D O x g = h G (λ w → snoc (D w) (λ _ _ → ⊤))
+      smaller d h G D O x g = h G (λ w → snoc (D w) (λ _ _ → `⊤))
         (O , λ _ _ _ → Unit*) (λ w → x w , λ _ _ → tt) (g , λ _ _ _ → tt*)
 
       independent : (d : Top.Boundary) → Top.Good d → d ≡ raise (bot d)
@@ -780,8 +787,9 @@ Replacing the last family by unit leaves the earlier boundary unchanged up to a 
       b' i T D x = b i T D ((v .snd .fst) T D x)
       f : Map (extend ((Space (fst v))) S b') (extend X S b)
       f T D (x , u) = (v .snd .fst) T (D .pre) x , u
-      B : (T : Set) (D : Pre T (suc n)) → X T (D .pre) → Set
-      B T D x = (i : Tag S) (s : Arg (args S i) T) → D .fil (dim S i) (b i T (D .pre) x s)
+      B : (T : Code) (D : Pre T (suc n)) → X T (D .pre) → Set
+      B T D x = (i : Tag S) (s : Arg (args S i) T) →
+        El (D .fil (dim S i) (b i T (D .pre) x s))
       g : Map (extend X S b) (extend ((Space (fst v))) S b')
       g T D (x , u) = (v .snd .snd .fst) T (D .pre) x ,
         subst (B T D) (sym ((v .snd .snd .snd .fst) T (D .pre) x)) u
@@ -812,8 +820,8 @@ The boundary of a top cell is independent of its own family.
     module C = Collapse t S b
     module V = View X
     open C using (Ω; module Z; packR; cur; fixed; valid)
-    bot : A.Boundary → (T : Set) (D : Pre T n) → X T D → Arg H T → frame T p 0 D
-    bot d T D x = d T (snoc D (λ _ _ → ⊤)) (x , λ _ _ → tt)
+    bot : A.Boundary → (T : Code) (D : Pre T n) → X T D → Arg H T → El (frame T p 0 D)
+    bot d T D x = d T (snoc D (λ _ _ → `⊤)) (x , λ _ _ → tt)
     canonical : A.Boundary → A.Boundary
     canonical d T D w = bot d T (D .pre) (w .fst)
     independent : (d : A.Boundary) → A.Good d → d ≡ canonical d
@@ -862,7 +870,7 @@ The boundary of a top cell is independent of its own family.
     g T D ((x , a) , v) = (x , v) , a
 
   module _ {n} {X : Scope n} {e : Rules X}
-           (B : (T : Set) (D : Pre T n) → X T D → Set) where
+           (B : (T : Code) (D : Pre T n) → X T D → Set) where
     private
       ΣX : Scope n
       ΣX T D = Σ (X T D) (B T D)
@@ -904,14 +912,14 @@ A painting contributes its leading layer and a smaller painting. Its final cell 
 ```agda
   module Layer {n m} {π : Projection n m} (c : Cut π) {X : Scope n}
                (e : Rules X) (H : Names) (p k : ℕ) where
-    Start = (T : Set) (D : Pre T n) → X T D → Arg H T → frame T p (k +1) (π T D)
+    Start = (T : Code) (D : Pre T n) → X T D → Arg H T → El (frame T p (k +1) (π T D))
     Good : Start → Set₂
-    Good d = ∀ {Γ} (A : Γ → Set) D O x → e A D O x →
+    Good d = ∀ {Γ} (A : Γ → Code) D O x → e A D O x →
       Sections.gf A H p (k +1) (Project.sub A π D) (Project.take A c D O)
         (λ w → d (A (w .fst)) (D (w .fst)) (x (w .fst)) (w .snd))
     module _ (d : Start) where
       Out : Scope n
-      Out T D = Σ[ x ∈ X T D ] ((u : Arg H T) → layer T p k (π T D) (d T D x u))
+      Out T D = Σ[ x ∈ X T D ] ((u : Arg H T) → El (layer T p k (π T D) (d T D x u)))
       ok : Rules Out
       ok A D O x = e A D O (λ w → x w .fst) ×
         (Sections.gl A H p k (Project.sub A π D) (Project.take A c D O)
@@ -920,15 +928,15 @@ A painting contributes its leading layer and a smaller painting. Its final cell 
 
   module Paint {n m} {π : Projection n (suc m)} (c : Cut π) {X : Scope n}
                (e : Rules X) (H : Names) (p k : ℕ) where
-    Start = (T : Set) (D : Pre T n) → X T D → Arg H T → frame T p k (π T D .pre)
+    Start = (T : Code) (D : Pre T n) → X T D → Arg H T → El (frame T p k (π T D .pre))
     Good : Start → Set₂
-    Good d = ∀ {Γ} (A : Γ → Set) D O x → e A D O x →
+    Good d = ∀ {Γ} (A : Γ → Code) D O x → e A D O x →
       Sections.gf A H p k (Sections.low A (Project.sub A π D)) (Project.take A c D O .fst)
         (λ w → d (A (w .fst)) (D (w .fst)) (x (w .fst)) (w .snd))
     module _ (d : Start) where
       Out : Scope n
       Out T D = Σ[ x ∈ X T D ] ((u : Arg H T) →
-        painting T p k (π T D .pre) (π T D .fil) (d T D x u))
+        El (painting T p k (π T D .pre) (π T D .fil) (d T D x u)))
       ok : Rules Out
       ok A D O x = e A D O (λ w → x w .fst) ×
         ((K : Names) (f : N H → N K) →
@@ -941,12 +949,12 @@ A painting contributes its leading layer and a smaller painting. Its final cell 
   short (under c) = under (short c)
 
   shortEq : ∀ {n m} {π : Projection n (suc m)} (c : Cut π)
-    {Γ : Set₁} (A : Γ → Set) (D : Sections.P A n) (O : Sections.Pred A D) →
+    {Γ : Set₁} (A : Γ → Code) (D : Sections.P A n) (O : Sections.Pred A D) →
     Project.take A (short c) D O ≡ Project.take A c D O .fst
   shortEq here A D O = refl
   shortEq (under c) A D O = shortEq c A (Sections.low A D) (O .fst)
 
-  module _ {Γ : Set₁} {A : Γ → Set} where
+  module _ {Γ : Set₁} {A : Γ → Code} where
     open Sections A
     renL : ∀ {n} (H K : Names) (r : N H → N K) (p k : ℕ) (D : P n) (O : Pred D)
       (d : F H p (suc k) D) (l : L H p k D d) → gl H p k D O d l →
@@ -1021,7 +1029,7 @@ A painting contributes its leading layer and a smaller painting. Its final cell 
         (λ w → d _ (D (w .fst)) (x (w .fst)) (λ j → w .snd (inl j)))
         (Sections.rename A H K inl p (suc k) (Project.sub A π D) (Project.take A c D O)
           (λ w → d _ (D (w .fst)) (x (w .fst)) (w .snd)) (h A D O x z))
-      merge : {T : Set} → Arg H T → T → Arg K T
+      merge : {A : Set} → (N H → A) → A → N K → A
       merge u t (inl j) = u j
       merge u t (inr _) = t
       f : Map (B.Out d') (U.Out d)
@@ -1063,7 +1071,7 @@ Start with no positions at any rank. Each successor adds one layer to the presen
       (λ _ _ _ _ _ → tt*) (grow {e = unitRule} noSlots (λ ()) (start n))
 
     Frames : (n p k : ℕ) → Scope n
-    Frames n p k T D = frame T p k D
+    Frames n p k T D = El (frame T p k D)
 
     ruleF : (n p k : ℕ) → Rules (Frames n p k)
     ruleF n p k A D O x = Lift (Sections.gf A none p k D O (λ w → x (w .fst)))
@@ -1085,7 +1093,7 @@ Start with no positions at any rank. Each successor adds one layer to the presen
       pres A D O x z = raiseLift (lowerLift (z .fst) ,
         subst (λ (t : (w : Sections.Env A none) → Arg none (A (w .fst))) →
           Sections.gl A none p k D O (λ w → x (w .fst) .fst) (λ w → x (w .fst) .snd (t w)))
-          (λ i w → funExtP {T = ⊥} {P = λ _ _ → A (w .fst)} {u = w .snd} {v = λ ()}
+          (λ i w → funExtP {T = ⊥} {P = λ _ _ → El (A (w .fst))} {u = w .snd} {v = λ ()}
                      (λ ()) i) (z .snd))
 
     module Full (n p k : ℕ) where
@@ -1116,52 +1124,52 @@ The three names stand for two restrictions and face zero. Their composite is a r
   module Close (n p k q : ℕ) .(hq : q ≤ k) (r : ℕ) .(hr : r ≤ q) where
     open Build.Full (n +3) p (k +3) renaming (d to inp)
     D = prefix
-    U = low D
-    V = low U
-    W = low V
+    E₁ = low D
+    E₂ = low E₁
+    E₃ = low E₂
     J = Three
     d = inp J
     X : Env J → Set
-    X w = frame (w .fst .fst) p k (W (w .fst))
+    X w = El (frame (w .fst .fst) p k (E₃ (w .fst)))
     Y : Env J → Set
-    Y w = frame (w .fst .fst) p (k +1) (V (w .fst))
+    Y w = El (frame (w .fst .fst) p (k +1) (E₂ (w .fst)))
     Q R S : (w : Env J) → Y w → X w
-    Q w = restr-frame _ p k (V (w .fst)) q hq (w .snd first)
-    R w = restr-frame _ p k (V (w .fst)) r (hr ↕ hq) (w .snd second)
-    S w = restr-frame _ p k (V (w .fst)) 0 tt (w .snd third)
+    Q w = restr-frame _ p k (E₂ (w .fst)) q hq (w .snd first)
+    R w = restr-frame _ p k (E₂ (w .fst)) r (hr ↕ hq) (w .snd second)
+    S w = restr-frame _ p k (E₂ (w .fst)) 0 tt (w .snd third)
 
     x = rf J p (k +2) D 0 tt third d
     y = rf J p (k +2) D (r +1) (hr ↕ ↑ hq) second d
     z = rf J p (k +2) D (q +2) hq first d
 
     module H = SectionHexagon X Y Q R S
-      {a = rf J p (k +1) U r (hr ↕ ↑ hq) second x}
-      {b = rf J p (k +1) U (q +1) hq first x}
-      {c = rf J p (k +1) U 0 tt third y}
-      {d = rf J p (k +1) U 0 tt third z}
-      {e = rf J p (k +1) U (q +1) hq first y}
-      {f = rf J p (k +1) U (r +1) (hr ↕ hq) second z}
+      {a = rf J p (k +1) E₁ r (hr ↕ ↑ hq) second x}
+      {b = rf J p (k +1) E₁ (q +1) hq first x}
+      {c = rf J p (k +1) E₁ 0 tt third y}
+      {d = rf J p (k +1) E₁ 0 tt third z}
+      {e = rf J p (k +1) E₁ (q +1) hq first y}
+      {f = rf J p (k +1) E₁ (r +1) (hr ↕ hq) second z}
       (λ i w → coh-frame _ p (k +1) (D (w .fst)) r (hr ↕ ↑ hq) 0 tt
                  (w .snd second) (w .snd third) (d w) i)
       (λ i w → coh-frame _ p (k +1) (D (w .fst)) (q +1) hq 0 tt
                  (w .snd first) (w .snd third) (d w) i)
       (λ i w → coh-frame _ p (k +1) (D (w .fst)) (q +1) hq (r +1) hr
                  (w .snd first) (w .snd second) (d w) i)
-      (λ i w → coh-frame _ p k (U (w .fst)) q hq r hr
+      (λ i w → coh-frame _ p k (E₁ (w .fst)) q hq r hr
                  (w .snd first) (w .snd second) (x w) i)
-      (λ i w → coh-frame _ p k (U (w .fst)) q hq 0 tt
+      (λ i w → coh-frame _ p k (E₁ (w .fst)) q hq 0 tt
                  (w .snd first) (w .snd third) (y w) i)
-      (λ i w → coh-frame _ p k (U (w .fst)) r (hr ↕ hq) 0 tt
+      (λ i w → coh-frame _ p k (E₁ (w .fst)) r (hr ↕ hq) 0 tt
                  (w .snd second) (w .snd third) (z w) i)
 
-    e = rf J p (k +1) U (q +1) hq first y
-    rigid = firmF J p k W (rf J p k V 0 tt third e)
-      (keepF J p k V (hard V) 0 tt third e
-        (keepF J p (k +1) U (hard U) (q +1) hq first y
+    e = rf J p (k +1) E₁ (q +1) hq first y
+    rigid = firmF J p k E₃ (rf J p k E₂ 0 tt third e)
+      (keepF J p k E₂ (hard E₂) 0 tt third e
+        (keepF J p (k +1) E₁ (hard E₁) (q +1) hq first y
           (keepF J p (k +2) D (hard D) (r +1) (hr ↕ ↑ hq) second d
             (source J))))
 
-    Hex : (T : Set) (D₃ : Pre T (n +3)) → (N Three → T) → frame T p (k +3) D₃ → Set
+    Hex : (T : Code) (D₃ : Pre T (n +3)) → (N Three → El T) → El (frame T p (k +3) D₃) → Set
     Hex T D₃ u w = Hexagon
       (restr-frame T p k (D₃ .pre .pre) q hq (u first))
       (restr-frame T p k (D₃ .pre .pre) r (hr ↕ hq) (u second))
@@ -1176,13 +1184,13 @@ The three names stand for two restrictions and face zero. Their composite is a r
       (coh-frame T p k (D₃ .pre) r (hr ↕ hq) 0 tt (u second) (u third)
         (restr-frame T p (k +2) D₃ (q +2) hq (u first) w))
 
-    fill : (T : Set) (D₃ : Pre T (n +3)) (w : frame T p (k +3) D₃) (u : N Three → T) →
-      Hex T D₃ u w
+    fill : (T : Code) (D₃ : Pre T (n +3)) (w : El (frame T p (k +3) D₃))
+      (u : N Three → El T) → Hex T D₃ u w
     fill T D₃ w u =
       subst (Hex T D₃ u) (v .snd .snd .snd .fst T D₃ w)
         (H.fillAt rigid ((T , D₃ , v .snd .snd .fst T D₃ w) , u))
 
-  labs : {T : Set} → T → T → T → N Three → T
+  labs : {A : Set} → A → A → A → N Three → A
   labs ε ω θ (inl (inl _)) = ε
   labs ε ω θ (inl (inr _)) = ω
   labs ε ω θ (inr _) = θ
@@ -1190,7 +1198,7 @@ The three names stand for two restrictions and face zero. Their composite is a r
   coh-layer T {zero} p k _ q Hq r Hr ε ω d l = λ _ → tt
   coh-layer T {suc n} p k D₃ q Hq r Hr ε ω d l = funExtP λ θ →
     cohLayerP
-      {P = painting T p k (D₃ .pre .pre .pre) (D₃ .pre .pre .fil)}
+      {P = λ x → El (painting T p k (D₃ .pre .pre .pre) (D₃ .pre .pre .fil) x)}
       {S = restr-frame T p k (D₃ .pre .pre) 0 tt θ}
       {F = restr-painting T p k (D₃ .pre .pre) (D₃ .pre .fil) q Hq ε}
       {G = restr-painting T p k (D₃ .pre .pre) (D₃ .pre .fil) r (Hr ↕ Hq) ω}
@@ -1200,21 +1208,21 @@ The three names stand for two restrictions and face zero. Their composite is a r
 
 ## The tower with computed choices
 
-The reference tower is a run of a [coinductive system](/Bonak/Lib/Coinduction.lagda.md#comparing-coinductive-systems). Each input gives a filler family. Decoding it determines the next prefix.
+The reference tower is a run of a [coinductive system](/Bonak/Lib/Coinduction.lagda.md#comparing-coinductive-systems). Each input gives a filler family, which determines the next prefix.
 
 ```agda
-  module Tower (T : Set) (V : Universe) where
-    fullframe : ∀ {n} → Pre T n → Set
+  module Tower (T : Code) where
+    fullframe : ∀ {n} → Pre T n → Code
     fullframe {n} D = frame T n 0 D
 
-    toFil : ∀ {n} (D : Pre T n) → (fullframe D → Code V) → Fil T D
-    toFil {n} D E = extendAt ⊤ n (λ p → frame T p 0 D) (λ x → El V (E x))
+    toFil : ∀ {n} (D : Pre T n) → (El (fullframe D) → Code) → Fil T D
+    toFil {n} D E = extendAt `⊤ n (λ p → El (frame T p 0 D)) E
 
     PreAt : ℕ → Set₁
     toPre : (n : ℕ) → PreAt n → Pre T n
 
     PreAt zero = Unit*
-    PreAt (suc n) = Σ[ D ∈ PreAt n ] (fullframe (toPre n D) → Code V)
+    PreAt (suc n) = Σ[ D ∈ PreAt n ] (El (fullframe (toPre n D)) → Code)
 
     toPre zero _ = nil T
     toPre (suc n) (D , E) = snoc (toPre n D) (toFil (toPre n D) E)
@@ -1222,7 +1230,7 @@ The reference tower is a run of a [coinductive system](/Bonak/Lib/Coinduction.la
     open import Bonak.Lib.Coinduction using (System; Input; after; Run)
 
     tree : (n : ℕ) → PreAt n → System
-    Input (tree n d) = fullframe (toPre n d) → Code V
+    Input (tree n d) = El (fullframe (toPre n d)) → Code
     after (tree n d) x = tree (suc n) (d , x)
 
     ν→ : (n : ℕ) → PreAt n → Set₁
@@ -1237,15 +1245,16 @@ The reference tower is a run of a [coinductive system](/Bonak/Lib/Coinduction.la
 The computed operations supply a distinguished identity at every length and every `p`.
 
 ```agda
-module CanonicalChoices (law : SplitLeibniz) where
-  module U = Computed law
+module CanonicalChoices (V : Universe) (law : SplitLeibniz) where
+  open Universe V
+  module U = Computed V law
 
   coh-frame-type : ℕ → ℕ → Set₁
   coh-frame-type zero p = Unit*
   coh-frame-type (suc zero) p = Unit*
   coh-frame-type (suc (suc n)) p =
     (k q : ℕ) .(Hq : q ≤ k) (r : ℕ) .(Hr : r ≤ q)
-    (T : Set) (D : U.Pre T (n +2)) (ε ω : T) (d : U.frame T p (k +2) D) →
+    (T : Code) (D : U.Pre T (n +2)) (ε ω : El T) (d : El (U.frame T p (k +2) D)) →
     U.restr-frame T p k (D .pre) q Hq ε
       (U.restr-frame T p (k +1) D r (Hr ↕ ↑ Hq) ω d)
     ≡ U.restr-frame T p k (D .pre) r (Hr ↕ Hq) ω
@@ -1287,8 +1296,8 @@ The choices are paths between sections, so rigidity of the source suffices. Appl
     onRows : coh-frame-type (n +2) p → left ≡ right
     onRows e i w = e k q h r g (w .fst .fst) (D (w .fst)) (w .snd a) (w .snd b) (d J w) i
 
-    equal : (e f : coh-frame-type (n +2) p) (T : Set) (P : U.Pre T (n +2)) (ε ω : T)
-      (y : U.frame T p (k +2) P) → e k q h r g T P ε ω y ≡ f k q h r g T P ε ω y
+    equal : (e f : coh-frame-type (n +2) p) (T : Code) (P : U.Pre T (n +2)) (ε ω : El T)
+      (y : El (U.frame T p (k +2) P)) → e k q h r g T P ε ω y ≡ f k q h r g T P ε ω y
     equal e f T P ε ω y =
       subst (λ u → e k q h r g T P ε ω u ≡ f k q h r g T P ε ω u)
         (v .snd .snd .snd .fst T P y)
@@ -1307,52 +1316,53 @@ The choices are paths between sections, so rigidity of the source suffices. Appl
 Every store gives the same operations as the computed ones. We construct a path for each operation of the ν-type block, by the clause that defines the operation. The endpoints then agree by computation. Where the clause for a layer uses a stored identity, its path uses `coh-frame-path`, from the canonical identity to the stored one. This path exists because the type of identities is a proposition at the computed end, and hence along the whole path of types `coh-frame-type-path`.
 
 ```agda
+  module Stored = Nu.Over V
   open Stored using (Store; Past; Choices; past; coh-frame)
 
-  Pre-path : (T : Set) {n : ℕ} (S : Store n) → U.Pre T n ≡ Stored.Pre T S
-  Fil-path : (T : Set) {n : ℕ} (S : Store n) (s : Choices S) →
+  Pre-path : (T : Code) {n : ℕ} (S : Store n) → U.Pre T n ≡ Stored.Pre T S
+  Fil-path : (T : Code) {n : ℕ} (S : Store n) (s : Choices S) →
     PathP (λ i → Pre-path T S i → Set₁) (U.Fil T) (Stored.Fil s)
 
-  frame-path : (T : Set) {n : ℕ} (p k : ℕ) (S : Store n) (c : Past S p) →
-    PathP (λ i → Pre-path T S i → Set) (U.frame T p k) (Stored.frame p k c)
+  frame-path : (T : Code) {n : ℕ} (p k : ℕ) (S : Store n) (c : Past S p) →
+    PathP (λ i → Pre-path T S i → Code) (U.frame T p k) (Stored.frame p k c)
 
   Pre-path T {zero} S i = Unit*
   Pre-path T {suc n} (S , s) i = Snoc (Pre-path T S i) (Fil-path T S s i)
-  Fil-path T S s i D = (p : ℕ) → frame-path T p 0 S (past s p) i D → Set
+  Fil-path T S s i D = (p : ℕ) → El (frame-path T p 0 S (past s p) i D) → Code
 
-  painting-path : (T : Set) {n : ℕ} (p k : ℕ) (S : Store n) (s : Choices S) →
+  painting-path : (T : Code) {n : ℕ} (p k : ℕ) (S : Store n) (s : Choices S) →
     PathP (λ i → (D : Pre-path T S i) (E : Fil-path T S s i D) →
-                 frame-path T p k S (past s p) i D → Set)
+                 El (frame-path T p k S (past s p) i D) → Code)
       (U.painting T p k) (Stored.painting p k s)
 
-  layer-path : (T : Set) {n : ℕ} (p k : ℕ) (S : Store n) (c : Past S p) →
-    PathP (λ i → (D : Pre-path T S i) → frame-path T p (k +1) S c i D → Set)
+  layer-path : (T : Code) {n : ℕ} (p k : ℕ) (S : Store n) (c : Past S p) →
+    PathP (λ i → (D : Pre-path T S i) → El (frame-path T p (k +1) S c i D) → Code)
       (U.layer T p k) (Stored.layer p k c)
 
-  restr-frame-path : (T : Set) {n : ℕ} (p k : ℕ) (S : Store n) (s : Choices S)
+  restr-frame-path : (T : Code) {n : ℕ} (p k : ℕ) (S : Store n) (s : Choices S)
     (c : Past (S , s) p) →
-    PathP (λ i → (D : Pre-path T (S , s) i) (q : ℕ) .(Hq : q ≤ k) (ε : T) →
-                 frame-path T p (k +1) (S , s) c i D →
-                 frame-path T p k S (past s p) i (D .pre))
+    PathP (λ i → (D : Pre-path T (S , s) i) (q : ℕ) .(Hq : q ≤ k) (ε : El T) →
+                 El (frame-path T p (k +1) (S , s) c i D) →
+                 El (frame-path T p k S (past s p) i (D .pre)))
       (U.restr-frame T p k) (Stored.restr-frame p k c)
 
-  restr-painting-path : (T : Set) {n : ℕ} (p k : ℕ) (S : Store n) (s : Choices S)
+  restr-painting-path : (T : Code) {n : ℕ} (p k : ℕ) (S : Store n) (s : Choices S)
     (t : Choices (S , s)) →
     PathP (λ i → (D : Pre-path T (S , s) i) (E : Fil-path T (S , s) t i D)
-                 (q : ℕ) .(Hq : q ≤ k) (ε : T)
-                 (d : frame-path T p (k +1) (S , s) (past t p) i D) →
-                 painting-path T p (k +1) (S , s) t i D E d →
-                 painting-path T p k S s i (D .pre) (D .fil)
-                   (restr-frame-path T p k S s (past t p) i D q Hq ε d))
+                 (q : ℕ) .(Hq : q ≤ k) (ε : El T)
+                 (d : El (frame-path T p (k +1) (S , s) (past t p) i D)) →
+                 El (painting-path T p (k +1) (S , s) t i D E d) →
+                 El (painting-path T p k S s i (D .pre) (D .fil)
+                   (restr-frame-path T p k S s (past t p) i D q Hq ε d)))
       (U.restr-painting T p k) (Stored.restr-painting p k t)
 
-  restr-layer-path : (T : Set) {n : ℕ} (p k : ℕ) (S : Store n) (s : Choices S)
+  restr-layer-path : (T : Code) {n : ℕ} (p k : ℕ) (S : Store n) (s : Choices S)
     (c : Past (S , s) p) (a : Stored.coh-frame-type (S , s) p c) →
-    PathP (λ i → (D : Pre-path T (S , s) i) (q : ℕ) .(Hq : q ≤ k) (ε : T)
-                 (d : frame-path T p (k +2) (S , s) c i D) →
-                 layer-path T p (k +1) (S , s) c i D d →
-                 layer-path T p k S (past s p) i (D .pre)
-                   (restr-frame-path T p (k +1) S s c i D (q +1) Hq ε d))
+    PathP (λ i → (D : Pre-path T (S , s) i) (q : ℕ) .(Hq : q ≤ k) (ε : El T)
+                 (d : El (frame-path T p (k +2) (S , s) c i D)) →
+                 El (layer-path T p (k +1) (S , s) c i D d) →
+                 El (layer-path T p k S (past s p) i (D .pre)
+                   (restr-frame-path T p (k +1) S s c i D (q +1) Hq ε d)))
       (U.restr-layer T p k) (Stored.restr-layer p k c a)
 
   coh-frame-type-path : {n : ℕ} (S : Store n) (p : ℕ) (c : Past S p) →
@@ -1370,8 +1380,8 @@ In each clause the recursive calls are replaced by the corresponding paths at `i
   coh-frame-type-path {suc zero} S p c i = Unit*
   coh-frame-type-path {suc (suc n)} ((S , s) , t) p c i =
     (k q : ℕ) .(Hq : q ≤ k) (r : ℕ) .(Hr : r ≤ q)
-    (T : Set) (D : Pre-path T ((S , s) , t) i) (ε ω : T)
-    (d : frame-path T p (k +2) ((S , s) , t) c i D) →
+    (T : Code) (D : Pre-path T ((S , s) , t) i) (ε ω : El T)
+    (d : El (frame-path T p (k +2) ((S , s) , t) c i D)) →
     restr-frame-path T p k S s (past t p) i (D .pre) q Hq ε
       (restr-frame-path T p (k +1) (S , s) t c i D r (Hr ↕ ↑ Hq) ω d)
     ≡ restr-frame-path T p k S s (past t p) i (D .pre) r (Hr ↕ Hq) ω
@@ -1381,18 +1391,18 @@ In each clause the recursive calls are replaced by the corresponding paths at `i
     (λ i → transport (λ j → isProp (coh-frame-type-path S p c (i ∧ j))) (unique n p))
     (canonical n p) a
 
-  frame-path T zero k S c i D = ⊤
+  frame-path T zero k S c i D = `⊤
   frame-path T (p +1) k S (c , a) i D =
-    Σ (frame-path T p (k +1) S c i D) (layer-path T p k S c i D)
+    `Σ (frame-path T p (k +1) S c i D) (layer-path T p k S c i D)
 
   painting-path T p zero S s i D E d = E p d
   painting-path T p (k +1) S s i D E d =
-    Σ (layer-path T p k S (past s p) i D d)
+    `Σ (layer-path T p k S (past s p) i D d)
       (λ l → painting-path T (p +1) k S s i D E (d , l))
 
-  layer-path T {zero} p k S c i D d = ⊤
+  layer-path T {zero} p k S c i D d = `⊤
   layer-path T {suc n} p k (S , s) c i D d =
-    (ε : T) → painting-path T p k S s i (D .pre) (D .fil)
+    `Π (El T) λ ε → painting-path T p k S s i (D .pre) (D .fil)
       (restr-frame-path T p k S s c i D 0 tt ε d)
 
   restr-frame-path T zero k S s c i D q Hq ε d = tt
@@ -1408,7 +1418,7 @@ In each clause the recursive calls are replaced by the corresponding paths at `i
 
   restr-layer-path T {zero} p k S s c a i D q Hq ε d l = tt
   restr-layer-path T {suc n} p k (S , s) t c a i D q Hq ε d l ω =
-    subst (painting-path T p k S s i (D .pre .pre) (D .pre .fil))
+    subst (λ x → El (painting-path T p k S s i (D .pre .pre) (D .pre .fil) x))
       (coh-frame-path ((S , s) , t) p c a i k q Hq 0 tt T D ε ω d)
       (restr-painting-path T p k S s t i (D .pre) (D .fil) q Hq ε _ (l ω))
 ```
@@ -1428,18 +1438,19 @@ Along `coh-frame-type-path`, each type of stored identities is contractible. Hen
 Two prefixes correspond when `Pre-path` relates their decoded fillers. Nothing is required of the streams stored in the second one.
 
 ```agda
-module Comparison (law : SplitLeibniz) (T : Set) (V : Universe) where
+module Comparison (V : Universe) (law : SplitLeibniz) (T : Universe.Code V) where
+  open Universe V
   open import Bonak.Lib.Coinduction
-  open CanonicalChoices law
+  open CanonicalChoices V law
   open Stored using (past)
-  module D = U.Tower T V
-  module X = Stored.Tower T V
+  module D = U.Tower T
+  module X = Stored.Tower T
 
   Related : ∀ n → D.PreAt n → X.PreAt n → Set₁
   Related n d e = PathP (λ i → Pre-path T (X.store n e) i) (D.toPre n d) (X.toPre n e)
 
   Family : ∀ n → D.PreAt n → Set₁
-  Family n d = D.fullframe (D.toPre n d) → Code V
+  Family n d = El (D.fullframe (D.toPre n d)) → Code
 
   Ask : ∀ n → X.PreAt n → Set₁
   Ask n e = X.FilAt n e × X.CohAt n e
@@ -1455,13 +1466,13 @@ A response matches the next observation. Whenever two observations are related o
 
   respond : ∀ n d e → Related n d e → Response n d e
   respond n d e h = ua answer , λ {x} {y} b i →
-    snoc (h i) (extendAt ⊤ n (λ p → F p i) (λ z → El V
-      (toPathP {P = families} {x = x} {y = fst y} (cong fst (ua-ungluePath answer b)) i z)))
+    snoc (h i) (extendAt `⊤ n (λ p → El (F p i))
+      (toPathP {P = families} {x = x} {y = fst y} (cong fst (ua-ungluePath answer b)) i))
     where
-    F : ℕ → I → Set
+    F : ℕ → I → Code
     F p i = frame-path T p 0 (X.store n e) (past (X.current n e) p) i (h i)
     families : I → Set₁
-    families i = F n i → Code V
+    families i = El (F n i) → Code
     streams : isContr (X.CohAt n e)
     streams = contract (X.store n e , X.current n e)
     answer : Family n d ≃ Ask n e
@@ -1532,36 +1543,23 @@ Describe both observations as [coinductive systems](/Bonak/Lib/Coinduction.lagda
 
 ## The comparison theorem
 
-For any label type and any universe of fillers the stored choices can be removed under the Leibniz principle. The equalities use univalence.
+For any universe and any type of labels in it, the stored choices can be removed under the Leibniz principle. The statement covers both `νTypes T` and `νhTypes h T`, which are the instances for the universe of all small types and for the types of height `h`. The equality uses univalence.
 
 ```agda
-open Stored using (module Tower; νTypes; νhTypes)
+module Proof (l : Leibniz) (V : Universe) (T : Universe.Code V) where
+  module D = Computed V (preimage l)
+  module X = Nu.Over.Tower V T
+  module Compare = Comparison V (preimage l) T
 
-module Proof (l : Leibniz) (T : Set) where
-  module D = Computed (preimage l)
-  module Compare (V : Universe) = Comparison (preimage l) T V
+  contract : (n : ℕ) (d : X.PreAt n) → isContr (X.CohAt n d)
+  contract n d = CanonicalChoices.contract V (preimage l) (X.store n d , X.current n d)
 
-  contract : (V : Universe) (n : ℕ) (d : Tower.PreAt T V n) →
-    isContr (Tower.CohAt T V n d)
-  contract V n d = CanonicalChoices.contract (preimage l)
-    (Tower.store T V n d , Tower.current T V n d)
+  νTypes≃Computed : X.νTypes ≃ D.Tower.νTypes T
+  νTypes≃Computed = Compare.comparisonEquiv
 
-  νTypes≃Computed : νTypes T ≃ D.Tower.νTypes T TypeUniverse
-  νTypes≃Computed = Compare.comparisonEquiv TypeUniverse
-
-  νhTypes≃Computed : ∀ h → νhTypes T h ≃ D.Tower.νTypes T (HTypeUniverse (suc h))
-  νhTypes≃Computed h = Compare.comparisonEquiv (HTypeUniverse (suc h))
-
-  νTypes≡Computed : νTypes T ≡ D.Tower.νTypes T TypeUniverse
+  νTypes≡Computed : X.νTypes ≡ D.Tower.νTypes T
   νTypes≡Computed = ua νTypes≃Computed
 
-  νhTypes≡Computed : ∀ h → νhTypes T h ≡ D.Tower.νTypes T (HTypeUniverse (suc h))
-  νhTypes≡Computed h = ua (νhTypes≃Computed h)
-
-  νTypes≡Computed-β : (x : νTypes T) → transport νTypes≡Computed x ≡ fst νTypes≃Computed x
+  νTypes≡Computed-β : (x : X.νTypes) → transport νTypes≡Computed x ≡ fst νTypes≃Computed x
   νTypes≡Computed-β = Eq.uaβ νTypes≃Computed
-
-  νhTypes≡Computed-β : ∀ h (x : νhTypes T h) →
-    transport (νhTypes≡Computed h) x ≡ fst (νhTypes≃Computed h) x
-  νhTypes≡Computed-β h = Eq.uaβ (νhTypes≃Computed h)
 ```

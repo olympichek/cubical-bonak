@@ -1,26 +1,44 @@
 module agents.probes.TypeComputation where
 
 open import Bonak.Lib.Prelude
-open import Bonak.Parametricity.Universe using (TypeUniverse)
+open import Bonak.Parametricity.Universe using (module Universe; AllTypes)
 open import Bonak.Parametricity.Leibniz using (Leibniz; preimage)
 open import Bonak.Parametricity.Proofs.FaceIdentities using (module Computed)
 open import Bonak.Parametricity.Examples.νType
 open import Bonak.Truncations.Examples.Regularise using (regularise)
 
--- Check the displayed forms on the tower with computed choices.
+-- Check the displayed boundaries on the tower with computed choices. The
+-- tower stores codes, so each displayed prefix is first converted by `code`.
 module _ (l : Leibniz) where
-  open Computed.Tower (preimage l) ⊤ TypeUniverse using (PreAt)
+  open Universe AllTypes using (Code; El)
+  open Computed.Tower AllTypes (preimage l) (⊤ , tt)
+    using (PreAt; toPre; fullframe)
 
-  types1 : SemiSimplicial1′ ≡ PreAt 1
+  code : {A : Set} → (A → Set) → A → Code
+  code F x = F x , tt
+
+  Next : (n : ℕ) {X : Set₁} → (X → PreAt n) → Set₁
+  Next n {X} f = Σ[ D ∈ X ] (El (fullframe (toPre n (f D))) → Set)
+
+  code1 : SemiSimplicial1′ → PreAt 1
+  code1 (D , C) = D , code C
+
+  code2 : SemiSimplicial2′ → PreAt 2
+  code2 (D , V) = code1 D , code V
+
+  types1 : SemiSimplicial1′ ≡ Next 0 {PreAt 0} (λ D → D)
   types1 = refl
 
-  types2 : SemiSimplicial2′ ≡ PreAt 2
+  types2 : SemiSimplicial2′ ≡ Next 1 code1
   types2 = refl
 
-  types3 : SemiSimplicial3′ ≡ regularise (PreAt 3)
+  types3 : SemiSimplicial3′ ≡ regularise (Next 2 code2)
   types3 = refl
 
-  types4 : SemiSimplicial4′ ≡ regularise (PreAt 4)
+  code3 : Next 2 code2 → PreAt 3
+  code3 (D , E) = code2 D , code E
+
+  types4 : SemiSimplicial4′ ≡ regularise (Next 3 code3)
   types4 = refl
 
 -- The last face uses the edges vw, vx and wx of the first three faces.

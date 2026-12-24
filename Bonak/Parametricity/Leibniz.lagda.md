@@ -11,6 +11,7 @@ open import Bonak.Lib.Equiv using
   (J; Path; _≃_; equiv; iso; isEquiv; equiv-proof; fiber; pathToEquiv;
    ua; ua-gluePt; ua-unglue)
 open import Bonak.Lib.Relations using (Rigid)
+open import Bonak.Parametricity.Universe using (Universe)
 import Bonak.Lib.Identity as Id
 
 LeibnizEq : (A : Set) → A → A → Set₁
@@ -212,119 +213,9 @@ UPA→ParamL : UPA → ParamL
 UPA→ParamL u = SplitLeibniz→ParamL (UPA→SplitLeibniz u)
 ```
 
-## Weakening
-
-Adding a family with specified inputs preserves rigidity of an earlier section. Apply the endpoint rule to the observed loop while [factoring the map](#factoring-a-map-with-cubical-paths) from the given family to the terminal family.
-
-```agda
-module Weaken {Γ : Set₁} (B S : Γ → Set) (b : (γ : Γ) → S γ → B γ)
-              (X : Γ → Set) (x : ∀ γ → X γ) where
-  old : (γ : Γ) (A : B γ → Set) (a : (s : S γ) → A (b γ s)) → X γ
-  old γ _ _ = x γ
-
-  weaken : SplitLeibniz → Rigid x → Rigid old
-  weaken L h p i j γ A a = proof γ A a i j
-    where
-    atUnit : (γ : Γ) → (λ j → p j γ (λ _ → ⊤) (λ _ → tt)) ≡ refl
-    atUnit γ k j = h (λ m δ → p m δ (λ _ → ⊤) (λ _ → tt)) k j γ
-    proof : (γ : Γ) (A : B γ → Set) (a : ∀ s → A (b γ s)) →
-            (λ j → p j γ A a) ≡ refl
-    proof γ A a = toOne ∙ sym (endpoints L observe) ∙ toZero ∙ atUnit γ
-      where
-      f : (y : B γ) → A y → ⊤
-      f y _ = tt
-      module V (y : B γ) = PathSpan (f y)
-      observe : Set → x γ ≡ x γ
-      observe T j = p j γ (λ y → V.C y T) (λ s → V.put (b γ s) T (a s))
-      toOne : (λ j → p j γ A a) ≡ observe ⊤
-      toOne i j = p j γ (λ y → ua (V.one y) i)
-        (λ s → ua-gluePt (V.one (b γ s)) i (a s))
-      toZero : observe ⊥ ≡ (λ j → p j γ (λ _ → ⊤) (λ _ → tt))
-      toZero i j = p j γ (λ y → ua (V.atZero y) i)
-        (λ s → ua-gluePt (V.atZero (b γ s)) i (V.put (b γ s) ⊥ (a s)))
-```
-
-## Selecting a cell
-
-For a row with boundary map `b`, the fibre of `b` over a boundary is the free choice of a filler. An assignment of fillers gives a map from this free family to the assigned one. We observe both the selected boundary and its filler so that projection always lands in a fixed small type.
-
-```agda
-module Choose {B S : Set} (b : S → B) (t : S) where
-  Input : (B → Set) → Set
-  Input A = (s : S) → A (b s)
-
-  Free : B → Set
-  Free = fiber b
-  generators : Input Free
-  generators s = s , refl
-
-  Cell : (B → Set) → Set
-  Cell A = Σ B A
-  Loop : Set₁
-  Loop = (A : B → Set) (a : Input A) → Path (Cell A) (b t , a t) (b t , a t)
-
-  module _ (L : SplitLeibniz) (k : Loop) (A : B → Set) (a : Input A) where
-    f : (y : B) → Free y → A y
-    f y (s , p) = subst A p (a s)
-    module V (y : B) = PathSpan (f y)
-    W : Set → B → Set
-    W T y = V.C y T
-    w : (T : Set) → Input (W T)
-    w T s = V.put (b s) T (generators s)
-    v : Input A
-    v s = f (b s) (generators s)
-
-    map : Cell Free → Cell A
-    map (y , r) = y , f y r
-
-    observe : Set → Path (Cell A) (b t , v t) (b t , v t)
-    observe T j = let y , z = k (W T) (w T) j in y , z .fst
-    fromOne : cong map (k Free generators) ≡ observe ⊤
-    fromOne i j =
-      let y , z = k (λ u → ua (V.one u) i)
-                    (λ s → ua-gluePt (V.one (b s)) i (generators s)) j
-      in y , ua-unglue (V.one y) i z .fst
-
-    fromZero : observe ⊥ ≡ k A v
-    fromZero i j =
-      let y , z = k (λ u → ua (V.atZero u) i)
-                    (λ s → ua-gluePt (V.atZero (b s)) i (w ⊥ s)) j
-      in y , ua-unglue (V.atZero y) i z
-
-    transfer : k Free generators ≡ refl → k A a ≡ refl
-    transfer c = subst (λ u → k A u ≡ refl) (funExtP λ s → transportRefl (a s))
-      (sym fromZero ∙ endpoints L observe ∙ sym fromOne ∙ cong (cong map) c)
-```
-
-## Rigidity of a selection
-
-The total space of the free family retracts onto the type of positions. A loop at a selected position therefore controls a loop at the selected boundary and filler together.
-
-```agda
-module Row {Γ : Set₁} (B S : Γ → Set) (b : (γ : Γ) → S γ → B γ)
-           (t : (γ : Γ) → S γ) where
-  module C (γ : Γ) = Choose (b γ) (t γ)
-  choose : (γ : Γ) (A : B γ → Set) (a : C.Input γ A) → C.Cell γ A
-  choose γ A a = b γ (t γ) , a (t γ)
-
-  projection : SplitLeibniz → Rigid t → Rigid choose
-  projection L ht p i j γ A a =
-    C.transfer γ L (λ X u l → p l γ X u) A a (λ r s → q γ r s) i j
-    where
-    loop : (x : Γ) → let u = choose x (C.Free x) (C.generators x) in u ≡ u
-    loop x m = p m x (C.Free x) (C.generators x)
-    q : (x : Γ) → loop x ≡ refl
-    q x = collapse ∙ finish
-      where
-      finish : (λ m → b x (loop x m .snd .fst) , loop x m .snd .fst , refl) ≡ refl
-      finish i m = let s = ht (λ j δ → loop δ j .snd .fst) i m x in b x s , s , refl
-      collapse : loop x ≡ (λ m → b x (loop x m .snd .fst) , loop x m .snd .fst , refl)
-      collapse i m = let y , s , e = loop x m in e (~ i) , s , λ j → e (~ i ∧ j)
-```
-
 ## Formal labels
 
-A name picks an argument of the variable type of labels. The names form a set, while the labels range over all small types.
+A name picks an argument of the variable type of labels. The names form a set, while the labels range over all types in a universe.
 
 ```agda
 record Names : Set₁ where
@@ -339,19 +230,150 @@ extra J = names (N J ⊎ ⊤) (isSet⊎ (disc J) isSet⊤)
 
 none : Names
 none = names ⊥ (isProp→isSet isProp⊥)
+```
 
-Arg : Names → Set → Set
-Arg J T = N J → T
+## Factoring inside a universe
 
-select : (H J : Names) → SplitLeibniz → (f : N J → N H) →
-  Rigid {A = (T : Set) → Arg H T → Arg J T} (λ T c j → c (f j))
-select H J L f p i j T c t =
-  M.transfer L k (λ _ → T) c centre i j .snd
-  where
-  module M = Choose (λ (_ : N H) → tt) (f t)
-  k : M.Loop
-  k A a r = tt , p r (A tt) a t
-  centre : k M.Free M.generators ≡ refl
-  centre r s = tt , disc H (f t) (f t)
-    (λ a → p a (M.Free tt) M.generators t .fst) refl r s , refl
+The rest of this page works over a [universe](/Bonak/Parametricity/Universe.lagda.md) `V`, and all families of fillers consist of codes of `V`. The intermediate types of the factorization belong to `V` as well, because the small type `T` occurs only as the index of a product. The endpoint rule therefore applies with `T` ranging over all small types, for any choice of `V`.
+
+```agda
+module Within (V : Universe) where
+  open Universe V
+
+  module CodeSpan {R A : Code} (f : El R → El A) where
+    open PathSpan f public
+    span : Set → Code
+    span T = C T , containsΣ (snd A) λ a → containsΠ λ _ →
+      containsΣ (snd R) λ r → contains≡ (snd A) (f r) a
+
+    onePath : R ≡ span ⊤
+    onePath = code≡ (ua one)
+
+    zeroPath : span ⊥ ≡ A
+    zeroPath = code≡ (ua atZero)
+```
+
+## Weakening
+
+Adding a family with specified inputs preserves rigidity of an earlier section. Apply the endpoint rule to the observed loop while [factoring the map](#factoring-inside-a-universe) from the given family to the terminal family.
+
+```agda
+  module Weaken {Γ : Set₁} (B S : Γ → Set) (b : (γ : Γ) → S γ → B γ)
+                (X : Γ → Set) (x : ∀ γ → X γ) where
+    old : (γ : Γ) (A : B γ → Code) (a : (s : S γ) → El (A (b γ s))) → X γ
+    old γ _ _ = x γ
+
+    weaken : SplitLeibniz → Rigid x → Rigid old
+    weaken L h p i j γ A a = proof γ A a i j
+      where
+      atUnit : (γ : Γ) → (λ j → p j γ (λ _ → `⊤) (λ _ → tt)) ≡ refl
+      atUnit γ k j = h (λ m δ → p m δ (λ _ → `⊤) (λ _ → tt)) k j γ
+      proof : (γ : Γ) (A : B γ → Code) (a : ∀ s → El (A (b γ s))) →
+              (λ j → p j γ A a) ≡ refl
+      proof γ A a = toOne ∙ sym (endpoints L observe) ∙ toZero ∙ atUnit γ
+        where
+        module W (y : B γ) = CodeSpan {A y} {`⊤} (λ _ → tt)
+        observe : Set → x γ ≡ x γ
+        observe T j = p j γ (λ y → W.span y T) (λ s → W.put (b γ s) T (a s))
+        toOne : (λ j → p j γ A a) ≡ observe ⊤
+        toOne i j = p j γ (λ y → W.onePath y i)
+          (λ s → ua-gluePt (W.one (b γ s)) i (a s))
+        toZero : observe ⊥ ≡ (λ j → p j γ (λ _ → `⊤) (λ _ → tt))
+        toZero i j = p j γ (λ y → W.zeroPath y i)
+          (λ s → ua-gluePt (W.atZero (b γ s)) i (W.put (b γ s) ⊥ (a s)))
+```
+
+## Selecting a cell
+
+For a row with boundary map `b`, the fibre of `b` over a boundary is the free choice of a filler. It belongs to `V` when the types of positions and boundaries do. An assignment of fillers gives a map from this free family to the assigned one. We observe both the selected boundary and its filler so that projection always lands in a fixed small type.
+
+```agda
+  module Choose (B S : Code) (b : El S → El B) (t : El S) where
+    Input : (El B → Code) → Set
+    Input A = (s : El S) → El (A (b s))
+
+    Free : El B → Code
+    Free y = fiber b y , containsΣ (snd S) λ s → contains≡ (snd B) (b s) y
+    generators : Input Free
+    generators s = s , refl
+
+    Cell : (El B → Code) → Set
+    Cell A = Σ (El B) (λ y → El (A y))
+    Loop : Set₁
+    Loop = (A : El B → Code) (a : Input A) → Path (Cell A) (b t , a t) (b t , a t)
+
+    module _ (L : SplitLeibniz) (k : Loop) (A : El B → Code) (a : Input A) where
+      f : (y : El B) → El (Free y) → El (A y)
+      f y (s , p) = subst (λ z → El (A z)) p (a s)
+      module W (y : El B) = CodeSpan {Free y} {A y} (f y)
+      w : (T : Set) → Input (λ y → W.span y T)
+      w T s = W.put (b s) T (generators s)
+      v : Input A
+      v s = f (b s) (generators s)
+
+      map : Cell Free → Cell A
+      map (y , r) = y , f y r
+
+      observe : Set → Path (Cell A) (b t , v t) (b t , v t)
+      observe T j = let y , z = k (λ y → W.span y T) (w T) j in y , z .fst
+      fromOne : cong map (k Free generators) ≡ observe ⊤
+      fromOne i j =
+        let y , z = k (λ u → W.onePath u i)
+                      (λ s → ua-gluePt (W.one (b s)) i (generators s)) j
+        in y , ua-unglue (W.one y) i z .fst
+
+      fromZero : observe ⊥ ≡ k A v
+      fromZero i j =
+        let y , z = k (λ u → W.zeroPath u i)
+                      (λ s → ua-gluePt (W.atZero (b s)) i (w ⊥ s)) j
+        in y , ua-unglue (W.atZero y) i z
+
+      transfer : k Free generators ≡ refl → k A a ≡ refl
+      transfer c = subst (λ u → k A u ≡ refl) (funExtP λ s → transportRefl (a s))
+        (sym fromZero ∙ endpoints L observe ∙ sym fromOne ∙ cong (cong map) c)
+```
+
+## Rigidity of a selection
+
+The total space of the free family retracts onto the type of positions. A loop at a selected position therefore controls a loop at the selected boundary and filler together.
+
+```agda
+  module Row {Γ : Set₁} (B S : Γ → Code) (b : (γ : Γ) → El (S γ) → El (B γ))
+             (t : (γ : Γ) → El (S γ)) where
+    module C (γ : Γ) = Choose (B γ) (S γ) (b γ) (t γ)
+    choose : (γ : Γ) (A : El (B γ) → Code) (a : C.Input γ A) → C.Cell γ A
+    choose γ A a = b γ (t γ) , a (t γ)
+
+    projection : SplitLeibniz → Rigid t → Rigid choose
+    projection L ht p i j γ A a =
+      C.transfer γ L (λ X u l → p l γ X u) A a (λ r s → q γ r s) i j
+      where
+      loop : (x : Γ) → let u = choose x (C.Free x) (C.generators x) in u ≡ u
+      loop x m = p m x (C.Free x) (C.generators x)
+      q : (x : Γ) → loop x ≡ refl
+      q x = collapse ∙ finish
+        where
+        finish : (λ m → b x (loop x m .snd .fst) , loop x m .snd .fst , refl) ≡ refl
+        finish i m = let s = ht (λ j δ → loop δ j .snd .fst) i m x in b x s , s , refl
+        collapse : loop x ≡ (λ m → b x (loop x m .snd .fst) , loop x m .snd .fst , refl)
+        collapse i m = let y , s , e = loop x m in e (~ i) , s , λ j → e (~ i ∧ j)
+```
+
+The first application selects a label by its name. The names form a set, so they have a code in `V`.
+
+```agda
+  Arg : Names → Code → Set
+  Arg J T = N J → El T
+
+  select : (H J : Names) → SplitLeibniz → (f : N J → N H) →
+    Rigid {A = (T : Code) → Arg H T → Arg J T} (λ T c j → c (f j))
+  select H J L f p i j T c t =
+    M.transfer L k (λ _ → T) c centre i j .snd
+    where
+    module M = Choose `⊤ (`Set (N H) (disc H)) (λ _ → tt) (f t)
+    k : M.Loop
+    k A a r = tt , p r (A tt) a t
+    centre : k M.Free M.generators ≡ refl
+    centre r s = tt , disc H (f t) (f t)
+      (λ a → p a (M.Free tt) M.generators t .fst) refl r s , refl
 ```

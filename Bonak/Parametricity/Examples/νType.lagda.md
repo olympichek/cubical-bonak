@@ -2,7 +2,7 @@
 
 [`νTypes.PreAt T n`](/Bonak/Parametricity/νType.lagda.md#the-coinductive-tower) records a prefix of length `n` with face labels in `T`. With one face label (`T = ⊤`), the first five prefixes describe the augmentation, vertices, edges, triangles and tetrahedra. Each step stores both a family of fillers and a stream of face identities.
 
-The first four expressions come from the [ν-set examples](/Bonak/Truncations/Examples/νSet.lagda.md#finite-prefixes) and the fifth from the [ν-groupoid example](/Bonak/Truncations/Examples/νGpd.lagda.md?plain=1#L49). We replace `HSet lzero` or `HGpd lzero` by `Set` and erase the carrier projections. We prove that the resulting expressions are equivalent to the corresponding prefixes under the [Leibniz principle](/Bonak/Parametricity/Leibniz.lagda.md).
+The first four expressions come from the [ν-set examples](/Bonak/Truncations/Examples/νSet.lagda.md#finite-prefixes) and the fifth from the [ν-groupoid example](/Bonak/Truncations/Examples/νGpd.lagda.md?plain=1#L49). We replace `HSet lzero` or `HGpd lzero` by `Set` and erase the carrier projections. In the tower itself each filler is a code, which for [all small types](/Bonak/Parametricity/Universe.lagda.md#all-small-types) pairs the type with the element of the unit type. We prove that the resulting expressions are equivalent to the corresponding prefixes under the [Leibniz principle](/Bonak/Parametricity/Leibniz.lagda.md).
 
 ```agda
 module Bonak.Parametricity.Examples.νType where
@@ -10,13 +10,12 @@ module Bonak.Parametricity.Examples.νType where
 open import Bonak.Lib.Prelude
 open import Bonak.Lib.Equiv using (_≃_; Iso; to; back; left; right; inverseIso;
   equiv; compEquiv; ua)
-open import Bonak.Parametricity.Universe using (TypeUniverse)
+open import Bonak.Parametricity.Universe using (module Universe; AllTypes)
 open import Bonak.Parametricity.Leibniz using (Leibniz)
 open import Bonak.Parametricity.νType using (module νTypes)
 import Bonak.Parametricity.Proofs.FaceIdentities as Faces
 import Bonak.Parametricity.SSTEquiv as Hist
-import Bonak.Parametricity.SST as Raw
-import Bonak.Parametricity.Proofs.HistorySquares as Squares
+open import Bonak.Lib.Identity using () renaming (refl to same)
 ```
 
 ## Normal forms
@@ -112,47 +111,53 @@ The [finite prefix comparison](/Bonak/Parametricity/Proofs/FaceIdentities.lagda.
 ```agda
 module Compare (l : Leibniz) where
   private
-    module S = Hist.Compare.S l
+    open Universe AllTypes using (Code)
+    module S = Hist.Compare.ForUniverse l AllTypes
+    module H = S.H
+    module Raw = H.Raw
 
-    compare : ∀ {X : Set₁} (n : ℕ) → Iso X (S.Row n) → νTypes.PreAt ⊤ (suc n) ≃ X
+    code : Set → Code
+    code A = A , tt
+
+    compare : ∀ {X : Set₁} (n : ℕ) → Iso X (H.Row n) → νTypes.PreAt ⊤ (suc n) ≃ X
     compare n e = compEquiv
-      (Faces.Proof.Compare.PreAt≃Computed l ⊤ TypeUniverse (suc n))
+      (Faces.Proof.Compare.PreAt≃Computed l AllTypes (⊤ , tt) (suc n))
       (compEquiv (S.translate n , S.prefix n) (equiv (inverseIso e)))
 ```
 
 ## Removing the unit arguments
 
-A triangle boundary in a history row consists of a colour `c`, vertices `u`, `v`, `w` and edges `uv`, `uw`, `vw`. The maps below insert or evaluate the functions on the single face label. The inverse laws hold by the η-rules for unit, functions and dependent pairs.
+A triangle boundary in a history row consists of a colour `c`, vertices `u`, `v`, `w` and edges `uv`, `uw`, `vw`. The maps below insert or evaluate the functions on the single face label. They also convert between a small type and its code with `code` and `fst`. The inverse laws hold by the η-rules for unit, functions and dependent pairs.
 
 ```agda
-    row1 : Iso SemiSimplicial1′ (S.Row 0)
-    to row1 D = D .snd tt
-    back row1 C = tt* , λ _ → C
+    row1 : Iso SemiSimplicial1′ (H.Row 0)
+    to row1 D = code (D .snd tt)
+    back row1 C = tt* , λ _ → fst C
     left row1 _ = refl
     right row1 _ = refl
 
-    row2 : Iso SemiSimplicial2′ (S.Row 1)
-    to row2 (D , V) = to row1 D , λ c → V (tt , λ _ → c)
-    back row2 (C , V) = back row1 C , λ z → V (z .snd tt)
+    row2 : Iso SemiSimplicial2′ (H.Row 1)
+    to row2 (D , V) = to row1 D , λ c → code (V (tt , λ _ → c))
+    back row2 (C , V) = back row1 C , λ z → fst (V (z .snd tt))
     left row2 _ = refl
     right row2 _ = refl
 
-    row3 : Iso SemiSimplicial3′ (S.Row 2)
+    row3 : Iso SemiSimplicial3′ (H.Row 2)
     to row3 (D , E) = to row2 D ,
-      λ { ((c , u) , v) → E ((tt , (λ _ → (λ _ → c) , u)) , (λ _ → v)) }
+      λ { ((c , u) , v) → code (E ((tt , (λ _ → (λ _ → c) , u)) , (λ _ → v))) }
     back row3 (D , E) = back row2 D ,
-      λ { ((_ , a) , b) → E ((a tt .fst tt , a tt .snd) , b tt) }
+      λ { ((_ , a) , b) → fst (E ((a tt .fst tt , a tt .snd) , b tt)) }
     left row3 _ = refl
     right row3 _ = refl
 
-    row4 : Iso SemiSimplicial4′ (S.Row 3)
+    row4 : Iso SemiSimplicial4′ (H.Row 3)
     to row4 (D , F) = to row3 D , λ { ((((c , u) , (v , uv)) , (w , uw)) , vw) →
-      F (((tt , (λ _ → (λ _ → (λ _ → c) , u) , (λ _ → v) , uv)) ,
-         (λ _ → (λ _ → w) , uw)) , (λ _ → vw)) }
+      code (F (((tt , (λ _ → (λ _ → (λ _ → c) , u) , (λ _ → v) , uv)) ,
+         (λ _ → (λ _ → w) , uw)) , (λ _ → vw))) }
     back row4 (D , F) = back row3 D , λ { (((_ , a) , b) , t) →
       let (x , y , uv) = a tt
           (z , uw) = b tt
-      in F ((((x tt .fst tt , x tt .snd) , (y tt , uv)) , (z tt , uw)) , t tt) }
+      in fst (F ((((x tt .fst tt , x tt .snd) , (y tt , uv)) , (z tt , uw)) , t tt)) }
     left row4 _ = refl
     right row4 _ = refl
 ```
@@ -162,17 +167,15 @@ A triangle boundary in a history row consists of a colour `c`, vertices `u`, `v`
 At length five the naturality square at rank one enters the type of the boundary. Both routes around that square compute to the same map, so reflexivity gives a square. By [contractibility of history squares](/Bonak/Parametricity/Proofs/HistorySquares.lagda.md#contractibility-after-every-finite-history), the canonical square equals this reflexive one. This lets us compute the index of the last face using its three edges directly.
 
 ```agda
-    module H = S.H
-
     strict : Raw.NaturalitySquare (H.d 1)
-    strict _ _ _ _ _ _ _ = Raw.refl
+    strict _ _ _ _ _ _ _ = same
 
     Fifth : Raw.NaturalitySquare (H.d 1) → Set₁
-    Fifth s = Σ[ D ∈ S.Row 3 ]
-      (Raw.NextBoundary (Raw.next (H.d 1) s) (S.erase 3 D) → Set)
+    Fifth s = Σ[ D ∈ H.Row 3 ] (Raw.NextBoundary (Raw.next (H.d 1) s) D → Code)
 
-    adjust : S.Row 4 ≡ Fifth strict
-    adjust = cong Fifth (snd (Squares.Induction.contraction S.C.ep (snd (H.row 1))) strict)
+    adjust : H.Row 4 ≡ Fifth strict
+    adjust = cong Fifth
+      (snd (H.Squares.Induction.contraction S.C.ep (snd (H.row 1))) strict)
 
     row5Strict : Iso SemiSimplicial5′ (Fifth strict)
     to row5Strict (D , G) = to row4 D ,
@@ -182,7 +185,7 @@ At length five the naturality square at rank one enters the type of the boundary
                       (λ _ → (λ _ → w) , uw) , (λ _ → vw) , uvw
             b = λ _ → (λ _ → (λ _ → x) , ux) , (λ _ → vx) , uvx
             d = λ _ → (λ _ → wx) , uwx
-        in G ((((tt , a) , b) , d) , λ _ → vwx) }
+        in code (G ((((tt , a) , b) , d) , λ _ → vwx)) }
     back row5Strict (D , G) = back row4 D ,
       λ { ((((_ , a) , b) , d) , t) →
         let (edge , uw , vw , uvw) = a tt
@@ -192,13 +195,13 @@ At length five the naturality square at rank one enters the type of the boundary
             (wx , uwx) = d tt
             (vertex , v , uv) = edge tt
             (c , u) = vertex tt
-        in G ((((((c tt , u) , (v tt , uv)) ,
+        in fst (G ((((((c tt , u) , (v tt , uv)) ,
                   ((w tt , edge-uw) , (vw tt , uvw))) ,
-                 ((x tt , edge-ux) , (vx tt , uvx))) , (wx tt , uwx)) , t tt) }
+                 ((x tt , edge-ux) , (vx tt , uvx))) , (wx tt , uwx)) , t tt)) }
     left row5Strict _ = refl
     right row5Strict _ = refl
 
-    row5 : Iso SemiSimplicial5′ (S.Row 4)
+    row5 : Iso SemiSimplicial5′ (H.Row 4)
     row5 = subst (Iso SemiSimplicial5′) (sym adjust) row5Strict
 ```
 

@@ -1,106 +1,92 @@
-# Universes closed under dependent sums
+# Universes of small types
 
-A code represents a small type by a path from its decoding. This presentation keeps formation proofs separate from computation on the underlying types.
+The [ν-types](/Bonak/Parametricity/νType.lagda.md) and the [histories](/Bonak/Parametricity/SST.lagda.md) are defined over a universe that says which small types may occur as fillers. This page defines such universes and gives two instances. One contains all small types and the other contains the types of a given truncation height.
 
 ```agda
 module Bonak.Parametricity.Universe where
 
 open import Bonak.Lib.Prelude
-open import Bonak.Lib.Truncation using (isTruncated; isNType; isNTypeΣ; isNTypeΠ; isNType⊤)
-open import Bonak.Lib.Equiv using (iso; via)
+open import Bonak.Lib.Truncation using (isProp; isProp→PathP; isSet; isSet⊤;
+  isNType; isPropIsNType; isNType⊤; isNTypeΣ; isNTypeΠ; isNTypeSuc; isSet→isNType)
 ```
 
-Closure under dependent sums is independent of the face labels, so it is a field of the universe.
+## Closure properties
+
+A universe is a predicate `Contains` on small types. A *code* is a small type together with a proof of the predicate, and `El` forgets the proof. The operations on codes therefore compute to the corresponding operations on types.
+
+Frames, layers and paintings are built with the unit type, dependent sums and dependent products. A universe is closed under products indexed by any small type, whether or not it contains the index type. Closure under paths and the presence of all sets are used only in proofs, where the filler families under test are built from fibres and from sets of names.
 
 ```agda
-record Universe : Set₂ where
+record Universe : Set₁ where
   field
-    Code : Set₁
-    El : Code → Set
+    Contains : Set → Set
+    isPropContains : (A : Set) → isProp (Contains A)
+    contains⊤ : Contains ⊤
+    containsΣ : {A : Set} {B : A → Set} →
+      Contains A → ((x : A) → Contains (B x)) → Contains (Σ A B)
+    containsΠ : {T : Set} {B : T → Set} →
+      ((t : T) → Contains (B t)) → Contains ((t : T) → B t)
+    contains≡ : {A : Set} → Contains A → (x y : A) → Contains (x ≡ y)
+    containsSet : {A : Set} → isSet A → Contains A
 
-  Contains : Set → Set₁
-  Contains X = Σ[ c ∈ Code ] (El c ≡ X)
+  Code : Set₁
+  Code = Σ Set Contains
 
-  field
-    sum : {A : Set} {B : A → Set} →
-          Contains A → ((x : A) → Contains (B x)) → Contains (Σ A B)
-open Universe public
+  El : Code → Set
+  El = fst
+
+  `⊤ : Code
+  `⊤ = ⊤ , contains⊤
+
+  `Σ : (a : Code) → (El a → Code) → Code
+  `Σ a b = Σ (El a) (λ x → El (b x)) , containsΣ (snd a) (λ x → snd (b x))
+
+  `Π : (T : Set) → (T → Code) → Code
+  `Π T b = ((t : T) → El (b t)) , containsΠ (λ t → snd (b t))
+
+  `Set : (A : Set) → isSet A → Code
+  `Set A h = A , containsSet h
 ```
 
-The closure properties of boundaries depend on the type `T` of face labels. The empty frame is terminal. A layer takes a dependent product over `T`, even when `T` itself has no code in the universe.
+Since `Contains` is a proposition, a path between the underlying types lifts to a path between codes.
 
 ```agda
-record BoundaryClosure (T : Set) (V : Universe) : Set₁ where
-  field
-    unit : Contains V ⊤
-    product : {B : T → Set} →
-              ((t : T) → Contains V (B t)) → Contains V ((t : T) → B t)
-open BoundaryClosure public
-
-TypeUniverse : Universe
-Code TypeUniverse = Set
-El TypeUniverse A = A
-sum TypeUniverse {A} {B} _ _ = Σ A B , refl
-
-TypeUniverse-closed : (T : Set) → BoundaryClosure T TypeUniverse
-unit (TypeUniverse-closed T) = ⊤ , refl
-product (TypeUniverse-closed T) {B} _ = ((t : T) → B t) , refl
+  code≡ : {a b : Code} → El a ≡ El b → a ≡ b
+  code≡ {a} {b} p i =
+    p i , isProp→PathP (λ j → isPropContains (p j)) (snd a) (snd b) i
 ```
 
-## Truncation heights
+## All small types
 
-A code in `HType n` pairs a small type with a proof of `isTruncated n`. Equivalently, `NType n` pairs the type with a proof of `isNType n`. All three of `HType n`, `NType n` and `HTypeUniverse n` count from propositions at zero, with sets at one and groupoids at two.
+A code of `AllTypes` is a small type paired with the element of the unit type.
 
 ```agda
+AllTypes : Universe
+AllTypes = record
+  { Contains = λ _ → ⊤
+  ; isPropContains = λ _ _ _ → refl
+  ; contains⊤ = tt
+  ; containsΣ = λ _ _ → tt
+  ; containsΠ = λ _ → tt
+  ; contains≡ = λ _ _ _ → tt
+  ; containsSet = λ _ → tt }
+```
+
+## Types of a given height
+
+The universe `HTypes h` contains the types of truncation height $h$. Height zero means sets and height one means groupoids. The predicate `isNType` counts from propositions at zero, so the proof is at index $h + 1$.
+
+```agda
+HTypes : ℕ → Universe
+HTypes h = record
+  { Contains = isNType (suc h)
+  ; isPropContains = λ _ → isPropIsNType (suc h)
+  ; contains⊤ = isNType⊤ (suc h)
+  ; containsΣ = λ {_} {B} a b → isNTypeΣ {B = B} (suc h) a b
+  ; containsΠ = λ {_} {B} b → isNTypeΠ {B = B} (suc h) b
+  ; contains≡ = λ a x y → isNTypeSuc h (a x y)
+  ; containsSet = isSet→isNType h }
+
 HType : ℕ → Set₁
-HType n = Σ[ A ∈ Set ] isTruncated n A
-
-NType : ℕ → Set₁
-NType = HType
-
-module _ (n : ℕ) where
-  private
-    Member : Set → Set₁
-    Member A = Σ[ c ∈ NType n ] (fst c ≡ A)
-
-    witness : {A : Set} → Member A → isNType n A
-    witness (c , p) = subst (isNType n) p (snd c)
-
-  HTypeUniverse : Universe
-  Code HTypeUniverse = HType n
-  El HTypeUniverse = fst
-  sum HTypeUniverse {A} {B} a b =
-    (Σ A B , isNTypeΣ {B = B} n (witness a) (λ x → witness (b x))) , refl
-
-  HTypeUniverse-closed : (T : Set) → BoundaryClosure T HTypeUniverse
-  unit (HTypeUniverse-closed T) = (⊤ , isNType⊤ n) , refl
-  product (HTypeUniverse-closed T) {B} b =
-    (((t : T) → B t) , isNTypeΠ {B = B} n (λ t → witness (b t))) , refl
-```
-
-## One or two labels
-
-A product over one label is equivalent to its entry. Two labels give a pair, so the sum operation with a constant fibre suffices.
-
-```agda
-unary : (V : Universe) → Contains V ⊤ → BoundaryClosure ⊤ V
-unit (unary V u) = u
-product (unary V u) {B} b = subst (Contains V)
-  (via (iso (λ x _ → x) (λ f → f tt) (λ _ → refl) (λ _ → refl))) (b tt)
-
-binary : (V : Universe) → Contains V ⊤ → BoundaryClosure Bool V
-unit (binary V u) = u
-product (binary V u) {B} b =
-  subst (Contains V) (via (iso tabulate entries (λ _ → refl) section))
-    (sum V {B = λ _ → B true} (b false) (λ _ → b true))
-  where
-  tabulate : B false × B true → (t : Bool) → B t
-  tabulate x false = fst x
-  tabulate x true = snd x
-
-  entries : ((t : Bool) → B t) → B false × B true
-  entries f = f false , f true
-
-  section : (f : (t : Bool) → B t) → tabulate (entries f) ≡ f
-  section f = funExtP λ { false → refl ; true → refl }
+HType h = Universe.Code (HTypes h)
 ```

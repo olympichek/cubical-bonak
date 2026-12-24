@@ -5,22 +5,16 @@ open import Bonak.Parametricity.νType
 open import Bonak.Lib.Prelude
 open import Bonak.Lib.LeProp
 open import Bonak.Lib.Prefix using (snoc)
-open import Bonak.Lib.Truncation using (isNType; isProp; isSet; isGroupoid)
+open import Bonak.Lib.Truncation using (isNType; isSet; isGroupoid)
 
-level : ∀ n → NType n ≡ Σ Set (isNType n)
-level n = refl
+height : ∀ h → HType h ≡ Σ Set (isNType (suc h))
+height h = refl
 
-universe-level : ∀ n → Code (HTypeUniverse n) ≡ NType n
-universe-level n = refl
+setsAtZero : HType 0 ≡ Σ Set isSet
+setsAtZero = refl
 
-props : NType 0 ≡ Σ Set isProp
-props = refl
-
-setsAtOne : NType 1 ≡ Σ Set isSet
-setsAtOne = refl
-
-groupoidsAtTwo : NType 2 ≡ Σ Set isGroupoid
-groupoidsAtTwo = refl
+groupoidsAtOne : HType 1 ≡ Σ Set isGroupoid
+groupoidsAtOne = refl
 
 -- The tower observations and their reductions require no Leibniz argument.
 module _ (T : Set) where
@@ -29,28 +23,29 @@ module _ (T : Set) where
   start x = x
 
   first : νTypes T → Set
-  first x = A.this x tt
+  first x = A.this x tt .fst
 
   second : (x : νTypes T) → (T → first x) → Set
-  second x a = A.this (A.next x) (tt , a)
+  second x a = A.this (A.next x) (tt , a) .fst
 
-  module _ (h : ℕ) where
-    module B = νhTypes T h
+module _ (h : ℕ) (T : HType h) where
+  module B = νhTypes h T
 
-    start-n : νhTypes T h → νhType→ T h 0 tt*
-    start-n x = x
+  start-n : νhTypes h T → νhType→ h T 0 tt*
+  start-n x = x
 
-    first-n : νhTypes T h → NType (suc h)
-    first-n x = B.this x tt
+  first-n : νhTypes h T → HType h
+  first-n x = B.this x tt
 
-    second-n : (x : νhTypes T h) → (T → first-n x .fst) → NType (suc h)
-    second-n x a = B.this (B.next x) (tt , a)
+  second-n : (x : νhTypes h T) → (T .fst → first-n x .fst) → HType h
+  second-n x a = B.this (B.next x) (tt , a)
 
-    bound : ∀ n (d : B.PreAt n) → Contains (HTypeUniverse (suc h)) (B.fullframe n d)
-    bound = B.fullframe-in
+  bound : ∀ n (d : B.PreAt n) → isNType (suc h) (B.fullframe n d .fst)
+  bound n d = B.fullframe n d .snd
 
-module _ (T : Set) (V : Universe) where
-  open Tower T V
+module _ (V : Universe) (T : Universe.Code V) where
+  open Universe V
+  open Over.Tower V T
 
   module _ (n : ℕ) (d : PreAt n) (x : ν→ n d) where
     continuation : ν→ (suc n) (d , this x , coh x)
@@ -66,40 +61,33 @@ module _ (T : Set) (V : Universe) where
   current-step n d E t = refl
 
 -- Reductions of the operations with variable length, indices and stores.
-module _ {T : Set} {n : ℕ} {S : Store n} (p k : ℕ) where
+module _ (V : Universe) (open Universe V) (open Over V)
+  {T : Code} {n : ℕ} {S : Store n} (p k : ℕ) where
   frame-step : (s : Choices S) (D : Pre T S) →
     frame (suc p) k (past s (suc p)) D ≡
-    Σ (frame p (suc k) (past s p) D) (layer p k (past s p) D)
+    `Σ (frame p (suc k) (past s p) D) (layer p k (past s p) D)
   frame-step s D = refl
 
   painting-step : (s : Choices S) (D : Pre T S) (E : Fil s D)
-    (d : frame p (suc k) (past s p) D) →
+    (d : El (frame p (suc k) (past s p) D)) →
     painting p (suc k) s D E d ≡
-    Σ (layer p k (past s p) D d) (λ l → painting (suc p) k s D E (d , l))
+    `Σ (layer p k (past s p) D d) (λ l → painting (suc p) k s D E (d , l))
   painting-step s D E d = refl
 
   module _ {s : Choices S} (t : Choices (S , s)) (D : Pre T (S , s)) (E : Fil t D) where
-    zero-face : (ε : T) (d : frame p (suc k) (past t p) D)
-      (l : layer p k (past t p) D d) (e : painting (suc p) k t D E (d , l)) →
+    zero-face : (ε : El T) (d : El (frame p (suc k) (past t p) D))
+      (l : El (layer p k (past t p) D d)) (e : El (painting (suc p) k t D E (d , l))) →
       restr-painting p k t D E 0 tt ε d (l , e) ≡ l ε
     zero-face ε d l e = refl
 
     module _ (u : Choices ((S , s) , t)) where
-      first-coherence : ∀ q .(h : q ≤ k) r .(g : r ≤ q) (ε ω : T)
-        (d : frame p (k +2) (past u p) (snoc D E)) →
+      first-coherence : ∀ q .(h : q ≤ k) r .(g : r ≤ q) (ε ω : El T)
+        (d : El (frame p (k +2) (past u p) (snoc D E))) →
         restr-frame p k (past t p) D q h ε
           (restr-frame p (suc k) (past u p) (snoc D E) r (g ↕ ↑ h) ω d)
         ≡ restr-frame p k (past t p) D r (g ↕ h) ω
             (restr-frame p (suc k) (past u p) (snoc D E) (suc q) h ε d)
       first-coherence q h r g ε ω = coh-frame u p k q h r g T (snoc D E) ε ω
-
--- One or two labels require only unit and dependent sums in V.
-module _ (V : Universe) (u : Contains V ⊤) where
-  one-label : ∀ n d → Contains V (Tower.fullframe ⊤ V n d)
-  one-label = Tower.Formation.fullframe-in ⊤ V (unary V u)
-
-  two-labels : ∀ n d → Contains V (Tower.fullframe Bool V n d)
-  two-labels = Tower.Formation.fullframe-in Bool V (binary V u)
 
 open import Bonak.Lib.Equiv using (_≃_; ua)
 open import Bonak.Parametricity.Leibniz using
@@ -121,21 +109,18 @@ module _ (l : Leibniz) where
   history : νTypes ⊤ ≡ History.SST
   history = SE.Compare.νTypes≡SST l
 
-  generic : (V : Universe) → Tower.νTypes ⊤ V ≃ History.History.Limit (SE.classifierOf V)
+  generic : (V : Universe) →
+    Over.Tower.νTypes V (Universe.`⊤ V) ≃ History.Histories.Limit V
   generic = SE.Compare.ForUniverse.comparisonEquiv l
 
-  bounded : ∀ h → νhTypes ⊤ h ≡ History.SST≤ h
+  bounded : ∀ h → νhTypes h (Universe.`⊤ (HTypes h)) ≡ History.SST≤ h
   bounded = SE.Compare.νhTypes≡SST≤ l
 
   bounded-ua : ∀ h → bounded h ≡ ua (SE.Compare.νhTypes≃SST≤ l h)
   bounded-ua h = refl
 
-  module _ (T : Set) where
-    module S = Bonak.Truncations.νSet T
-    module G = Bonak.Truncations.νGpd T
+  sets : (T : HType 0) → νhTypes 0 T ≡ Bonak.Truncations.νSet.νSets (T .fst)
+  sets = Tr.Compare.νhTypes₀≡νSets l
 
-    sets : νhTypes T 0 ≡ S.νSets
-    sets = Tr.Compare.νhTypes₀≡νSets l T
-
-    groupoids : νhTypes T 1 ≡ G.νGpds
-    groupoids = Tr.Compare.νhTypes₁≡νGpds l T
+  groupoids : (T : HType 1) → νhTypes 1 T ≡ Bonak.Truncations.νGpd.νGpds (T .fst)
+  groupoids = Tr.Compare.νhTypes₁≡νGpds l

@@ -1,6 +1,6 @@
 # Parametricity in Cubical Bonak
 
-This directory contains two constructions of augmented semi-simplicial types, both with and without a truncation bound on the fillers. The definitions require no parametricity assumption. The comparison theorems assume the Leibniz principle.
+This directory contains two constructions of augmented semi-simplicial types. Both are defined over a [universe](/Bonak/Parametricity/Universe.lagda.md) of small types, closed under unit, dependent sums, dependent products and paths and containing all sets. The universe of all small types gives unrestricted fillers, and the universe of types of height `h` gives truncated ones. The definitions require no parametricity assumption. The comparison theorems assume the Leibniz principle.
 
 ## Semi-simplicial types as histories
 
@@ -8,7 +8,7 @@ This directory contains two constructions of augmented semi-simplicial types, bo
 
 Each extension also records a [naturality square](/Bonak/Parametricity/SST.lagda.md#prefixes-and-boundaries) witnessing that applying a map commutes with forgetting the added labels. The operation `truncate` removes the last step of a finite history. An element of `SST` gives a history at every rank and a proof at each rank that `truncate` recovers the preceding history.
 
-In `SST`, the colour type and fillers can be any small types, including untruncated types. In [`SST≤ h`](/Bonak/Parametricity/SST.lagda.md#truncation-level), they are truncated at height `h`. Height zero gives sets and height one gives groupoids. In both cases the history extends through all dimensions.
+In `SST`, the colour type and fillers can be any small types, including untruncated types. In [`SST≤ h`](/Bonak/Parametricity/SST.lagda.md#unrestricted-and-truncated-histories), they are truncated at height `h`. Height zero gives sets and height one gives groupoids. In both cases the history extends through all dimensions. The naturality squares quantify over prefixes in the same universe as the fillers.
 
 ## ν-types as coinductive towers
 
@@ -16,9 +16,9 @@ In `SST`, the colour type and fillers can be any small types, including untrunca
 
 The original towers store only filler families and use truncation to compute the required coherences. The general ν-type tower defines its operations by the same mutual recursion and stores the face identities explicitly. At each step, `this` gives the filler family over complete frames, `coh` supplies the face identities needed to compute restrictions, and `next` continues the tower over the extended prefix.
 
-The type `T` of face labels determines the shapes. One label (`⊤`) gives augmented semi-simplicial types and two labels (`Bool`) give semi-cubical types. The same tower is parameterized by a [universe of fillers](/Bonak/Parametricity/Universe.lagda.md). The instance `νTypes T` imposes no truncation bound, while `νhTypes T h` uses the same height convention as `SST≤ h`.
+The type `T` of face labels determines the shapes. One label (`⊤`) gives augmented semi-simplicial types and two labels (`Bool`) give semi-cubical types. The labels are taken from the same universe as the fillers. The instance `νTypes T` takes any small type `T` and imposes no truncation bound. The instance `νhTypes h T` uses the same height convention as `SST≤ h` and requires `T` to have height `h`, so the labels form a set at height zero.
 
-The [boundary formation proof](/Bonak/Parametricity/νType.lagda.md#closure-of-the-boundaries) uses closure under dependent sums, unit and products indexed by the face labels. For one or two labels, unit and dependent sums suffice.
+Frames, layers and paintings are built from unit, dependent sums and dependent products of the universe, so all [boundaries belong to it](/Bonak/Parametricity/νType.lagda.md#definitions) by construction. Closure under paths and the presence of all sets are used in the comparison proofs.
 
 ## Role of parametricity
 
@@ -34,13 +34,13 @@ The [finite prefix comparisons](/Bonak/Parametricity/Examples/νType.lagda.md#eq
 
 With one face label, a history of rank `n` corresponds to a ν-type prefix of length `suc n`, since rank zero already contains the colours. The [finite comparisons](/Bonak/Parametricity/SSTEquiv.lagda.md#the-comparison-square) commute with forgetting the last step and therefore induce equivalences on the inverse limits.
 
-- [`νTypes ⊤ ≡ SST`](/Bonak/Parametricity/SSTEquiv.lagda.md?plain=1#L895) — The two constructions agree without any truncation bound.
-- [`νhTypes ⊤ h ≡ SST≤ h`](/Bonak/Parametricity/SSTEquiv.lagda.md?plain=1#L904) — They also agree at every truncation height `h`.
+- [`νTypes ⊤ ≡ SST`](/Bonak/Parametricity/SSTEquiv.lagda.md?plain=1#L819) — The two constructions agree without any truncation bound.
+- [`νhTypes h ⊤ ≡ SST≤ h`](/Bonak/Parametricity/SSTEquiv.lagda.md?plain=1#L831) — They also agree at every truncation height `h`.
 
-For any type of face labels `T`, [matching the successive filler families](/Bonak/Parametricity/νTypeTruncations.lagda.md#matching-observations) gives the comparisons at heights zero and one.
+For a type of face labels `T`, [matching the successive filler families](/Bonak/Parametricity/νTypeTruncations.lagda.md#matching-observations) gives the comparisons at heights zero and one.
 
-- [`νhTypes T 0 ≡ S.νSets`](/Bonak/Parametricity/νTypeTruncations.lagda.md?plain=1#L512) — Set-valued fillers recover the [ν-set tower](/Bonak/Truncations/νSet.lagda.md).
-- [`νhTypes T 1 ≡ G.νGpds`](/Bonak/Parametricity/νTypeTruncations.lagda.md?plain=1#L515) — Groupoid-valued fillers recover the [ν-groupoid tower](/Bonak/Truncations/νGpd.lagda.md).
+- [`νhTypes 0 T ≡ νSets T`](/Bonak/Parametricity/νTypeTruncations.lagda.md?plain=1#L515) — For a set `T`, set-valued fillers recover the [ν-set tower](/Bonak/Truncations/νSet.lagda.md).
+- [`νhTypes 1 T ≡ νGpds T`](/Bonak/Parametricity/νTypeTruncations.lagda.md?plain=1#L518) — For a groupoid `T`, groupoid-valued fillers recover the [ν-groupoid tower](/Bonak/Truncations/νGpd.lagda.md).
 
 ## Agda features
 

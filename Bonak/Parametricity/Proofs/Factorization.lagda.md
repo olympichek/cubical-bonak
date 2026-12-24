@@ -3,16 +3,20 @@
 A map factors through its source and through its target. The [endpoint rule](/Bonak/Parametricity/Leibniz.lagda.md#inductive-identities) implies that an observation in a fixed small loop space agrees on these two factorizations.
 
 ```agda
-module Bonak.Parametricity.Proofs.Factorization where
+open import Bonak.Parametricity.Universe using (Universe)
+
+module Bonak.Parametricity.Proofs.Factorization (V : Universe) where
 ```
 
 ## Factoring a family of maps with inductive identities
 
-For a family of maps indexed by `I`, record the intermediate family and the equation for the composite. The two endpoint factorizations use the identity map on the source and on the target respectively.
+For a family of maps indexed by `I`, record the intermediate family and the equation for the composite. The two endpoint factorizations use the identity map on the source and on the target respectively. All three families consist of codes of the universe `V`.
 
 ```agda
+open Universe V
 open import Bonak.Lib.Identity
-open import Bonak.Parametricity.Leibniz using (Endpoint)
+open import Bonak.Parametricity.Leibniz using (Endpoint; module Within)
+open Within V using (module CodeSpan)
 open import Bonak.Lib.Prelude using () renaming (⊥ to 𝟘)
 open import Agda.Builtin.Unit renaming (⊤ to 𝟙; tt to ⋆)
 open import Agda.Builtin.Cubical.Equiv using (equiv-proof)
@@ -21,78 +25,60 @@ import Bonak.Lib.Prelude as C
 open import Bonak.Lib.Truncation using (isSet)
 
 private
-  incoming : Set → Set₁
-  incoming Y = Σ Set λ X → X → Y
+  Πmap : {I : Set} → (I → Code) → (I → Code) → Set
+  Πmap {I} A B = (i : I) → El (A i) → El (B i)
+```
 
-  incomingPath : {X Y : Set} (e : L.Iso X Y) →
-                 _≡_ {A = incoming Y} (X , L.to e) (Y , λ b → b)
-  incomingPath e = identity (λ i → L.via e i , L.ua-unglue (L.equiv e) i)
+The [intermediate type of a map](/Bonak/Parametricity/Leibniz.lagda.md#factoring-inside-a-universe) depends on a small type `J`. At the empty type it is the target and at the unit type it is the source.
 
-  Πmap : {I : Set} → (I → Set) → (I → Set) → Set
-  Πmap {I} A B = (i : I) → A i → B i
-
-module Vertical {I : Set} (A B : I → Set) (h : Πmap A B) where
-  V : Set₁
-  V = Σ (I → Set) λ T → Σ (Πmap A T) λ u → Σ (Πmap T B) λ v →
+```agda
+module Vertical {I : Set} (A B : I → Code) (h : Πmap A B) where
+  Middle : Set₁
+  Middle = Σ (I → Code) λ T → Σ (Πmap A T) λ u → Σ (Πmap T B) λ v →
     (λ i a → v i (u i a)) ≡ h
 
-  start end : V
+  start end : Middle
   start = A , (λ _ a → a) , h , refl
   end = B , h , (λ _ b → b) , refl
 
-  T : Set → I → Set
-  T J i = Σ (B i) λ b → J → Σ (A i) λ a → h i a ≡ b
+  module W (i : I) = CodeSpan {A i} {B i} (h i)
+  T : Set → I → Code
+  T J i = W.span i J
   inc : ∀ J → Πmap A (T J)
-  inc J i a = h i a , λ _ → a , refl
+  inc J i = W.put i J
   dec : ∀ J → Πmap (T J) B
   dec J _ = fst
-  interpolate : Set → V
+  interpolate : Set → Middle
   interpolate J = T J , inc J , dec J , refl
 
-  fromEnd : {T : I → Set} {v : Πmap T B} →
-    (_≡_ {A = (i : I) → incoming (B i)} (λ i → T i , v i) (λ i → B i , λ b → b)) →
-    (u : Πmap A T) (p : (λ i a → v i (u i a)) ≡ h) → (T , u , v , p) ≡ end
-  fromEnd {T} {v} q = helper (λ i → T i , v i) q
+  incoming outgoing : I → Set₁
+  incoming i = Σ Code λ X → El X → El (B i)
+  outgoing i = Σ Code λ X → El (A i) → El X
+
+  endPath : interpolate 𝟘 ≡ end
+  endPath = via (λ i → T 𝟘 i , dec 𝟘 i)
+    (ext λ i → identity (λ j → W.zeroPath i j , L.ua-unglue (W.atZero i) j)) (inc 𝟘) refl
     where
-    helper : (t : (i : I) → incoming (B i)) →
+    via : (t : (i : I) → incoming i) →
       t ≡ (λ i → B i , λ b → b) →
       (u : Πmap A (λ i → fst (t i))) →
       (p : (λ i a → snd (t i) (u i a)) ≡ h) →
       ((λ i → fst (t i)) , u , (λ i → snd (t i)) , p) ≡ end
-    helper ._ refl ._ refl = refl
-
-  endPath : interpolate 𝟘 ≡ end
-  endPath = fromEnd {T = T 𝟘} {v = dec 𝟘} (ext λ i → incomingPath (ev i)) (inc 𝟘) refl
-    where
-    ev : (i : I) → L.Iso (T 𝟘 i) (B i)
-    ev i = L.iso fst (λ b → b , λ ())
-      (λ { (b , f) → line (ap (λ g → b , g) (ext λ ())) }) (λ _ → C.refl)
-
-  outgoing : (C : Set) → Set₁
-  outgoing C = Σ Set (λ D → C → D)
-
-  outUA : {X Y : Set} (e : L.Iso X Y) →
-          _≡_ {A = outgoing X} (Y , L.to e) (X , λ v → v)
-  outUA e = identity (λ i → L.via e (C.~ i) , L.ua-gluePt (L.equiv e) (C.~ i))
-
-  incEq : (i : I) → L.Iso (A i) (T 𝟙 i)
-  incEq i = L.iso (inc 𝟙 i) (λ t → fst (snd t ⋆)) (λ _ → C.refl)
-    λ { (b , w) → line (via (fst (w ⋆)) (snd (w ⋆))) }
-    where
-    via : (a : A i) {b : B i} (p : h i a ≡ b) → inc 𝟙 i a ≡ (b , λ _ → a , p)
-    via a refl = refl
+    via ._ refl ._ refl = refl
 
   startPath : interpolate 𝟙 ≡ start
-  startPath = via (λ i → T 𝟙 i , inc 𝟙 i) (ext λ i → outUA (incEq i)) (dec 𝟙) refl
+  startPath = via (λ i → T 𝟙 i , inc 𝟙 i)
+    (ext λ i → identity (λ j →
+      W.onePath i (C.~ j) , L.ua-gluePt (W.one i) (C.~ j))) (dec 𝟙) refl
     where
-    via : (t : (i : I) → outgoing (A i)) →
+    via : (t : (i : I) → outgoing i) →
       t ≡ (λ i → A i , λ a → a) →
       (v : Πmap (λ i → fst (t i)) B) →
       (p : (λ i a → v i (snd (t i) a)) ≡ h) →
       ((λ i → fst (t i)) , (λ i → snd (t i)) , v , p) ≡ start
     via ._ refl ._ refl = refl
 
-  move : (ep : Endpoint) {R : Set} (x : R) (observe : V → x ≡ x) →
+  move : (ep : Endpoint) {R : Set} (x : R) (observe : Middle → x ≡ x) →
          observe start ≡ observe end
   move ep x observe =
     sym (ap observe startPath) ∙ sym (ep _ x x (λ J → observe (interpolate J))) ∙
@@ -148,8 +134,8 @@ Moves G = ∀ X Y f (A : Set) (x : A) (obs : Factor.Span G X Y f → x ≡ x) �
           obs (Factor.first G X Y f) ≡ obs (Factor.last G X Y f)
 
 plain : Diagram
-Diagram.Obj plain = Set
-Diagram.Hom plain X Y = X → Y
+Diagram.Obj plain = Code
+Diagram.Hom plain X Y = El X → El Y
 Diagram.id plain _ x = x
 Diagram.mul plain _ _ _ f g x = g (f x)
 Diagram.left plain _ _ _ = refl
@@ -158,8 +144,8 @@ Diagram.right plain _ _ _ = refl
 baseMoves : Endpoint → Moves plain
 baseMoves ep X Y f R x obs = V.move ep x (λ u → obs (send u))
   where
-  module V = Vertical (λ (_ : 𝟙) → X) (λ _ → Y) (λ _ → f)
-  send : V.V → Factor.Span plain X Y f
+  module V = Vertical {𝟙} (λ _ → X) (λ _ → Y) (λ _ → f)
+  send : V.Middle → Factor.Span plain X Y f
   send (T , l , r , p) = T ⋆ , l ⋆ , r ⋆ , ap (λ h → h ⋆) p
 ```
 
