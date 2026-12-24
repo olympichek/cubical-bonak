@@ -4,18 +4,18 @@ module agents.probes.Presheaf where
 
 open import Bonak.Lib.Prelude
 open import Bonak.Lib.Truncation using (isSet; isSet⊤; isSetBool; Dom)
-open import Bonak.Lib.Equiv using (fiber)
+open import Bonak.Lib.Equiv using (fiber; invEquiv)
 open import Bonak.Lib.Category using (Functor; Presheaf)
 open import Bonak.Truncations.Presheaf.Shape
 import Bonak.Truncations.Presheaf.Set.Presentation as Faces
 import Bonak.Truncations.Presheaf.νSet as Proof
 import Bonak.Truncations.νSet as Tower
 
-augmented : Presheaf (νSemiShape ⊤ isSet⊤) lzero ≡ Tower.νSets ⊤
-augmented = Proof.presheaf≡νSets ⊤ isSet⊤
+augmented : Tower.νSets ⊤ ≡ Presheaf (νSemiShape ⊤ isSet⊤) lzero
+augmented = Proof.νSets≡Presheaf ⊤ isSet⊤
 
-semicubical : Presheaf (νSemiShape Bool isSetBool) lzero ≡ Tower.νSets Bool
-semicubical = Proof.presheaf≡νSets Bool isSetBool
+semicubical : Tower.νSets Bool ≡ Presheaf (νSemiShape Bool isSetBool) lzero
+semicubical = Proof.νSets≡Presheaf Bool isSetBool
 
 module _ (A : Set) (s : isSet A) where
   open Words A
@@ -32,7 +32,7 @@ module _ (A : Set) (s : isSet A) where
   first-face P n a x = refl
 
   first-filler : (F : Presheaf (νSemiShape A s) lzero)
-               → Dom (this (Proof.presheaf≃νSets A s .fst F) tt)
+               → Dom (this (invEquiv (Proof.νSets≃Presheaf A s) .fst F) tt)
                ≡ fiber (λ (_ : Dom (F .F-ob 0)) → tt) tt
   first-filler F = refl
 

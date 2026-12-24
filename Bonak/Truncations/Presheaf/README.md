@@ -4,7 +4,7 @@ This directory compares the indexed towers of the [set and groupoid construction
 
 ## Sets
 
-For any set of labels `A` with sethood proof `s`, [`presheaf≡νSets`](/Bonak/Truncations/Presheaf/νSet.lagda.md) proves the type equality `Presheaf (νSemiShape A s) lzero ≡ νSets`. Here [`Presheaf`](/Bonak/Lib/Category.lagda.md) is the type of functors from the opposite category to sets.
+For any set of labels `A` with sethood proof `s`, [`νSets≡Presheaf`](/Bonak/Truncations/Presheaf/νSet.lagda.md) proves the type equality `νSets ≡ Presheaf (νSemiShape A s) lzero`. Here [`Presheaf`](/Bonak/Lib/Category.lagda.md) is the type of functors from the opposite category to sets.
 
 The [ν-semi-shape category](/Bonak/Truncations/Presheaf/Shape.lagda.md) has natural numbers as objects. Arrows are words of labels and kept positions. The [face presentation](/Bonak/Truncations/Presheaf/Set/Presentation.lagda.md) records the action on single insertions and the exchange law. The [matching equivalence](/Bonak/Truncations/Presheaf/Set/Matching.lagda.md) identifies shells over any partial frame with compatible tuples of faces, one layer at a time.
 

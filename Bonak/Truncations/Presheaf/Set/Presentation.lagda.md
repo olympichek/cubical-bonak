@@ -131,9 +131,9 @@ module _ (s : isSet A) where
     ∙ sym (F .F-seq (skip a (identity _)) w)
     ∙ cong (F .F-hom {x = suc m} {y = n}) (λ i → skip a (right w i))
 
-  presentationIso : Iso PSh Presentation
-  presentationIso .Iso.to = present
-  presentationIso .Iso.back = extend
-  presentationIso .Iso.left F = Functor≡ (λ _ → refl) (recover F)
-  presentationIso .Iso.right P = path (λ _ → refl) (λ n q h a → funExtP (act-δ P n q h a))
+  presentationIso : Iso Presentation PSh
+  presentationIso .Iso.to = extend
+  presentationIso .Iso.back = present
+  presentationIso .Iso.right F = Functor≡ (λ _ → refl) (recover F)
+  presentationIso .Iso.left P = path (λ _ → refl) (λ n q h a → funExtP (act-δ P n q h a))
 ```

@@ -150,9 +150,9 @@ module Roundtrip (Y : νSets) where
   build-read : tower ≡ Y
   build-read = compare initial refl
 
-towerIso : Iso Presentation νSets
-towerIso .Iso.to = Construction.tower
-towerIso .Iso.back = read
-towerIso .Iso.left = Construction.read-build
-towerIso .Iso.right = Roundtrip.build-read
+towerIso : Iso νSets Presentation
+towerIso .Iso.to = read
+towerIso .Iso.back = Construction.tower
+towerIso .Iso.left = Roundtrip.build-read
+towerIso .Iso.right = Construction.read-build
 ```
