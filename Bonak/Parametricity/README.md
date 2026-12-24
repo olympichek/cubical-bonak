@@ -34,13 +34,13 @@ The [finite prefix comparisons](/Bonak/Parametricity/Examples/νType.lagda.md#eq
 
 With one face label, a history of rank `n` corresponds to a ν-type prefix of length `suc n`, since rank zero already contains the colours. The [finite comparisons](/Bonak/Parametricity/SSTEquiv.lagda.md#the-comparison-square) commute with forgetting the last step and therefore induce equivalences on the inverse limits.
 
-- [`νTypes ⊤ ≡ SST`](/Bonak/Parametricity/SSTEquiv.lagda.md?plain=1#L819) — The two constructions agree without any truncation bound.
-- [`νhTypes h ⊤ ≡ SST≤ h`](/Bonak/Parametricity/SSTEquiv.lagda.md?plain=1#L831) — They also agree at every truncation height `h`.
+- [`νTypes ⊤ ≡ SST`](/Bonak/Parametricity/SSTEquiv.lagda.md?plain=1#L821) — The two constructions agree without any truncation bound.
+- [`νhTypes h ⊤ ≡ SST≤ h`](/Bonak/Parametricity/SSTEquiv.lagda.md?plain=1#L833) — They also agree at every truncation height `h`.
 
 For a type of face labels `T`, [matching the successive filler families](/Bonak/Parametricity/νTypeTruncations.lagda.md#matching-observations) gives the comparisons at heights zero and one.
 
-- [`νhTypes 0 T ≡ νSets T`](/Bonak/Parametricity/νTypeTruncations.lagda.md?plain=1#L515) — For a set `T`, set-valued fillers recover the [ν-set tower](/Bonak/Truncations/νSet.lagda.md).
-- [`νhTypes 1 T ≡ νGpds T`](/Bonak/Parametricity/νTypeTruncations.lagda.md?plain=1#L518) — For a groupoid `T`, groupoid-valued fillers recover the [ν-groupoid tower](/Bonak/Truncations/νGpd.lagda.md).
+- [`νhTypes 0 T ≡ νSets T`](/Bonak/Parametricity/νTypeTruncations.lagda.md?plain=1#L516) — For a set `T`, set-valued fillers recover the [ν-set tower](/Bonak/Truncations/νSet.lagda.md).
+- [`νhTypes 1 T ≡ νGpds T`](/Bonak/Parametricity/νTypeTruncations.lagda.md?plain=1#L519) — For a groupoid `T`, groupoid-valued fillers recover the [ν-groupoid tower](/Bonak/Truncations/νGpd.lagda.md).
 
 ## Agda features
 

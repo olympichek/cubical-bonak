@@ -3,17 +3,17 @@
 A map factors through its source and through its target. The [endpoint rule](/Bonak/Parametricity/Leibniz.lagda.md#inductive-identities) implies that an observation in a fixed small loop space agrees on these two factorizations.
 
 ```agda
-open import Bonak.Parametricity.Universe using (Universe)
+open import Bonak.Parametricity.Universe using (Class)
 
-module Bonak.Parametricity.Proofs.Factorization (V : Universe) where
+module Bonak.Parametricity.Proofs.Factorization (V : Class) where
 ```
 
 ## Factoring a family of maps with inductive identities
 
-For a family of maps indexed by `I`, record the intermediate family and the equation for the composite. The two endpoint factorizations use the identity map on the source and on the target respectively. All three families consist of codes of the universe `V`.
+For a family of maps indexed by `I`, record the intermediate family and the equation for the composite. The two endpoint factorizations use the identity map on the source and on the target respectively. All three families consist of codes of the class `V`.
 
 ```agda
-open Universe V
+open Class V
 open import Bonak.Lib.Identity
 open import Bonak.Parametricity.Leibniz using (Endpoint; module Within)
 open Within V using (module CodeSpan)
@@ -25,16 +25,16 @@ import Bonak.Lib.Prelude as C
 open import Bonak.Lib.Truncation using (isSet)
 
 private
-  Πmap : {I : Set} → (I → Code) → (I → Code) → Set
-  Πmap {I} A B = (i : I) → El (A i) → El (B i)
+  Πmap : {I : Set} → (I → Universe) → (I → Universe) → Set
+  Πmap {I} A B = (i : I) → Dom (A i) → Dom (B i)
 ```
 
 The [intermediate type of a map](/Bonak/Parametricity/Leibniz.lagda.md#factoring-inside-a-universe) depends on a small type `J`. At the empty type it is the target and at the unit type it is the source.
 
 ```agda
-module Vertical {I : Set} (A B : I → Code) (h : Πmap A B) where
+module Vertical {I : Set} (A B : I → Universe) (h : Πmap A B) where
   Middle : Set₁
-  Middle = Σ (I → Code) λ T → Σ (Πmap A T) λ u → Σ (Πmap T B) λ v →
+  Middle = Σ (I → Universe) λ T → Σ (Πmap A T) λ u → Σ (Πmap T B) λ v →
     (λ i a → v i (u i a)) ≡ h
 
   start end : Middle
@@ -42,7 +42,7 @@ module Vertical {I : Set} (A B : I → Code) (h : Πmap A B) where
   end = B , h , (λ _ b → b) , refl
 
   module W (i : I) = CodeSpan {A i} {B i} (h i)
-  T : Set → I → Code
+  T : Set → I → Universe
   T J i = W.span i J
   inc : ∀ J → Πmap A (T J)
   inc J i = W.put i J
@@ -52,8 +52,8 @@ module Vertical {I : Set} (A B : I → Code) (h : Πmap A B) where
   interpolate J = T J , inc J , dec J , refl
 
   incoming outgoing : I → Set₁
-  incoming i = Σ Code λ X → El X → El (B i)
-  outgoing i = Σ Code λ X → El (A i) → El X
+  incoming i = Σ Universe λ X → Dom X → Dom (B i)
+  outgoing i = Σ Universe λ X → Dom (A i) → Dom X
 
   endPath : interpolate 𝟘 ≡ end
   endPath = via (λ i → T 𝟘 i , dec 𝟘 i)
@@ -134,8 +134,8 @@ Moves G = ∀ X Y f (A : Set) (x : A) (obs : Factor.Span G X Y f → x ≡ x) �
           obs (Factor.first G X Y f) ≡ obs (Factor.last G X Y f)
 
 plain : Diagram
-Diagram.Obj plain = Code
-Diagram.Hom plain X Y = El X → El Y
+Diagram.Obj plain = Universe
+Diagram.Hom plain X Y = Dom X → Dom Y
 Diagram.id plain _ x = x
 Diagram.mul plain _ _ _ f g x = g (f x)
 Diagram.left plain _ _ _ = refl

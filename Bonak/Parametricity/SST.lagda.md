@@ -7,7 +7,7 @@ We use [inductive identities](/Bonak/Lib/Identity.lagda.md) for transport in a h
 ```agda
 module Bonak.Parametricity.SST where
 
-open import Bonak.Parametricity.Universe using (Universe; AllTypes; HTypes)
+open import Bonak.Parametricity.Universe using (Class; AllTypes; HTypes)
 import Bonak.Lib.Limits as Limits
 open import Bonak.Lib.Identity public using (ℕ; zero; suc; Σ; _,_; fst; snd;
   _≡_; refl; subst; ap; sym; _∙_)
@@ -18,48 +18,49 @@ open import Bonak.Lib.Identity public using (ℕ; zero; suc; Σ; _,_; fst; snd;
 A state supplies a type `Pre` of prefixes, a type `Boundary p` of boundaries for each prefix and maps `Hom` acting on them. The boundaries belong to the universe. The field `boundary` gives their code and `Boundary` its underlying type. Given a filler family, `merge` adds its labels to the prefix. The projection `proj` forgets those labels, and `restr` is its action on boundaries. The square says that applying a map and then forgetting gives the same boundary as forgetting and then applying the underlying map.
 
 ```agda
-module Histories (V : Universe) where
-  open Universe V
+module Histories (V : Class) where
+  open Class V
 
   record State : Set₂ where
     field
       Pre : Set₁
-      boundary : Pre → Code
+      boundary : Pre → Universe
 
     Boundary : Pre → Set
-    Boundary p = El (boundary p)
+    Boundary p = Dom (boundary p)
 
     field
       Hom : Pre → Pre → Set
       act : (p q : Pre) → Hom p q → Boundary p → Boundary q
-      merge : (p : Pre) → (Boundary p → Code) → Pre
-      proj : (p : Pre) (X : Boundary p → Code) → Hom (merge p X) p
+      merge : (p : Pre) → (Boundary p → Universe) → Pre
+      proj : (p : Pre) (X : Boundary p → Universe) → Hom (merge p X) p
 
-    restr : (p : Pre) (X : Boundary p → Code) → Boundary (merge p X) → Boundary p
+    restr : (p : Pre) (X : Boundary p → Universe) → Boundary (merge p X) → Boundary p
     restr p X = act (merge p X) p (proj p X)
 
-    Cell : (p q : Pre) → Hom p q → (Boundary p → Code) → (Boundary q → Code) → Set
-    Cell p q f X Y = (t : Boundary p) → El (X t) → El (Y (act p q f t))
+    Cell : (p q : Pre) → Hom p q → (Boundary p → Universe) → (Boundary q → Universe) → Set
+    Cell p q f X Y = (t : Boundary p) → Dom (X t) → Dom (Y (act p q f t))
 
     field
-      lift : (p q : Pre) (f : Hom p q) (X : Boundary p → Code) (Y : Boundary q → Code) →
+      lift : (p q : Pre) (f : Hom p q)
+             (X : Boundary p → Universe) (Y : Boundary q → Universe) →
              Cell p q f X Y → Hom (merge p X) (merge q Y)
 
     NaturalitySquare : Set₁
     NaturalitySquare =
-      (p q : Pre) (f : Hom p q) (X : Boundary p → Code) (Y : Boundary q → Code)
+      (p q : Pre) (f : Hom p q) (X : Boundary p → Universe) (Y : Boundary q → Universe)
       (a : Cell p q f X Y) (z : Boundary (merge p X)) →
       act p q f (restr p X z) ≡
         restr q Y (act (merge p X) (merge q Y) (lift p q f X Y a) z)
 
     NextPre : Set₁
-    NextPre = Σ Pre (λ p → Boundary p → Code)
+    NextPre = Σ Pre (λ p → Boundary p → Universe)
 
-    nextBoundary : NextPre → Code
+    nextBoundary : NextPre → Universe
     nextBoundary (p , X) = `Σ (boundary (merge p X)) (λ z → X (restr p X z))
 
     NextBoundary : NextPre → Set
-    NextBoundary u = El (nextBoundary u)
+    NextBoundary u = Dom (nextBoundary u)
 
     NextHom : NextPre → NextPre → Set
     NextHom (p , X) (q , Y) = Σ (Hom p q) (λ f → Cell p q f X Y)
@@ -69,17 +70,17 @@ The witness of `NaturalitySquare` transports the last label along the boundary m
 
 ```agda
     module Advance (s : NaturalitySquare) where
-      cell : (p q : Pre) (X : Boundary p → Code) (Y : Boundary q → Code)
+      cell : (p q : Pre) (X : Boundary p → Universe) (Y : Boundary q → Universe)
              (f : Hom p q) (a : Cell p q f X Y) (z : Boundary (merge p X)) →
-             El (X (restr p X z)) →
-             El (Y (restr q Y (act (merge p X) (merge q Y) (lift p q f X Y a) z)))
-      cell p q X Y f a z t = subst (λ y → El (Y y)) (s p q f X Y a z) (a (restr p X z) t)
+             Dom (X (restr p X z)) →
+             Dom (Y (restr q Y (act (merge p X) (merge q Y) (lift p q f X Y a) z)))
+      cell p q X Y f a z t = subst (λ y → Dom (Y y)) (s p q f X Y a z) (a (restr p X z) t)
 
       action : (u v : NextPre) → NextHom u v → NextBoundary u → NextBoundary v
       action (p , X) (q , Y) (f , a) (z , t) =
         act (merge p X) (merge q Y) (lift p q f X Y a) z , cell p q X Y f a z t
 
-      nextMerge : (u : NextPre) → (NextBoundary u → Code) → NextPre
+      nextMerge : (u : NextPre) → (NextBoundary u → Universe) → NextPre
       nextMerge (p , X) J = merge p X , λ z → `Σ (X (restr p X z)) (λ t → J (z , t))
 
   open State public
@@ -100,9 +101,9 @@ At the initial state a boundary is just a colour. The first merge pairs a colour
 
 ```agda
   initial : State
-  Pre initial = Code
+  Pre initial = Universe
   boundary initial X = X
-  Hom initial X Y = El X → El Y
+  Hom initial X Y = Dom X → Dom Y
   act initial X Y f = f
   merge initial = `Σ
   proj initial X Y = fst

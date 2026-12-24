@@ -13,12 +13,13 @@ module Bonak.Parametricity.νTypeTruncations where
 open import Bonak.Lib.Prelude
 open import Bonak.Lib.Prefix
 open import Bonak.Lib.Truncation
-  using (isSet→isGroupoid; hset; hunit; hgpd; gunit; Dom; GDom; isSetDom; isGroupoidDom)
+  using (isSet→isGroupoid; hset; hunit; hgpd; gunit; GDom; isSetDom; isGroupoidDom)
+  renaming (Dom to HDom)
 open Snoc
 open import Bonak.Lib.LeProp
 open import Bonak.Lib.Equiv using (_≃_; equiv; iso; pathToEquiv; compEquiv; ua; uaβ)
 open import Bonak.Lib.Coinduction
-open import Bonak.Parametricity.Universe using (module Universe; HTypes; HType)
+open import Bonak.Parametricity.Universe using (module Class; HTypes; HType)
 open import Bonak.Truncations.Coherence.Hexagon
   using (cohLayerP; Hexagon; isGroupoid→isPropHexagon; isSet→Hexagon)
 open import Bonak.Parametricity.Leibniz using (SplitLeibniz; Leibniz; preimage)
@@ -71,8 +72,8 @@ At height zero, the fillers have type `HType 0`. Conversion to `HSet₀` pairs e
 
 ```agda
 module SetComparison (law : SplitLeibniz) (L : HType 0) where
-  open Universe (HTypes 0) using (El; `⊤)
-  T = El L
+  open Class (HTypes 0) using (Dom; `⊤)
+  T = Dom L
   module U = Faces.Computed (HTypes 0) law
   module A = U.Tower L
   module V = Bonak.Truncations.νSet T
@@ -82,7 +83,7 @@ module SetComparison (law : SplitLeibniz) (L : HType 0) where
   pack c = hset (fst c) (snd c)
 
   tree : ∀ {k} → PreAt k → System
-  Input (tree {k} p) = Dom (fullframe (toPre k p)) → HType 0
+  Input (tree {k} p) = HDom (fullframe (toPre k p)) → HType 0
   after (tree p) a = tree (p , λ x → pack (a x))
 
   read : ∀ {k} {p : PreAt k} → Run (tree p) → νSet→ k p
@@ -90,7 +91,7 @@ module SetComparison (law : SplitLeibniz) (L : HType 0) where
   next (read r) = read (tail r)
 
   write : ∀ {k} {p : PreAt k} → νSet→ k p → Run (tree p)
-  item (write r) x = Dom (this r x) , isSetDom (this r x)
+  item (write r) x = HDom (this r x) , isSetDom (this r x)
   tail (write r) = write (next r)
 
   read-write : ∀ {k} {p : PreAt k} → (r : νSet→ k p) → read (write r) ≡ r
@@ -109,21 +110,21 @@ module SetComparison (law : SplitLeibniz) (L : HType 0) where
   Joined D B = Related D B (Links D B)
 
   frame-path : ∀ {n} (p k : ℕ) {D : U.Pre L n} {B : V.Pre n} → Joined D B →
-      El (U.frame L p k D) ≡ Dom (V.frame p k B)
+      Dom (U.frame L p k D) ≡ HDom (V.frame p k B)
   Family : ∀ {n} {D : U.Pre L n} {B : V.Pre n} → Joined D B → U.Fil L D → V.Fil B → Set₁
   Family a E G = Related E G ((p : ℕ) → PathP (λ i → frame-path p 0 a i → Set)
-    (λ x → El (E p x)) (λ x → Dom (G p x)))
+    (λ x → Dom (E p x)) (λ x → HDom (G p x)))
   Links {zero} D B = Unit*
   Links {suc n} D B = Σ[ a ∈ Joined (D .pre) (B .pre) ] Family a (D .fil) (B .fil)
 
   painting-path : ∀ {n} (p k : ℕ) {D : U.Pre L n} {B : V.Pre n} (a : Joined D B)
       {E : U.Fil L D} {G : V.Fil B} → Family a E G →
-      PathP (λ i → frame-path p k a i → Set) (λ d → El (U.painting L p k D E d))
-        (λ d → Dom (V.painting p k B G d))
+      PathP (λ i → frame-path p k a i → Set) (λ d → Dom (U.painting L p k D E d))
+        (λ d → HDom (V.painting p k B G d))
 
   layer-path : ∀ {n} (p k : ℕ) {D : U.Pre L n} {B : V.Pre n} (a : Joined D B) →
       PathP (λ i → frame-path p (k +1) a i → Set)
-        (λ d → El (U.layer L p k D d)) (λ d → Dom (V.layer p k B d))
+        (λ d → Dom (U.layer L p k D d)) (λ d → HDom (V.layer p k B d))
 
   restr-frame-path : ∀ {n} (p k : ℕ) {D : U.Pre L (n +1)} {B : V.Pre (n +1)} (a : Joined D B)
        (q : ℕ) .(h : q ≤ k) (ε : T) →
@@ -275,7 +276,7 @@ Transport the reference filling along the path of hexagon boundaries. The final 
   inputs (match {n} D B a) i = frame-path n 0 a i → HType 0
   extend (match {n} D B a) {x} {y} h =
     match (D , x) (B , λ z → pack (y z))
-      (relate (a , relate (extendFamily `⊤ El hunit Dom refl n (λ k i → frame-path k 0 a i)
+      (relate (a , relate (extendFamily `⊤ Dom hunit HDom refl n (λ k i → frame-path k 0 a i)
         {E = x} {G = λ z → pack (y z)} (λ i z → h i z .fst))))
 
   comparisonEquiv : A.νTypes ≃ V.νSets
@@ -288,8 +289,8 @@ At height one, the fillers have type `HType 1` and each family carries a groupoi
 
 ```agda
 module GroupoidComparison (law : SplitLeibniz) (L : HType 1) where
-  open Universe (HTypes 1) using (El; `⊤)
-  T = El L
+  open Class (HTypes 1) using (Dom; `⊤)
+  T = Dom L
   module U = Faces.Computed (HTypes 1) law
   module A = U.Tower L
   module V = Bonak.Truncations.νGpd T
@@ -326,21 +327,21 @@ module GroupoidComparison (law : SplitLeibniz) (L : HType 1) where
   Joined D B = Related D B (Links D B)
 
   frame-path : ∀ {n} (p k : ℕ) {D : U.Pre L n} {B : V.Pre n} → Joined D B →
-      El (U.frame L p k D) ≡ GDom (V.frame p k B)
+      Dom (U.frame L p k D) ≡ GDom (V.frame p k B)
   Family : ∀ {n} {D : U.Pre L n} {B : V.Pre n} → Joined D B → U.Fil L D → V.Fil B → Set₁
   Family a E G = Related E G ((p : ℕ) → PathP (λ i → frame-path p 0 a i → Set)
-    (λ x → El (E p x)) (λ x → GDom (G p x)))
+    (λ x → Dom (E p x)) (λ x → GDom (G p x)))
   Links {zero} D B = Unit*
   Links {suc n} D B = Σ[ a ∈ Joined (D .pre) (B .pre) ] Family a (D .fil) (B .fil)
 
   painting-path : ∀ {n} (p k : ℕ) {D : U.Pre L n} {B : V.Pre n} (a : Joined D B)
       {E : U.Fil L D} {G : V.Fil B} → Family a E G →
-      PathP (λ i → frame-path p k a i → Set) (λ d → El (U.painting L p k D E d))
+      PathP (λ i → frame-path p k a i → Set) (λ d → Dom (U.painting L p k D E d))
         (λ d → GDom (V.painting p k B G d))
 
   layer-path : ∀ {n} (p k : ℕ) {D : U.Pre L n} {B : V.Pre n} (a : Joined D B) →
       PathP (λ i → frame-path p (k +1) a i → Set)
-        (λ d → El (U.layer L p k D d)) (λ d → GDom (V.layer p k B d))
+        (λ d → Dom (U.layer L p k D d)) (λ d → GDom (V.layer p k B d))
 
   restr-frame-path : ∀ {n} (p k : ℕ) {D : U.Pre L (n +1)} {B : V.Pre (n +1)} (a : Joined D B)
        (q : ℕ) .(h : q ≤ k) (ε : T) →
@@ -488,7 +489,7 @@ The final filling here is the recursively computed `coh2-frame`. Uniqueness of a
   inputs (match {n} D B a) i = frame-path n 0 a i → HType 1
   extend (match {n} D B a) {x} {y} h =
     match (D , x) (B , λ z → pack (y z))
-      (relate (a , relate (extendFamily `⊤ El gunit GDom refl n (λ k i → frame-path k 0 a i)
+      (relate (a , relate (extendFamily `⊤ Dom gunit GDom refl n (λ k i → frame-path k 0 a i)
         {E = x} {G = λ z → pack (y z)} (λ i z → h i z .fst))))
 
   comparisonEquiv : A.νTypes ≃ V.νGpds

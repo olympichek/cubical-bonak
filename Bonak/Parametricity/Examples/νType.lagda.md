@@ -10,7 +10,7 @@ module Bonak.Parametricity.Examples.νType where
 open import Bonak.Lib.Prelude
 open import Bonak.Lib.Equiv using (_≃_; Iso; to; back; left; right; inverseIso;
   equiv; compEquiv; ua)
-open import Bonak.Parametricity.Universe using (module Universe; AllTypes)
+open import Bonak.Parametricity.Universe using (module Class; AllTypes)
 open import Bonak.Parametricity.Leibniz using (Leibniz)
 open import Bonak.Parametricity.νType using (module νTypes)
 import Bonak.Parametricity.Proofs.FaceIdentities as Faces
@@ -111,12 +111,12 @@ The [finite prefix comparison](/Bonak/Parametricity/Proofs/FaceIdentities.lagda.
 ```agda
 module Compare (l : Leibniz) where
   private
-    open Universe AllTypes using (Code)
+    open Class AllTypes using (Universe)
     module S = Hist.Compare.ForUniverse l AllTypes
     module H = S.H
     module Raw = H.Raw
 
-    code : Set → Code
+    code : Set → Universe
     code A = A , tt
 
     compare : ∀ {X : Set₁} (n : ℕ) → Iso X (H.Row n) → νTypes.PreAt ⊤ (suc n) ≃ X
@@ -171,7 +171,7 @@ At length five the naturality square at rank one enters the type of the boundary
     strict _ _ _ _ _ _ _ = same
 
     Fifth : Raw.NaturalitySquare (H.d 1) → Set₁
-    Fifth s = Σ[ D ∈ H.Row 3 ] (Raw.NextBoundary (Raw.next (H.d 1) s) D → Code)
+    Fifth s = Σ[ D ∈ H.Row 3 ] (Raw.NextBoundary (Raw.next (H.d 1) s) D → Universe)
 
     adjust : H.Row 4 ≡ Fifth strict
     adjust = cong Fifth

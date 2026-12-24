@@ -3,11 +3,11 @@
 After any finite [history](/Bonak/Parametricity/SST.lagda.md#finite-histories), the type of choices for the next projection square is contractible under the [Leibniz principle](/Bonak/Parametricity/Leibniz.lagda.md). Composition gives a canonical square. To compare it with an arbitrary square, we first study maps from prefixes with set-valued boundaries. Such prefixes exist over every universe, because a [universe](/Bonak/Parametricity/Universe.lagda.md) contains all sets.
 
 ```agda
-open import Bonak.Parametricity.Universe using (Universe)
+open import Bonak.Parametricity.Universe using (Class)
 
-module Bonak.Parametricity.Proofs.HistorySquares (V : Universe) where
+module Bonak.Parametricity.Proofs.HistorySquares (V : Class) where
 
-open Universe V
+open Class V
 import Bonak.Parametricity.SST as Histories
 import Bonak.Parametricity.Leibniz as Law
 open Law using (Endpoint)
@@ -25,8 +25,8 @@ module Raw where
 A family of codes `B` gives the family of small types `fam B`, along which labels are transported.
 
 ```agda
-fam : {T : Set} → (T → Code) → T → Set
-fam B t = El (B t)
+fam : {T : Set} → (T → Universe) → T → Set
+fam B t = Dom (B t)
 ```
 
 ## Discrete prefixes
@@ -41,16 +41,16 @@ module Sets where
     field
       ok : Pre d → Set
       setBoundary : ∀ p → ok p → isSet (Boundary d p)
-      merge-closed : ∀ p X → ok p → (∀ t → isSet (El (X t))) → ok (merge d p X)
+      merge-closed : ∀ p X → ok p → (∀ t → isSet (Dom (X t))) → ok (merge d p X)
   open Good
 
   start : Good initial
-  ok start X = isSet (El X)
+  ok start X = isSet (Dom X)
   setBoundary start _ v = v
   merge-closed start _ _ = isSetΣ
 
   advance : ∀ {d} → Good d → (s : NaturalitySquare d) → Good (next d s)
-  ok (advance g s) (p , X) = Σ (ok g p) λ _ → ∀ t → isSet (El (X t))
+  ok (advance g s) (p , X) = Σ (ok g p) λ _ → ∀ t → isSet (Dom (X t))
   setBoundary (advance {d} g s) (p , X) (v , k) =
     isSetΣ (setBoundary g _ (merge-closed g p X v k)) (λ t → k (restr d p X t))
   merge-closed (advance {d} g s) (p , X) Y (v , k) l =
@@ -109,13 +109,15 @@ A point in the merged source projects to a boundary in the source prefix. Follow
 ```agda
   module Tests (d : State) where
     One : Set₁
-    One = (X Y : Pre d) (f : Hom d X Y) (A : Boundary d X → Code) (B : Boundary d Y → Code)
+    One = (X Y : Pre d) (f : Hom d X Y)
+          (A : Boundary d X → Universe) (B : Boundary d Y → Universe)
           (a : Cell d X Y f A B) (t : Boundary d (merge d X A)) →
       let y = act d X Y f (restr d X A t) in y ≡ y
 
     Two : Set₁
     Two = (X Y Z : Pre d) (f : Hom d X Y) (g : Hom d Y Z)
-          (A : Boundary d X → Code) (B : Boundary d Y → Code) (C : Boundary d Z → Code)
+          (A : Boundary d X → Universe) (B : Boundary d Y → Universe)
+          (C : Boundary d Z → Universe)
           (a : Cell d X Y f A B) (b : Cell d Y Z g B C) (t : Boundary d (merge d X A)) →
       let z = act d Y Z g (act d X Y f (restr d X A t)) in z ≡ z
 
@@ -175,7 +177,7 @@ In a composite of two maps the last label can travel by two routes. One uses the
     d′ = next d canonical
 
     mapEq : ∀ X Y A B {f g : Hom d X Y} {a : Cell d X Y f A B} {b : Cell d X Y g A B} →
-            (p : f ≡ g) → ((t : Boundary d X) (v : El (A t)) →
+            (p : f ≡ g) → ((t : Boundary d X) (v : Dom (A t)) →
               Over (fam B) (ap (λ h → act d X Y h t) p) (a t v) (b t v)) →
               _≡_ {A = Hom d′ (X , A) (Y , B)} (f , a) (g , b)
     mapEq X Y A B refl q = ap (λ u → _ , u) (ext λ t → ext (q t))
@@ -192,7 +194,8 @@ In a composite of two maps the last label can travel by two routes. One uses the
         (lift d X Y f A B a) (lift d Y Z g B C b) t
 
     module At (X Y Z : Pre d) (f : Hom d X Y) (g : Hom d Y Z)
-              (A : Boundary d X → Code) (B : Boundary d Y → Code) (C : Boundary d Z → Code)
+              (A : Boundary d X → Universe) (B : Boundary d Y → Universe)
+              (C : Boundary d Z → Universe)
               (a : Cell d X Y f A B) (b : Cell d Y Z g B C)
                 (t : Boundary d (merge d X A)) where
       p = run X Y Z f g (restr d X A t)
@@ -250,8 +253,9 @@ In a composite of two maps the last label can travel by two routes. One uses the
               n = ap (λ k → act d (merge d X A) (merge d Z C) k t)
                 (lift-composition X Y Z f g A B C a b)
               w′ = u (act d′ (X , A) (Y , B) (f , a) y) (v y (snd w))
-          in transportPair (λ x → El (C (restr d Z C x))) (fam L) _ _ n m e
-            (forgetPair {B = λ x → El (C (restr d Z C x))} (whole X Y Z f g A B C a b t) _) w′
+          in transportPair (λ x → Dom (C (restr d Z C x))) (fam L) _ _ n m e
+            (forgetPair {B = λ x → Dom (C (restr d Z C x))}
+              (whole X Y Z f g A B C a b t) _) w′
 ```
 
 ## A single test using composable maps
@@ -301,7 +305,7 @@ module Identities where
       push : Tests.Two d
       push X Y Z f g A B C a b t = ap (act d Y Z g) (k X Y f A B a t)
 
-    local : (k : (X : Pre d) (A : Boundary d X → Code) (t : Boundary d (merge d X A)) →
+    local : (k : (X : Pre d) (A : Boundary d X → Universe) (t : Boundary d (merge d X A)) →
                 restr d X A t ≡ restr d X A t) →
             ∀ X A t → refl ≡ k X A t
     local k X A t = recover X (k X A t)
@@ -352,7 +356,7 @@ The action of the lifted identity moves the base of the new label along `whole`.
         (canonical X X (id X) A A (unit X A) t) v (local ids test loop X A t))
     Identity.liftId advance (X , A) J =
       mapEq (merge d X A) (merge d X A) (snd (merge d′ (X , A) J)) (snd (merge d′ (X , A) J))
-        (liftId X A) λ t w → pairId (λ u → El (A (restr d X A u))) (fam J)
+        (liftId X A) λ t w → pairId (λ u → Dom (A (restr d X A u))) (fam J)
           (ap (λ k → act d (merge d X A) (merge d X A) k t) (liftId X A))
           (runId (merge d X A) t)
           (align (fam A) (restr d X A) (whole X A t) (runId X (restr d X A t))
@@ -422,7 +426,7 @@ The multiplication of label maps uses transport along the composition law on bou
       equal refl q h = h
 
       over : ∀ X Y A B {f g : Hom d X Y} {a : Cell d X Y f A B} {b : Cell d X Y g A B} →
-             (p : f ≡ g) → ((t : Boundary d X) (v : El (A t)) →
+             (p : f ≡ g) → ((t : Boundary d X) (v : Dom (A t)) →
              Over (fam B) (ap (λ h → act d X Y h t) p) (a t v) (b t v)) →
              Over (λ k → Cell d X Y k A B) p a b
       over X Y A B refl h = ext λ t → ext (h t)
@@ -439,7 +443,7 @@ The multiplication of label maps uses transport along the composition law on bou
                (v : B z) → Over B e (subst B (sym q) (subst B (sym p) v)) v
       shiftR B refl refl .refl refl v = refl
 
-    along : ∀ X A T → (∀ t → El (A t) → El (T t)) → Cell d X X (id X) A T
+    along : ∀ X A T → (∀ t → Dom (A t) → Dom (T t)) → Cell d X X (id X) A T
     along X A T a t x = subst (fam T) (sym (runId X t)) (a t x)
 
     byLeft : ∀ X Y f A B T a b →
@@ -477,7 +481,7 @@ First vary the label family over the source, keeping the underlying factorizatio
 
 ```agda
     module Motion (X Y : Pre d) (f : Hom d X Y)
-      (A : Boundary d X → Code) (B : Boundary d Y → Code)
+      (A : Boundary d X → Universe) (B : Boundary d Y → Universe)
                   (a : Cell d X Y f A B) where
       module S = Factor (lower alg ids u) X Y f
       module T = Factor upper (X , A) (Y , B) (f , a)
@@ -496,7 +500,7 @@ First vary the label family over the source, keeping the underlying factorizatio
         unitPath refl = refl
 
       module Lift (Z : Pre d) (l : Hom d X Z) (r′ : Hom d Z Y) (p : mul X Z Y l r′ ≡ f) where
-        F : Boundary d Z → Code
+        F : Boundary d Z → Universe
         F t = B (act d Z Y r′ t)
         m = mul X Z Y l r′
         D′ : Hom d X Y → Set
@@ -507,10 +511,10 @@ First vary the label family over the source, keeping the underlying factorizatio
         undo : D′ m → U
         undo v t x = subst (fam B) (run X Z Y l r′ t) (v t x)
         private
-          undo₁ : ∀ {i j} (q : i ≡ j) (v : El (B j)) →
+          undo₁ : ∀ {i j} (q : i ≡ j) (v : Dom (B j)) →
             subst (fam B) q (subst (fam B) (sym q) v) ≡ v
           undo₁ refl v = refl
-          undo₂ : ∀ {i j} (q : i ≡ j) (v : El (B i)) →
+          undo₂ : ∀ {i j} (q : i ≡ j) (v : Dom (B i)) →
             subst (fam B) (sym q) (subst (fam B) q v) ≡ v
           undo₂ refl v = refl
 
@@ -552,10 +556,10 @@ First vary the label family over the source, keeping the underlying factorizatio
                 q ∙ refl ≡ sym p ∙ p ∙ q
         align refl refl = refl
 
-      second : Σ (Boundary d Y → Code) (λ F → Cell d Y Y (id Y) F B)
+      second : Σ (Boundary d Y → Universe) (λ F → Cell d Y Y (id Y) F B)
       second = B , unit Y B
 
-      shifted : Σ (Boundary d Y → Code) (λ F → Cell d Y Y (id Y) F B)
+      shifted : Σ (Boundary d Y → Universe) (λ F → Cell d Y Y (id Y) F B)
       shifted = (λ t → B (act d Y Y (id Y) t)) , (λ _ x → x)
 
       unitPathOver : shifted ≡ second
@@ -563,7 +567,7 @@ First vary the label family over the source, keeping the underlying factorizatio
         (ext λ t → byId (runId Y t))
         where
         byId : ∀ {x y} (p : x ≡ y) →
-          _≡_ {A = Σ Code (λ F → El F → El (B x))}
+          _≡_ {A = Σ Universe (λ F → Dom F → Dom (B x))}
             (B x , (λ a → a)) (B y , subst (fam B) (sym p))
         byId refl = refl
 
@@ -620,15 +624,16 @@ module Probes where
         disc : isSet I
         pos : I → Boundary d W
 
-      Values : ∀ X → Hom d W X → (Boundary d X → Code) → Set
-      Values X g A = (i : I) → El (A (act d W X g (pos i)))
+      Values : ∀ X → Hom d W X → (Boundary d X → Universe) → Set
+      Values X g A = (i : I) → Dom (A (act d W X g (pos i)))
 
       field
         make : ∀ X A g → Values X g A → Hom d R (merge d X A)
         onto : ∀ X A h → Σ (Hom d W X) λ g → Σ (Values X g A) λ v → make X A g v ≡ h
         face : ∀ X A g v → mul R W X l g ≡ mul R (merge d X A) X (make X A g v) (proj d X A)
 
-        fill : (B : Boundary d W → Code) → (∀ i → El (B (pos i))) → Hom d R (merge d W B)
+        fill : (B : Boundary d W → Universe) → (∀ i → Dom (B (pos i))) →
+          Hom d R (merge d W B)
         low : ∀ B b → mul R (merge d W B) W (fill B b) (proj d W B) ≡ l
         high : ∀ B b X A g (a : Cell d W X g B A) →
           mul R (merge d W B) (merge d X A) (fill B b) (lift d W X g B A a) ≡
@@ -644,7 +649,7 @@ module Probes where
   Probe.W (seedProbes R r) = R
   Probe.small (seedProbes R r) = r
   Probe.l (seedProbes R r) t = t
-  Probe.I (seedProbes R r) = El R
+  Probe.I (seedProbes R r) = Dom R
   Probe.disc (seedProbes R r) = r
   Probe.pos (seedProbes R r) t = t
   Probe.make (seedProbes R r) X A g v t = g t , v t
@@ -777,12 +782,12 @@ module Growth where
       discrete x = isSetΣ
         (isSet⊎ disc simple)
         (λ i → isProp→isSet (setId (setBoundary s W small)))
-      B : Boundary d W → Code
+      B : Boundary d W → Universe
       B x = `Set (At x) (discrete x)
 
-      prior : ∀ i → El (B (pos i))
+      prior : ∀ i → Dom (B (pos i))
       prior i = (inl i) , refl
-      extra : ∀ i → El (B (mid (t i)))
+      extra : ∀ i → Dom (B (mid (t i)))
       extra i = (inr i) , refl
 
       k = fill B prior
@@ -791,21 +796,22 @@ module Growth where
       down x = sym (run R (merge d W B) W k (proj d W B) x) ∙
                ap (λ f → act d R W f x) (low B prior)
 
-      name : ∀ i → El (B (restr d W B (core (t i))))
+      name : ∀ i → Dom (B (restr d W B (core (t i))))
       name i = subst (fam B) (sym (down (t i))) (extra i)
 
-      module For (X : Pre d) (A : Boundary d X → Code) (g : Hom d W X) (v : Values X g A) where
+      module For (X : Pre d) (A : Boundary d X → Universe)
+        (g : Hom d W X) (v : Values X g A) where
         h = make X A g v
         old = act d R (merge d X A) h
         via : ∀ x → act d W X g (mid x) ≡ restr d X A (old x)
         via x = sym (run R W X l g x) ∙ ap (λ f → act d R X f x) (face X A g v) ∙
                 run R (merge d X A) X h (proj d X A) x
 
-        assign : ((i : S) → El (A (restr d X A (old (t i))))) → Cell d W X g B A
+        assign : ((i : S) → Dom (A (restr d X A (old (t i))))) → Cell d W X g B A
         assign b ._ ((inl i) , refl) = v i
         assign b ._ ((inr i) , refl) = subst (fam A) (sym (via (t i))) (b i)
 
-      module Apply (X : Pre d) (A : Boundary d X → Code) (g : Hom d W X)
+      module Apply (X : Pre d) (A : Boundary d X → Universe) (g : Hom d W X)
         (a : Cell d W X g B A) where
         open For X A g (λ i → a (pos i) (prior i)) public
         lifted = lift d W X g B A a
@@ -813,7 +819,7 @@ module Growth where
         upPath x = sym (run R (merge d W B) (merge d X A) k lifted x) ∙
           ap (λ f → act d R (merge d X A) f x) (high B prior X A g a)
 
-        value : ∀ i → El (A (restr d X A (old (t i))))
+        value : ∀ i → Dom (A (restr d X A (old (t i))))
         value i = subst (fam A) (via (t i)) (a (mid (t i)) (extra i))
 
         direct : ∀ x → act d W X g (restr d W B (core x)) ≡ restr d X A (old x)
@@ -843,7 +849,7 @@ A label can travel through the lifted map first or through the projection first.
           unit : {x y : _} (p : x ≡ y) → p ∙ refl ≡ p
           unit refl = refl
 
-      module Coherence (X : Pre d) (A : Boundary d X → Code) (g : Hom d W X)
+      module Coherence (X : Pre d) (A : Boundary d X → Universe) (g : Hom d W X)
                        (a : Cell d W X g B A) where
         open Apply X A g a public
         agrees : ∀ x → direct x ≡ around x
@@ -859,7 +865,7 @@ A label can travel through the lifted map first or through the projection first.
         image : (i : S) → NextBoundary d (X , A)
         image i = old (t i) , value i
 
-        labelPath : ∀ i → Over (λ z → El (A (restr d X A z))) (upPath (t i))
+        labelPath : ∀ i → Over (λ z → Dom (A (restr d X A z))) (upPath (t i))
           (N.cell W X B A g a (core (t i)) (name i)) (value i)
         labelPath i = align (fam B) (fam A) (act d W X g) a (restr d X A)
           (down (t i)) (upPath (t i))
@@ -900,8 +906,8 @@ A map from an extended discrete prefix into a merge contains an old map and a pa
           (v , x) (w , subst J (pair p q) x)
       pairOver A J refl refl x = refl
 
-    module AtPoint (X : Pre d) (A : Boundary d X → Code) (z : Boundary d (merge d X A))
-                   (v : El (A (restr d X A z))) where
+    module AtPoint (X : Pre d) (A : Boundary d X → Universe) (z : Boundary d (merge d X A))
+                   (v : Dom (A (restr d X A z))) where
       show : Point s (merge d X A) z → Point s′ (X , A) (z , v)
       show (point R good h t p) = present (onto X A h)
         where
@@ -915,7 +921,7 @@ A map from an extended discrete prefix into a merge contains an old map and a pa
           module D₀ = For X A g w
           fit = ap (λ f → act d R (merge d X A) f t) q ∙ p
           T : Boundary d (merge d X A) → Set
-          T y = El (A (restr d X A y))
+          T y = Dom (A (restr d X A y))
           want = subst T (sym fit) v
           a = D₀.assign (λ _ → want)
           module E = Coherence X A g a
@@ -926,8 +932,8 @@ A map from an extended discrete prefix into a merge contains an old map and a pa
     nextPoints : Points s′
     nextPoints (X , A) (z , v) = AtPoint.show X A z v (points (merge d X A) z)
 
-    module ExtendProbe (R : Pre d) (K : Boundary d R → Code) (good : ok s R)
-                       (simple : ∀ t → isSet (El (K t))) where
+    module ExtendProbe (R : Pre d) (K : Boundary d R → Universe) (good : ok s R)
+                       (simple : ∀ t → isSet (Dom (K t))) where
       S = Σ (Boundary d R) (fam K)
       setS = isSetΣ (setBoundary s R good) simple
       open Extra R good S setS fst
@@ -938,17 +944,17 @@ A map from an extended discrete prefix into a merge contains an old map and a pa
       label : Cell d R W l K B
       label t v = extra (t , v)
 
-      module Target (X : Pre d) (A : Boundary d X → Code)
-        (J : NextBoundary d (X , A) → Code) where
+      module Target (X : Pre d) (A : Boundary d X → Universe)
+        (J : NextBoundary d (X , A) → Universe) where
         T : Boundary d (merge d X A) → Set
-        T y = El (A (restr d X A y))
-        Family : Boundary d (merge d X A) → Code
+        T y = Dom (A (restr d X A y))
+        Family : Boundary d (merge d X A) → Universe
         Family y = `Σ (A (restr d X A y)) (λ v → J (y , v))
 
         module With (g : Hom d W X) (a : Cell d W X g B A) where
           open Coherence X A g a public
           New : Set
-          New = (i : S) → El (J (N.action (W , B) (X , A) (g , a) (loc′ i)))
+          New = (i : S) → Dom (J (N.action (W , B) (X , A) (g , a) (loc′ i)))
 
           out : New → Cell d R (merge d X A) h K Family
           out v t x = value (t , x) , subst (fam J) (imagePath (t , x)) (v (t , x))
@@ -989,8 +995,9 @@ A map from an extended discrete prefix into a merge contains an old map and a pa
           v i = subst (fam J) (sym (E.imagePath i))
             (subst (fam J) (sym (path i)) (snd (b (fst i) (snd i))))
 
-          adjust : ∀ {y} {x x′ : T y} (p : x ≡ x′) (j : El (J (y , x′))) →
-            _≡_ {A = El (Family y)} (x , subst (fam J) (sym (ap (λ v → y , v) p)) j) (x′ , j)
+          adjust : ∀ {y} {x x′ : T y} (p : x ≡ x′) (j : Dom (J (y , x′))) →
+            _≡_ {A = Dom (Family y)}
+              (x , subst (fam J) (sym (ap (λ v → y , v) p)) j) (x′ , j)
           adjust refl j = refl
 
           eq : E.out v ≡ b

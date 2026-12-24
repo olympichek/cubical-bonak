@@ -1,6 +1,6 @@
 # Comparing histories with unit-arity ν-types
 
-Given the [Leibniz principle](/Bonak/Parametricity/Leibniz.lagda.md), the [ν-type](/Bonak/Parametricity/νType.lagda.md) with one face label is equivalent to the [history limit](/Bonak/Parametricity/SST.lagda.md). The comparison works over any [universe](/Bonak/Parametricity/Universe.lagda.md) `V` of small types, so it covers both unrestricted fillers and fillers of a given truncation height. A history of rank $n$ includes the colours, so it corresponds to a prefix of length $n+1$.
+Given the [Leibniz principle](/Bonak/Parametricity/Leibniz.lagda.md), the [ν-type](/Bonak/Parametricity/νType.lagda.md) with one face label is equivalent to the [history limit](/Bonak/Parametricity/SST.lagda.md). The comparison works over the universe of any [class](/Bonak/Parametricity/Universe.lagda.md) `V` of small types, so it covers both unrestricted fillers and fillers of a given truncation height. A history of rank $n$ includes the colours, so it corresponds to a prefix of length $n+1$.
 
 We compare the towers with computed coherence choices first. For histories, composition supplies the projection square. For ν-types the equations in `Computed` give the face identities. Contractibility of the [history squares](/Bonak/Parametricity/Proofs/HistorySquares.lagda.md) and [face identities](/Bonak/Parametricity/Proofs/FaceIdentities.lagda.md) then recovers the stored choices.
 
@@ -11,7 +11,7 @@ module Bonak.Parametricity.SSTEquiv where
 open import Bonak.Lib.Prelude
 open import Bonak.Lib.Prefix
 open import Bonak.Lib.Truncation using (isSet⊤)
-open import Bonak.Parametricity.Universe using (Universe; AllTypes; HTypes)
+open import Bonak.Parametricity.Universe using (Class; AllTypes; HTypes)
 open Snoc
 open import Bonak.Lib.LeProp
 open import Bonak.Lib.Equiv using (Path; isContr; isContrΣ; _≃_; compEquiv; ua; uaβ)
@@ -32,8 +32,8 @@ import Bonak.Lib.Limits as Limits
 A row of rank zero is a code for the type of colours. Each step retains the support needed to compute the following square.
 
 ```agda
-module Fold (V : Universe) (ep : Endpoint) where
-  open Universe V
+module Fold (V : Class) (ep : Endpoint) where
+  open Class V
   module Raw = Hist.Histories V
   module Squares = HistorySquares V
   open Raw using (State; act; NaturalitySquare)
@@ -58,7 +58,7 @@ module Fold (V : Universe) (ep : Endpoint) where
 
   Row : ℕ → Set₁
   Row p = Raw.Pre (d p)
-  bd : ∀ p → Row p → Code
+  bd : ∀ p → Row p → Universe
   bd p = Raw.boundary (d p)
   B : ∀ p → Row p → Set
   B p = Raw.Boundary (d p)
@@ -89,24 +89,24 @@ The number of exposed layers and the prefix length vary independently. Use unit 
   pack p zero X = base p X
   pack p (suc k) X = merge p (pack (suc p) k X)
 
-  frame : ∀ {n} (p k : ℕ) → Pre n → Code
+  frame : ∀ {n} (p k : ℕ) → Pre n → Universe
   frame zero k X = `⊤
   frame (suc p) k X = bd p (pack p k X)
-  Fil X = (p : ℕ) → El (frame p 0 X) → Code
+  Fil X = (p : ℕ) → Dom (frame p 0 X) → Universe
 
   base {zero} zero X = `⊤
   base {zero} (suc p) X = base p X , λ _ → `⊤
   base {suc n} zero X = X .fil 0 tt
   base {suc n} (suc p) X = base p (X .pre) , X .fil (suc p)
 
-  layer : ∀ {n} (p k : ℕ) X → El (frame {n} p (suc k) X) → Code
+  layer : ∀ {n} (p k : ℕ) X → Dom (frame {n} p (suc k) X) → Universe
   layer zero k X z = frame 1 k X
   layer (suc p) k X z = snd (pack (suc p) k X) (restr p (pack (suc p) k X) z)
-  push : ∀ {n} p k X z → El (layer {n} p k X z) → El (frame (suc p) k X)
+  push : ∀ {n} p k X z → Dom (layer {n} p k X z) → Dom (frame (suc p) k X)
   push zero k X z l = l
   push (suc p) k X z l = z , l
 
-  painting : ∀ {n} (p k : ℕ) X → Fil {n} X → El (frame p k X) → Code
+  painting : ∀ {n} (p k : ℕ) X → Fil {n} X → Dom (frame p k X) → Universe
   painting p zero X E z = E p z
   painting p (suc k) X E z =
     `Σ (layer p k X z) (λ l → painting (suc p) k X E (push p k X z l))
@@ -135,13 +135,14 @@ After exposing the last family, the last component of the packed prefix becomes 
     lift p (pack (suc p) (suc k) X) (pack (suc p) k (X .pre)) (face (suc p) k X q h)
 
   restr-frame : ∀ {n} (p k : ℕ) (X : Pre (suc n)) (q : ℕ) → .(q ≤ k) →
-    El (frame p (suc k) X) → El (frame p k (X .pre))
+    Dom (frame p (suc k) X) → Dom (frame p k (X .pre))
   restr-frame zero k X q h z = tt
   restr-frame (suc p) k X q h = act (d p) _ _ (face p k X q h)
 
   restr-layer : ∀ {n} (p k : ℕ) (X : Pre (suc n)) (q : ℕ) .(h : q ≤ k)
-    (z : El (frame p (k +2) X)) →
-    El (layer p (suc k) X z) → El (layer p k (X .pre) (restr-frame p (suc k) X (suc q) h z))
+    (z : Dom (frame p (k +2) X)) →
+    Dom (layer p (suc k) X z) →
+    Dom (layer p k (X .pre) (restr-frame p (suc k) X (suc q) h z))
   restr-layer zero k X q h z l = restr-frame 1 k X q h l
   restr-layer (suc p) k X q h z l = snd (restr-frame (p +2) k X q h (z , l))
 
@@ -157,12 +158,12 @@ After exposing the last family, the last component of the packed prefix becomes 
   view (suc p) k X z = unfold p _ _ (expose p k X) z
 
   decode : ∀ {n} p k (X : Pre (suc n)) z →
-    El (layer p k X z) → El (painting p k (X .pre) (X .fil) (restr-frame p k X 0 tt z))
-  decode p k X z = cast El (view p k X z)
+    Dom (layer p k X z) → Dom (painting p k (X .pre) (X .fil) (restr-frame p k X 0 tt z))
+  decode p k X z = cast Dom (view p k X z)
 
   restr-painting : ∀ {n} p k (X : Pre (suc n)) E q .(h : q ≤ k) z →
-    El (painting p (suc k) X E z) →
-    El (painting p k (X .pre) (X .fil) (restr-frame p k X q h z))
+    Dom (painting p (suc k) X E z) →
+    Dom (painting p k (X .pre) (X .fil) (restr-frame p k X q h z))
   restr-painting p k X E zero _ z (l , _) = decode p k X z l
   restr-painting p zero X E (suc q) ()
   restr-painting zero (suc k) X E (suc q) h z (l , c) =
@@ -179,12 +180,12 @@ Change both prefixes along `expose`. The resulting map pairs the restriction of 
   change : ∀ p {X X' Y Y' : Row p} → X ≡ᵉ X' → Y ≡ᵉ Y' → Hom p X Y → Hom p X' Y'
   change p same same f = f
 
-  projecting : ∀ p (X : Row (p +2)) (Y : Row (suc p)) (G : B (suc p) Y → Code)
+  projecting : ∀ p (X : Row (p +2)) (Y : Row (suc p)) (G : B (suc p) Y → Universe)
     (α : X ≡ᵉ (Y , G)) (Y' : Row (suc p)) (β : Y ≡ᵉ Y') →
     change (suc p) (ap (merge (suc p)) α) β
       (cast (Hom (suc p) (merge (suc p) X)) (ap fst α) (proj (suc p) X)) ≡ᵉ
     (cast (Hom p (merge p Y)) (ap fst β) (proj p Y) ,
-     λ z w → cast El (unfold p Y Y' β z) (fst w))
+     λ z w → cast Dom (unfold p Y Y' β z) (fst w))
   projecting p ._ Y G same .Y same = same
 
   lifting : ∀ p (X X' Y Y' : Row (suc p)) (α : X ≡ᵉ X') (β : Y ≡ᵉ Y')
@@ -222,11 +223,11 @@ At the seed the structured map is just a function.
              → frame 1 k X ≡ᵉ painting 0 k (X .pre) (X .fil) tt
   first-view k X = view 0 k X tt
 
-  first-project : ∀ (X : Row 1) (Y : Code) (G : El Y → Code)
-    (α : X ≡ᵉ (Y , G)) (Y' : Code) (β : Y ≡ᵉ Y') →
+  first-project : ∀ (X : Row 1) (Y : Universe) (G : Dom Y → Universe)
+    (α : X ≡ᵉ (Y , G)) (Y' : Universe) (β : Y ≡ᵉ Y') →
     change 0 (ap (merge 0) α) β
       (cast (Hom 0 (merge 0 X)) (ap fst α) (proj 0 X)) ≡ᵉ
-    (λ w → cast El β (fst w))
+    (λ w → cast Dom β (fst w))
   first-project ._ Y G same .Y same = same
 
   initial : ∀ {n} k (X : Pre (n +2)) q .(h : q ≤ k) →
@@ -251,13 +252,13 @@ The stored projection square transports the last label. Compare both routes in a
 ```agda
   module _ (p : ℕ) where
     send : ∀ Z W (m : Hom (suc p) Z W) →
-        Σ (B p (fst Z)) (λ x → El (snd Z x)) → Σ (B p (fst W)) (λ x → El (snd W x))
+        Σ (B p (fst Z)) (λ x → Dom (snd Z x)) → Σ (B p (fst W)) (λ x → Dom (snd W x))
     send Z W m (x , a) = act (d p) _ _ (fst m) x , snd m x a
 
     read : ∀ Z W (e : Z ≡ᵉ W) (x : B p (merge p Z)) →
-           El (snd Z (restr p Z x)) → Σ (B p (fst W)) (λ x → El (snd W x))
+           Dom (snd Z (restr p Z x)) → Σ (B p (fst W)) (λ x → Dom (snd W x))
     read Z W e x a = act (d p) _ _ (cast (Hom p (merge p Z)) (ap fst e)
-      (proj p Z)) x , cast El (unfold p Z W e x) a
+      (proj p Z)) x , cast Dom (unfold p Z W e x) a
 
     funShift : ∀ {A Z : Set} (E : A → Set) {x y : A} (e : x ≡ᵉ y) (a : Z → E x) →
       _≡_ {A = Σ A (λ t → Z → E t)} (x , a) (y , λ l → cast E e (a l))
@@ -266,7 +267,7 @@ The stored projection square transports the last label. Compare both routes in a
     apply : ∀ (X Y X' Y' : Row (suc p)) (α : X ≡ᵉ X') (β : Y ≡ᵉ Y')
       (f : Hom (suc p) X Y) (g : Hom (suc p) X' Y') →
       change (suc p) α β f ≡ᵉ g → (x : B p (merge p X)) →
-      _≡_ {A = Σ (B p (fst Y')) (λ z → El (snd X (restr p X x)) → El (snd Y' z))}
+      _≡_ {A = Σ (B p (fst Y')) (λ z → Dom (snd X (restr p X x)) → Dom (snd Y' z))}
            (act (d p) _ _ (fst g)
               (act (d p) _ _ (cast (Hom p (merge p X)) (ap fst α) (proj p X)) x) ,
             λ l → snd (send X' Y' g (read X X' α x l)))
@@ -274,12 +275,12 @@ The stored projection square transports the last label. Compare both routes in a
               (act (d p) _ _ (lift p X Y f) x) , λ l → snd (read Y Y' β
                 (act (d p) _ _ (lift p X Y f) x) (snd (act (d (suc p)) X Y f (x , l)))))
     apply X Y .X .Y same same f .f same x =
-      funShift (λ y → El (snd Y y)) (s p (fst X) (fst Y) (fst f) (snd X) (snd Y) (snd f) x)
+      funShift (λ y → Dom (snd Y y)) (s p (fst X) (fst Y) (fst f) (snd X) (snd Y) (snd f) x)
         (snd f (restr p X x))
 
-  eval : ∀ (X Y X' Y' : Code) (α : X ≡ᵉ X') (β : Y ≡ᵉ Y')
-    (f : El X → El Y) (g : El X' → El Y') → change 0 α β f ≡ᵉ g →
-    (x : El X) → g (cast El α x) ≡ cast El β (f x)
+  eval : ∀ (X Y X' Y' : Universe) (α : X ≡ᵉ X') (β : Y ≡ᵉ Y')
+    (f : Dom X → Dom Y) (g : Dom X' → Dom Y') → change 0 α β f ≡ᵉ g →
+    (x : Dom X) → g (cast Dom α x) ≡ cast Dom β (f x)
   eval X Y .X .Y same same f .f same x = refl
 ```
 
@@ -287,12 +288,12 @@ Keep the layer argument under a function type. The path of frames then depends o
 
 ```agda
   commute : ∀ {n} p k (X : Pre (n +2)) q .(h : q ≤ k)
-            (z : El (frame p (k +2) X)) →
+            (z : Dom (frame p (k +2) X)) →
     let Y = X .pre
         w = restr-frame p (suc k) X 0 tt z
         u = restr-frame p (suc k) X (suc q) h z
-    in _≡_ {A = Σ (El (frame p k (Y .pre)))
-      (λ t → El (layer p (suc k) X z) → El (painting p k (Y .pre) (Y .fil) t))}
+    in _≡_ {A = Σ (Dom (frame p k (Y .pre)))
+      (λ t → Dom (layer p (suc k) X z) → Dom (painting p k (Y .pre) (Y .fil) t))}
          (restr-frame p k Y q h w
            , λ l → restr-painting p k Y (X .fil) q h w (decode p (suc k) X z l))
          (restr-frame p k Y 0 tt u , λ l → decode p k Y u (restr-layer p k X q h z l))
@@ -311,8 +312,8 @@ An internal prefix with no stored fillers may still have a positive frame index.
 
 ```agda
   trivial : ∀ p → Row p → Set
-  trivial zero X = isContr (El X)
-  trivial (suc p) (x , a) = trivial p x × (∀ z → isContr (El (a z)))
+  trivial zero X = isContr (Dom X)
+  trivial (suc p) (x , a) = trivial p x × (∀ z → isContr (Dom (a z)))
 
   foldTrivial : ∀ p (X : Row (suc p)) → trivial (suc p) X → trivial p (merge p X)
   foldTrivial zero (x , a) (u , v) = isContrΣ u v
@@ -327,7 +328,7 @@ An internal prefix with no stored fillers may still have a positive frame index.
   packTrivial p zero D = baseTrivial p D
   packTrivial p (suc k) D = foldTrivial p _ (packTrivial (suc p) k D)
 
-  emptyLayer : ∀ p k X z → isContr (El (layer {zero} p k X z))
+  emptyLayer : ∀ p k X z → isContr (Dom (layer {zero} p k X z))
   emptyLayer zero k X z = packTrivial 0 k X
   emptyLayer (suc p) k X z = snd (packTrivial (suc p) k X) (restr p (pack (suc p) k X) z)
 ```
@@ -343,9 +344,9 @@ private
   unitBoth : Both (λ (_ _ : ⊤) → ⊤)
   unitBoth = (λ _ → (tt , tt) , λ _ → refl) , λ _ → (tt , tt) , λ _ → refl
 
-  labelBoth : (V : Universe) (open Universe V) {A : Set} {B Z : Code}
-    (e : Z ≡ᵉ B) → (R : A → El B → Set) → Both R →
-    Both (λ (a : ⊤ → A) (z : El Z) → R (a tt) (cast El e z))
+  labelBoth : (V : Class) (open Class V) {A : Set} {B Z : Universe}
+    (e : Z ≡ᵉ B) → (R : A → Dom B → Set) → Both R →
+    Both (λ (a : ⊤ → A) (z : Dom Z) → R (a tt) (cast Dom e z))
   labelBoth V same R t =
     (λ a → t .fst (a tt)) , λ y →
     let h = t .snd y in
@@ -367,8 +368,8 @@ private
 An operation defined only at unit arity need not come from one defined at every arity. Apply the same proof about grouped rows with a single possible arity. Its label arguments are contractible.
 
 ```agda
-module Correspondence (V : Universe) (law : SplitLeibniz) where
-  open Universe V
+module Correspondence (V : Class) (law : SplitLeibniz) where
+  open Class V
   open import Bonak.Lib.Relations
   ep = endpoint law
   module H = Fold V ep
@@ -399,7 +400,8 @@ module Correspondence (V : Universe) (law : SplitLeibniz) where
         (V.keepF J p k B (V.hard B) q hq tt m
          (V.keepF J p (suc k) D (V.hard D) 0 tt tt d source))
 
-    section : (P : Pre `⊤ (n +2)) → El (frame `⊤ p (k +2) P) → El (frame `⊤ p k (P .pre .pre))
+    section : (P : Pre `⊤ (n +2)) →
+      Dom (frame `⊤ p (k +2) P) → Dom (frame `⊤ p k (P .pre .pre))
     section P x = restr-frame `⊤ p k (P .pre) q hq tt
       (restr-frame `⊤ p (suc k) P 0 tt tt x)
 
@@ -425,14 +427,14 @@ The layer and painting relations lie over a frame witness. At the first layer th
 
 ```agda
   frame-rel : ∀ {n} p k (D : U.Pre `⊤ n) →
-    El (U.frame `⊤ p k D) → El (H.frame p k (tr D)) → Set
+    Dom (U.frame `⊤ p k D) → Dom (H.frame p k (tr D)) → Set
   frames : ∀ {n} p k (D : U.Pre `⊤ n) → Both (frame-rel p k D)
   family D E p y = E p (back {R = frame-rel p 0 D} (frames p 0 D) y)
 
   layer-rel : ∀ {n} p k (D : U.Pre `⊤ n) {x y} → frame-rel p (suc k) D x y →
-    El (U.layer `⊤ p k D x) → El (H.layer p k (tr D) y) → Set
+    Dom (U.layer `⊤ p k D x) → Dom (H.layer p k (tr D) y) → Set
   painting-rel : ∀ {n} p k (D : U.Pre `⊤ n) E {x y} → frame-rel p k D x y →
-    El (U.painting `⊤ p k D E x) → El (H.painting p k (tr D) (family D E) y) → Set
+    Dom (U.painting `⊤ p k D E x) → Dom (H.painting p k (tr D) (family D E) y) → Set
 
   layers : ∀ {n} p k (D : U.Pre `⊤ n) {x y} (a : frame-rel p (suc k) D x y) →
     Both (layer-rel p k D a)
@@ -469,7 +471,7 @@ The first frame drops a unit field on the history side. At later steps both fram
       (u tt) (H.decode p k (tr D) y v)
 
   painting-rel p zero D E {x} {y} a u v =
-    PathP (λ i → El (E p (align {R = frame-rel p 0 D} (frames p 0 D) a i))) u v
+    PathP (λ i → Dom (E p (align {R = frame-rel p 0 D} (frames p 0 D) a i))) u v
   painting-rel zero (suc k) D E a (u , l) (v , t) =
     Σ[ b ∈ layer-rel 0 k D a u v ] painting-rel 1 k D E (a , b) l t
   painting-rel (suc p) (suc k) D E a (u , l) (v , t) =
@@ -483,15 +485,15 @@ Use the dependent-pair lemma for a frame or painting, and the equivalence betwee
 ```agda
   frames zero k D = unitBoth
   frames 1 k D =
-    forgetUnit {X = λ x → El (U.layer `⊤ 0 k D x)} {Y = El (H.frame 1 k (tr D))}
+    forgetUnit {X = λ x → Dom (U.layer `⊤ 0 k D x)} {Y = Dom (H.frame 1 k (tr D))}
       {R = frame-rel 0 (suc k) D}
       (layer-rel 0 k D)
-      (combine {R = frame-rel 0 (suc k) D} {X = λ x → El (U.layer `⊤ 0 k D x)}
-        {Y = λ y → El (H.layer 0 k (tr D) y)}
+      (combine {R = frame-rel 0 (suc k) D} {X = λ x → Dom (U.layer `⊤ 0 k D x)}
+        {Y = λ y → Dom (H.layer 0 k (tr D) y)}
         (layer-rel 0 k D) unitBoth (layers 0 k D))
   frames (p +2) k D =
-    combine {R = frame-rel (suc p) (suc k) D} {X = λ x → El (U.layer `⊤ (suc p) k D x)}
-      {Y = λ y → El (H.layer (suc p) k (tr D) y)}
+    combine {R = frame-rel (suc p) (suc k) D} {X = λ x → Dom (U.layer `⊤ (suc p) k D x)}
+      {Y = λ y → Dom (H.layer (suc p) k (tr D) y)}
       (layer-rel (suc p) k D) (frames (suc p) (suc k) D) (layers (suc p) k D)
 
   layers {zero} p k D {x} {y} a = (λ _ →
@@ -503,17 +505,17 @@ Use the dependent-pair lemma for a frame or painting, and the equivalence betwee
       (paintings p k (D .pre) (D .fil) (restr-frame-rel p k D 0 tt a))
 
   paintings p zero D E a =
-    pathBoth (λ i → El (E p (align {R = frame-rel p 0 D} (frames p 0 D) a i)))
+    pathBoth (λ i → Dom (E p (align {R = frame-rel p 0 D} (frames p 0 D) a i)))
   paintings zero (suc k) D E {x} {y} a =
     combine {R = layer-rel zero k D a}
-      {X = λ u → El (U.painting `⊤ 1 k D E (x , u))}
-      {Y = λ v → El (H.painting 1 k (tr D) (family D E) (H.push zero k (tr D) y v))}
+      {X = λ u → Dom (U.painting `⊤ 1 k D E (x , u))}
+      {Y = λ v → Dom (H.painting 1 k (tr D) (family D E) (H.push zero k (tr D) y v))}
       (λ b → painting-rel 1 k D E (a , b)) (layers zero k D a)
       (λ b → paintings 1 k D E (a , b))
   paintings (suc p) (suc k) D E {x} {y} a =
     combine {R = layer-rel (suc p) k D a}
-      {X = λ u → El (U.painting `⊤ (p +2) k D E (x , u))}
-      {Y = λ v → El (H.painting (p +2) k (tr D) (family D E) (H.push (suc p) k (tr D) y v))}
+      {X = λ u → Dom (U.painting `⊤ (p +2) k D E (x , u))}
+      {Y = λ v → Dom (H.painting (p +2) k (tr D) (family D E) (H.push (suc p) k (tr D) y v))}
       (λ b → painting-rel (p +2) k D E (a , b)) (layers (suc p) k D a)
       (λ b → paintings (p +2) k D E (a , b))
 ```
@@ -546,13 +548,13 @@ In the successor case of `restr-layer-rel`, the left and right transports start 
       (match i) (source i) (target i)) start
     where
     module K = Twice n p k q h
-    Γ = Σ[ Z ∈ U.Pre `⊤ (n +2) ] El (U.frame `⊤ p (k +2) Z)
+    Γ = Σ[ Z ∈ U.Pre `⊤ (n +2) ] Dom (U.frame `⊤ p (k +2) Z)
     E : Γ → Set
-    E (Z , t) = Σ[ z ∈ El (H.frame p (k +2) (tr Z)) ] frame-rel p (k +2) Z t z
+    E (Z , t) = Σ[ z ∈ Dom (H.frame p (k +2) (tr Z)) ] frame-rel p (k +2) Z t z
     X : Γ → Set
-    X (Z , _) = El (U.frame `⊤ p k (Z .pre .pre))
+    X (Z , _) = Dom (U.frame `⊤ p k (Z .pre .pre))
     Y : Γ → Set
-    Y (Z , _) = El (H.frame p k (tr (Z .pre .pre)))
+    Y (Z , _) = Dom (H.frame p k (tr (Z .pre .pre)))
     left : ∀ γ → X γ
     left (Z , t) = K.section Z t
     left' : ∀ γ → X γ
@@ -584,12 +586,12 @@ In the successor case of `restr-layer-rel`, the left and right transports start 
       (λ z i j γ → K.rigidity (λ t Z w → z t (Z , w)) i j (fst γ) (snd γ))
       right left' right' lhs rhs a₀ a₁ (D , x) (y , a)
 
-    source : (i : I) → El (U.painting `⊤ p k (D .pre .pre) (D .pre .fil) (lhs (D , x) i))
+    source : (i : I) → Dom (U.painting `⊤ p k (D .pre .pre) (D .pre .fil) (lhs (D , x) i))
     source i = subst-filler
-      (λ z → El (U.painting `⊤ p k (D .pre .pre) (D .pre .fil) z)) (lhs (D , x))
+      (λ z → Dom (U.painting `⊤ p k (D .pre .pre) (D .pre .fil) z)) (lhs (D , x))
       (U.restr-painting `⊤ p k (D .pre) (D .fil) q h tt
         (U.restr-frame `⊤ p (suc k) D 0 tt tt x) (u tt)) i
-    target : (i : I) → El (H.painting p k (tr (D .pre .pre))
+    target : (i : I) → Dom (H.painting p k (tr (D .pre .pre))
       (family (D .pre .pre) (D .pre .fil)) (rhs (D , x) (y , a) i))
     target i = snd (H.commute p k (tr D) q h y i) v
     start = restr-painting-rel p k (D .pre) (D .fil) q h (restr-frame-rel p (suc k) D 0 tt a)
@@ -601,7 +603,7 @@ In the successor case of `restr-layer-rel`, the left and right transports start 
 The history consumes the first choice at each recursive call. Rows grow at the other end. The identity `reach` relates the states obtained in these two orders.
 
 ```agda
-module Insert (V : Universe) (ep : Endpoint) where
+module Insert (V : Class) (ep : Endpoint) where
   open Limits
   open Fold V ep using (row; centre; advance; module Raw; module Squares)
   open Raw using (State; Pre; HistoryAt; truncate)
@@ -644,8 +646,8 @@ module Insert (V : Universe) (ep : Endpoint) where
 Scanning a tower gives a sequence of prefixes with reflexive bonds. In the reverse direction each bond reindexes the next family to the prefix constructed so far. The [shift](/Bonak/Lib/Limits.lagda.md#shifting-the-sequence) removes the empty prefix.
 
 ```agda
-module Sequence (l : Leibniz) (V : Universe) where
-  open Universe V
+module Sequence (l : Leibniz) (V : Class) where
+  open Class V
   open import Bonak.Lib.Identity using (line)
   open Limits
   module C = Correspondence V (preimage l)
@@ -658,13 +660,13 @@ module Sequence (l : Leibniz) (V : Universe) where
     open import Bonak.Lib.Coinduction using () renaming (item to this; tail to next)
     B = PreAt
     R : ∀ n → B n → Set₁
-    R n p = El (fullframe (toPre n p)) → Code
+    R n p = Dom (fullframe (toPre n p)) → Universe
     cut : ∀ n → B (suc n) → B n
     cut n = fst
     L = Limit B cut
 
     W : ℕ → Set₁
-    W n = Σ (B n) (ν→ n)
+    W n = Σ (B n) (νType→ n)
     step : ∀ n → W n → W (suc n)
     step n (p , v) = (p , this v) , next v
     scan : νTypes → ∀ n → W n
@@ -685,7 +687,7 @@ The function `lift` rebases one filler over the chosen prefix. The second projec
     module Unfold (c : L) where
       u = fst c
       h = snd c
-      go : (n : ℕ) (p : B n) → u n ≡ᵉ p → ν→ n p
+      go : (n : ℕ) (p : B n) → u n ≡ᵉ p → νType→ n p
       this (go n p e) = fst (lift n p (u (suc n)) (h n) e)
       next (go n p e) = go (suc n) _ (snd (lift n p (u (suc n)) (h n) e))
 
@@ -753,11 +755,11 @@ The comparison of frames translates a prefix of length $n + 1$ into a row of ran
   translate : ∀ n → Prefixes n → H.Row n
   translate n a = H.base n (C.tr (T.toPre (suc n) a))
 
-  frames : ∀ n a → H.B n (translate n a) ≃ El (T.fullframe (T.toPre (suc n) a))
+  frames : ∀ n a → H.B n (translate n a) ≃ Dom (T.fullframe (T.toPre (suc n) a))
   frames n a = Links.equiv {R = C.frame-rel (suc n) 0 (T.toPre (suc n) a)}
     (C.frames (suc n) 0 (T.toPre (suc n) a))
 
-  new : ∀ n a → Iso (R (suc n) a) (H.B n (translate n a) → Code)
+  new : ∀ n a → Iso (R (suc n) a) (H.B n (translate n a) → Universe)
   new n a = iso
     (λ G y → T.toFil (T.toPre (suc n) a) G (suc n) (fst e y))
     (λ G x → G (E.invEq e x))
@@ -767,12 +769,12 @@ The comparison of frames translates a prefix of length $n + 1$ into a row of ran
     where
     e = frames n a
     self : (G : R (suc n) a) → ∀ x → T.toFil (T.toPre (suc n) a) G (suc n) x ≡ G x
-    self = extendAt-self `⊤ (suc n) (λ k → El (C.U.frame `⊤ k 0 (T.toPre (suc n) a)))
+    self = extendAt-self `⊤ (suc n) (λ k → Dom (C.U.frame `⊤ k 0 (T.toPre (suc n) a)))
 
   prefix : ∀ n → E.isEquiv (translate n)
   prefix zero = snd (equiv (iso (translate 0) (λ c → tt* , λ _ → c)
     (λ _ → refl) (λ _ → refl)))
-  prefix (suc n) = snd (equiv (total {F = R (suc n)} {G = λ b → H.B n b → Code}
+  prefix (suc n) = snd (equiv (total {F = R (suc n)} {G = λ b → H.B n b → Universe}
     (E.asIso (translate n , prefix n)) (new n)))
 ```
 
@@ -807,11 +809,11 @@ Each finite comparison inserts the canonical square choices. The contraction of 
 
 ## Equivalence and equality
 
-The two theorems are the instances of `comparisonEquiv` for the universe of all small types and for the types of a given height. In both cases univalence gives a path whose transport agrees with the forward map.
+The two theorems are the instances of `comparisonEquiv` for the class of all small types and for the class of types of a given height. In both cases univalence gives a path whose transport agrees with the forward map.
 
 ```agda
 module Compare (l : Leibniz) where
-  module ForUniverse (V : Universe) = Sequence l V
+  module ForUniverse (V : Class) = Sequence l V
 
   νTypes≃SST : Nu.νTypes ⊤ ≃ Hist.SST
   νTypes≃SST = ForUniverse.comparisonEquiv AllTypes
@@ -823,7 +825,7 @@ module Compare (l : Leibniz) where
   νTypes≡SST-β = uaβ νTypes≃SST
 
   module _ (h : ℕ) where
-    open Universe (HTypes h) using (`⊤)
+    open Class (HTypes h) using (`⊤)
 
     νhTypes≃SST≤ : Nu.νhTypes h `⊤ ≃ Hist.SST≤ h
     νhTypes≃SST≤ = ForUniverse.comparisonEquiv (HTypes h)

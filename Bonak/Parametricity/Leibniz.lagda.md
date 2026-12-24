@@ -11,7 +11,7 @@ open import Bonak.Lib.Equiv using
   (J; Path; _≃_; equiv; iso; isEquiv; equiv-proof; fiber; pathToEquiv;
    ua; ua-gluePt; ua-unglue)
 open import Bonak.Lib.Relations using (Rigid)
-open import Bonak.Parametricity.Universe using (Universe)
+open import Bonak.Parametricity.Universe using (Class)
 import Bonak.Lib.Identity as Id
 
 LeibnizEq : (A : Set) → A → A → Set₁
@@ -234,15 +234,15 @@ none = names ⊥ (isProp→isSet isProp⊥)
 
 ## Factoring inside a universe
 
-The rest of this page works over a [universe](/Bonak/Parametricity/Universe.lagda.md) `V`, and all families of fillers consist of codes of `V`. The intermediate types of the factorization belong to `V` as well, because the small type `T` occurs only as the index of a product. The endpoint rule therefore applies with `T` ranging over all small types, for any choice of `V`.
+The rest of this page works over the universe of a [class](/Bonak/Parametricity/Universe.lagda.md) `V` of small types, and all families of fillers consist of codes of `V`. The intermediate types of the factorization belong to `V` as well, because the small type `T` occurs only as the index of a product. The endpoint rule therefore applies with `T` ranging over all small types, for any choice of `V`.
 
 ```agda
-module Within (V : Universe) where
-  open Universe V
+module Within (V : Class) where
+  open Class V
 
-  module CodeSpan {R A : Code} (f : El R → El A) where
+  module CodeSpan {R A : Universe} (f : Dom R → Dom A) where
     open PathSpan f public
-    span : Set → Code
+    span : Set → Universe
     span T = C T , containsΣ (snd A) λ a → containsΠ λ _ →
       containsΣ (snd R) λ r → contains≡ (snd A) (f r) a
 
@@ -260,7 +260,7 @@ Adding a family with specified inputs preserves rigidity of an earlier section. 
 ```agda
   module Weaken {Γ : Set₁} (B S : Γ → Set) (b : (γ : Γ) → S γ → B γ)
                 (X : Γ → Set) (x : ∀ γ → X γ) where
-    old : (γ : Γ) (A : B γ → Code) (a : (s : S γ) → El (A (b γ s))) → X γ
+    old : (γ : Γ) (A : B γ → Universe) (a : (s : S γ) → Dom (A (b γ s))) → X γ
     old γ _ _ = x γ
 
     weaken : SplitLeibniz → Rigid x → Rigid old
@@ -268,7 +268,7 @@ Adding a family with specified inputs preserves rigidity of an earlier section. 
       where
       atUnit : (γ : Γ) → (λ j → p j γ (λ _ → `⊤) (λ _ → tt)) ≡ refl
       atUnit γ k j = h (λ m δ → p m δ (λ _ → `⊤) (λ _ → tt)) k j γ
-      proof : (γ : Γ) (A : B γ → Code) (a : ∀ s → El (A (b γ s))) →
+      proof : (γ : Γ) (A : B γ → Universe) (a : ∀ s → Dom (A (b γ s))) →
               (λ j → p j γ A a) ≡ refl
       proof γ A a = toOne ∙ sym (endpoints L observe) ∙ toZero ∙ atUnit γ
         where
@@ -288,24 +288,24 @@ Adding a family with specified inputs preserves rigidity of an earlier section. 
 For a row with boundary map `b`, the fibre of `b` over a boundary is the free choice of a filler. It belongs to `V` when the types of positions and boundaries do. An assignment of fillers gives a map from this free family to the assigned one. We observe both the selected boundary and its filler so that projection always lands in a fixed small type.
 
 ```agda
-  module Choose (B S : Code) (b : El S → El B) (t : El S) where
-    Input : (El B → Code) → Set
-    Input A = (s : El S) → El (A (b s))
+  module Choose (B S : Universe) (b : Dom S → Dom B) (t : Dom S) where
+    Input : (Dom B → Universe) → Set
+    Input A = (s : Dom S) → Dom (A (b s))
 
-    Free : El B → Code
+    Free : Dom B → Universe
     Free y = fiber b y , containsΣ (snd S) λ s → contains≡ (snd B) (b s) y
     generators : Input Free
     generators s = s , refl
 
-    Cell : (El B → Code) → Set
-    Cell A = Σ (El B) (λ y → El (A y))
+    Cell : (Dom B → Universe) → Set
+    Cell A = Σ (Dom B) (λ y → Dom (A y))
     Loop : Set₁
-    Loop = (A : El B → Code) (a : Input A) → Path (Cell A) (b t , a t) (b t , a t)
+    Loop = (A : Dom B → Universe) (a : Input A) → Path (Cell A) (b t , a t) (b t , a t)
 
-    module _ (L : SplitLeibniz) (k : Loop) (A : El B → Code) (a : Input A) where
-      f : (y : El B) → El (Free y) → El (A y)
-      f y (s , p) = subst (λ z → El (A z)) p (a s)
-      module W (y : El B) = CodeSpan {Free y} {A y} (f y)
+    module _ (L : SplitLeibniz) (k : Loop) (A : Dom B → Universe) (a : Input A) where
+      f : (y : Dom B) → Dom (Free y) → Dom (A y)
+      f y (s , p) = subst (λ z → Dom (A z)) p (a s)
+      module W (y : Dom B) = CodeSpan {Free y} {A y} (f y)
       w : (T : Set) → Input (λ y → W.span y T)
       w T s = W.put (b s) T (generators s)
       v : Input A
@@ -338,10 +338,10 @@ For a row with boundary map `b`, the fibre of `b` over a boundary is the free ch
 The total space of the free family retracts onto the type of positions. A loop at a selected position therefore controls a loop at the selected boundary and filler together.
 
 ```agda
-  module Row {Γ : Set₁} (B S : Γ → Code) (b : (γ : Γ) → El (S γ) → El (B γ))
-             (t : (γ : Γ) → El (S γ)) where
+  module Row {Γ : Set₁} (B S : Γ → Universe) (b : (γ : Γ) → Dom (S γ) → Dom (B γ))
+             (t : (γ : Γ) → Dom (S γ)) where
     module C (γ : Γ) = Choose (B γ) (S γ) (b γ) (t γ)
-    choose : (γ : Γ) (A : El (B γ) → Code) (a : C.Input γ A) → C.Cell γ A
+    choose : (γ : Γ) (A : Dom (B γ) → Universe) (a : C.Input γ A) → C.Cell γ A
     choose γ A a = b γ (t γ) , a (t γ)
 
     projection : SplitLeibniz → Rigid t → Rigid choose
@@ -362,11 +362,11 @@ The total space of the free family retracts onto the type of positions. A loop a
 The first application selects a label by its name. The names form a set, so they have a code in `V`.
 
 ```agda
-  Arg : Names → Code → Set
-  Arg J T = N J → El T
+  Arg : Names → Universe → Set
+  Arg J T = N J → Dom T
 
   select : (H J : Names) → SplitLeibniz → (f : N J → N H) →
-    Rigid {A = (T : Code) → Arg H T → Arg J T} (λ T c j → c (f j))
+    Rigid {A = (T : Universe) → Arg H T → Arg J T} (λ T c j → c (f j))
   select H J L f p i j T c t =
     M.transfer L k (λ _ → T) c centre i j .snd
     where

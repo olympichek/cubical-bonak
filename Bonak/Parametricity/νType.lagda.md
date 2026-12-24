@@ -1,6 +1,6 @@
 # ν-types with explicit face identities
 
-The type of face labels determines the shapes. Unit gives augmented semi-simplicial types, and two labels give semi-cubical types. The tower is defined over a [universe](/Bonak/Parametricity/Universe.lagda.md) of small types, from which the labels and the fillers are taken. Its instances `νTypes` and `νhTypes` contain all small types and the types of a given truncation height. The tower stores the face identities used in the decomposition into frames, layers and paintings, and its definition takes no parametricity argument.
+The type of face labels determines the shapes. Unit gives augmented semi-simplicial types, and two labels give semi-cubical types. The tower is defined over a [universe](/Bonak/Parametricity/Universe.lagda.md) of small types, from which the labels and the fillers are taken. Its instances `νTypes` and `νhTypes` use the universe of all small types and the universe of types of a given truncation height. The tower stores the face identities used in the decomposition into frames, layers and paintings, and its definition takes no parametricity argument.
 
 See [the coinductive tower](#the-coinductive-tower) for the observations and [the comparison theorem](/Bonak/Parametricity/Proofs/FaceIdentities.lagda.md#the-comparison-theorem) for the role of the Leibniz principle.
 
@@ -12,7 +12,7 @@ The identities at one length form a sequence in `p`. The identity at `p +1` comp
 
 A prefix has two parts. The store `S : Store n` holds one stream of identities for each length below `n`. The prefix `D : Pre T S` holds the filler families, for a type `T` of labels. A store mentions neither labels nor fillers, because each of its identities is one operation on all label types of the universe and all prefixes over the preceding stores. A family of unrelated pointwise choices would require a different uniqueness argument.
 
-The operations `frame`, `layer` and `painting` return codes of the universe, that is, small types with a proof of membership. The clauses combine these codes with the unit type, dependent sums and dependent products. All boundaries therefore belong to the universe by construction.
+The operations `frame`, `layer` and `painting` return elements of `Universe`, that is, codes consisting of a small type and a proof of membership. The clauses combine these codes with the unit type, dependent sums and dependent products. All boundaries therefore belong to the universe by construction.
 
 ```agda
 {-# OPTIONS --no-require-unique-meta-solutions --termination-depth=2 #-}
@@ -25,8 +25,8 @@ open import Bonak.Lib.LeProp
 open import Bonak.Parametricity.Universe public
 open import Bonak.Lib.Coinduction using (module Chain)
 
-module Over (V : Universe) where
-  open Universe V
+module Over (V : Class) where
+  open Class V
 ```
 
 ## Stored identities
@@ -67,45 +67,46 @@ A stream `s` determines the first `p` identities and the next one at every `p`. 
 The fillers over `D : Pre T S` form a family over the full frames at every `p`, as in the ν-set tower. These frames use the identities at the length of `D`, so a prefix of length `suc n` consists of the stream `s` in its store, a prefix over `S` and fillers over that prefix.
 
 ```agda
-  Pre : (T : Code) {n : ℕ} → Store n → Set₁
-  Fil : {T : Code} {n : ℕ} {S : Store n} → Choices S → Pre T S → Set₁
+  Pre : (T : Universe) {n : ℕ} → Store n → Set₁
+  Fil : {T : Universe} {n : ℕ} {S : Store n} → Choices S → Pre T S → Set₁
 
   Pre T {zero} S = Unit*
   Pre T {suc n} (S , s) = Snoc (Pre T S) (Fil s)
 
-  frame : {T : Code} {n : ℕ} {S : Store n} (p k : ℕ) (c : Past S p) (D : Pre T S) → Code
-  Fil s D = (p : ℕ) → El (frame p 0 (past s p) D) → Code
+  frame : {T : Universe} {n : ℕ} {S : Store n}
+    (p k : ℕ) (c : Past S p) (D : Pre T S) → Universe
+  Fil s D = (p : ℕ) → Dom (frame p 0 (past s p) D) → Universe
 
-  painting : {T : Code} {n : ℕ} {S : Store n} (p k : ℕ) (s : Choices S)
-             (D : Pre T S) (E : Fil s D) (d : El (frame p k (past s p) D)) → Code
+  painting : {T : Universe} {n : ℕ} {S : Store n} (p k : ℕ) (s : Choices S)
+             (D : Pre T S) (E : Fil s D) (d : Dom (frame p k (past s p) D)) → Universe
 
-  layer : {T : Code} {n : ℕ} {S : Store n} (p k : ℕ) (c : Past S p)
-          (D : Pre T S) (d : El (frame p (k +1) c D)) → Code
+  layer : {T : Universe} {n : ℕ} {S : Store n} (p k : ℕ) (c : Past S p)
+          (D : Pre T S) (d : Dom (frame p (k +1) c D)) → Universe
 ```
 
 Restricting a frame uses the identities `c` at the length of `D`. The resulting frame uses the stream `s` one length below. Restricting a layer also takes the identity `a` that follows `c`.
 
 ```agda
-  restr-frame : {T : Code} {n : ℕ} {S : Store n} {s : Choices S}
+  restr-frame : {T : Universe} {n : ℕ} {S : Store n} {s : Choices S}
                 (p k : ℕ) (c : Past (S , s) p) (D : Pre T (S , s))
-                (q : ℕ) .(Hq : q ≤ k) (ε : El T)
-                (d : El (frame p (k +1) c D))
-                → El (frame p k (past s p) (D .pre))
+                (q : ℕ) .(Hq : q ≤ k) (ε : Dom T)
+                (d : Dom (frame p (k +1) c D))
+                → Dom (frame p k (past s p) (D .pre))
 
-  restr-painting : {T : Code} {n : ℕ} {S : Store n} {s : Choices S}
+  restr-painting : {T : Universe} {n : ℕ} {S : Store n} {s : Choices S}
                    (p k : ℕ) (t : Choices (S , s)) (D : Pre T (S , s)) (E : Fil t D)
-                   (q : ℕ) .(Hq : q ≤ k) (ε : El T)
-                   (d : El (frame p (k +1) (past t p) D))
-                   (e : El (painting p (k +1) t D E d))
-                   → El (painting p k s (D .pre) (D .fil)
+                   (q : ℕ) .(Hq : q ≤ k) (ε : Dom T)
+                   (d : Dom (frame p (k +1) (past t p) D))
+                   (e : Dom (painting p (k +1) t D E d))
+                   → Dom (painting p k s (D .pre) (D .fil)
                        (restr-frame p k (past t p) D q Hq ε d))
 
-  restr-layer : {T : Code} {n : ℕ} {S : Store n} {s : Choices S}
+  restr-layer : {T : Universe} {n : ℕ} {S : Store n} {s : Choices S}
                 (p k : ℕ) (c : Past (S , s) p) (a : coh-frame-type (S , s) p c)
-                (D : Pre T (S , s)) (q : ℕ) .(Hq : q ≤ k) (ε : El T)
-                (d : El (frame p (k +2) c D))
-                (l : El (layer p (k +1) c D d))
-                → El (layer p k (past s p) (D .pre)
+                (D : Pre T (S , s)) (q : ℕ) .(Hq : q ≤ k) (ε : Dom T)
+                (d : Dom (frame p (k +2) c D))
+                (l : Dom (layer p (k +1) c D d))
+                → Dom (layer p k (past s p) (D .pre)
                     (restr-frame p (k +1) c D (q +1) Hq ε d))
 ```
 
@@ -116,7 +117,7 @@ The identity at `p` states that the faces with indices `r ≤ q ≤ k` commute. 
   coh-frame-type {suc zero} S p c = Unit*
   coh-frame-type {suc (suc n)} ((S , s) , t) p c =
     (k q : ℕ) .(Hq : q ≤ k) (r : ℕ) .(Hr : r ≤ q)
-    (T : Code) (D : Pre T ((S , s) , t)) (ε ω : El T) (d : El (frame p (k +2) c D)) →
+    (T : Universe) (D : Pre T ((S , s) , t)) (ε ω : Dom T) (d : Dom (frame p (k +2) c D)) →
     restr-frame p k (past t p) (D .pre) q Hq ε
       (restr-frame p (k +1) c D r (Hr ↕ ↑ Hq) ω d)
     ≡ restr-frame p k (past t p) (D .pre) r (Hr ↕ Hq) ω
@@ -137,7 +138,7 @@ A frame at `p +1` splits its state into the identities used by the frame at `p` 
 
   layer {n = zero} p k c D d = `⊤
   layer {T} {suc n} {S , s} p k c D d =
-    `Π (El T) (λ ε → painting p k s (D .pre) (D .fil) (restr-frame p k c D 0 tt ε d))
+    `Π (Dom T) (λ ε → painting p k s (D .pre) (D .fil) (restr-frame p k c D 0 tt ε d))
 
   restr-frame zero k c D q Hq ε d = tt
   restr-frame (p +1) k (c , a) D q Hq ε (d , l) =
@@ -156,7 +157,7 @@ Restricting a layer uses the identity at `r = 0`.
 ```agda
   restr-layer {n = zero} p k c a D q Hq ε d l = tt
   restr-layer {n = suc n} {S , s} {t} p k c a D q Hq ε d l ω =
-    subst (λ x → El (painting p k s (D .pre .pre) (D .pre .fil) x))
+    subst (λ x → Dom (painting p k s (D .pre .pre) (D .pre .fil) x))
       (a k q Hq 0 tt _ D ε ω d)
       (restr-painting p k t (D .pre) (D .fil) q Hq ε _ (l ω))
 ```
@@ -166,17 +167,17 @@ Restricting a layer uses the identity at `r = 0`.
 A finite prefix `PreAt n` stores for each step a filler family of type `FilAt n d`, over the full frames only, and a stream of type `CohAt n d`. The stream supplies the identities at length `suc n`, which the next step uses. The functions `store` and `current` collect the streams of the preceding steps and the stream at length `n`, and `toPre` extends each filler family to all indices. At length zero the identities are trivial. The first entry of `PreAt` after the empty prefix gives the augmentation in the one-label case.
 
 ```agda
-  module Tower (T : Code) where
+  module Tower (T : Universe) where
     PreAt : ℕ → Set₁
     store : ∀ n → PreAt n → Store n
     current : ∀ n (d : PreAt n) → Choices (store n d)
     toPre : ∀ n (d : PreAt n) → Pre T (store n d)
 
-    fullframe : ∀ n → PreAt n → Code
+    fullframe : ∀ n → PreAt n → Universe
     fullframe n d = frame n 0 (past (current n d) n) (toPre n d)
 
     FilAt : ∀ n → PreAt n → Set₁
-    FilAt n d = El (fullframe n d) → Code
+    FilAt n d = Dom (fullframe n d) → Universe
 
     CohAt : ∀ n → PreAt n → Set₁
     CohAt n d = Choices (store n d , current n d)
@@ -192,7 +193,7 @@ A finite prefix `PreAt n` stores for each step a filler family of type `FilAt n 
 
     toFil : ∀ n d → FilAt n d → Fil (current n d) (toPre n d)
     toFil n d E =
-      extendAt `⊤ n (λ p → El (frame p 0 (past (current n d) p) (toPre n d))) E
+      extendAt `⊤ n (λ p → Dom (frame p 0 (past (current n d) p) (toPre n d))) E
 
     toPre zero d = tt*
     toPre (suc n) (d , E , t) = snoc (toPre n d) (toFil n d E)
@@ -201,32 +202,32 @@ A finite prefix `PreAt n` stores for each step a filler family of type `FilAt n 
 The field `this` supplies the next filler family and `coh` supplies the next stream of face identities.
 
 ```agda
-    record ν→ (n : ℕ) (d : PreAt n) : Set₁ where
+    record νType→ (n : ℕ) (d : PreAt n) : Set₁ where
       coinductive
       constructor extend
       field
         this : FilAt n d
         coh : CohAt n d
-        next : ν→ (suc n) (d , this , coh)
-    open ν→ public
+        next : νType→ (suc n) (d , this , coh)
+    open νType→ public
 
     νTypes : Set₁
-    νTypes = ν→ 0 tt*
+    νTypes = νType→ 0 tt*
 ```
 
 ## Unrestricted and truncated types
 
-The tower `νTypes T` takes any small type `T` of labels and imposes no bound on the fillers. In `νhTypes h T` the height $h$ bounds the labels, the colour and each filler. Height zero means sets and height one means groupoids, as in the universe [`HTypes h`](/Bonak/Parametricity/Universe.lagda.md#types-of-a-given-height). The number of layers remains unrestricted.
+The tower `νTypes T` takes any small type `T` of labels and imposes no bound on the fillers. In `νhTypes h T` the height $h$ bounds the labels, the colour and each filler. Height zero means sets and height one means groupoids, as in the class [`HTypes h`](/Bonak/Parametricity/Universe.lagda.md#types-of-a-given-height). The number of layers remains unrestricted.
 
-In a type expression `νTypes T` denotes the infinite tower. In a module application, `module A = νTypes T` exposes its prefixes and observations, including `A.PreAt n` for prefixes of length `n`. The same convention applies to `νhTypes h T`. The continuations `νType→` and `νhType→` specialize the same coinductive record `ν→`.
+In a type expression `νTypes T` denotes the infinite tower. In a module application, `module A = νTypes T` exposes its prefixes and observations, including `A.PreAt n` for prefixes of length `n`. The same convention applies to `νhTypes h T`. The continuations `νhType→` are the instance of the coinductive record `νType→` for types of height $h$.
 
 ```agda
 module νTypes (T : Set) where
-  open Over.Tower AllTypes (T , tt) public renaming (ν→ to νType→)
+  open Over.Tower AllTypes (T , tt) public
 
 module νhTypes (h : ℕ) (T : HType h) where
   open Over.Tower (HTypes h) T public
-    renaming (ν→ to νhType→; νTypes to νhTypes)
+    renaming (νType→ to νhType→; νTypes to νhTypes)
 
 open νTypes public using (νType→; νTypes)
 open νhTypes public using (νhType→; νhTypes)

@@ -1,7 +1,7 @@
 module agents.probes.TypeComputation where
 
 open import Bonak.Lib.Prelude
-open import Bonak.Parametricity.Universe using (module Universe; AllTypes)
+open import Bonak.Parametricity.Universe using (module Class; AllTypes)
 open import Bonak.Parametricity.Leibniz using (Leibniz; preimage)
 open import Bonak.Parametricity.Proofs.FaceIdentities using (module Computed)
 open import Bonak.Parametricity.Examples.νType
@@ -10,15 +10,15 @@ open import Bonak.Truncations.Examples.Regularise using (regularise)
 -- Check the displayed boundaries on the tower with computed choices. The
 -- tower stores codes, so each displayed prefix is first converted by `code`.
 module _ (l : Leibniz) where
-  open Universe AllTypes using (Code; El)
+  open Class AllTypes using (Universe; Dom)
   open Computed.Tower AllTypes (preimage l) (⊤ , tt)
     using (PreAt; toPre; fullframe)
 
-  code : {A : Set} → (A → Set) → A → Code
+  code : {A : Set} → (A → Set) → A → Universe
   code F x = F x , tt
 
   Next : (n : ℕ) {X : Set₁} → (X → PreAt n) → Set₁
-  Next n {X} f = Σ[ D ∈ X ] (El (fullframe (toPre n (f D))) → Set)
+  Next n {X} f = Σ[ D ∈ X ] (Dom (fullframe (toPre n (f D))) → Set)
 
   code1 : SemiSimplicial1′ → PreAt 1
   code1 (D , C) = D , code C
