@@ -21,18 +21,13 @@ The bound must hold after merging a family into a prefix. Keep closure under mer
 ```agda
 module Bounds (h : C.ℕ) where
   open import Bonak.Lib.Prelude
-  open import Bonak.Lib.Truncation using (isNType; isNTypeΣ; isSetDom; isGroupoidDom)
+  open import Bonak.Lib.Truncation using (isNType; isNTypeΣ)
   open Raw using (State; Pre; Boundary; merge; NaturalitySquare; initial; next; restr;
-    Code; El; bounded; module History; Refinement; Carrier; erase)
+    bounded; module History; Refinement; Carrier; erase)
 
   open History (bounded h)
   Bound : Set → Set
   Bound = isNType (suc h)
-
-  code : ∀ (k : ℕ) (u : Code (bounded k)) → isNType (suc k) (El (bounded k) u)
-  code zero = isSetDom
-  code (suc zero) = isGroupoidDom
-  code (suc (suc k)) = snd
 
   record Good (d : State) (R : Refinement d) : Set₂ where
     field
@@ -44,14 +39,14 @@ module Bounds (h : C.ℕ) where
 
   start : Good initial initialRefinement
   ok start = Bound
-  realised start = code h
+  realised start = snd
   boundary start _ v = v
   merge-closed start _ _ = isNTypeΣ (suc h)
 
   advance : ∀ {d} {R : Refinement d} → Good d R →
             (s : NaturalitySquare d) → Good (next d s) (extend R s)
   ok (advance g s) (p , X) = ok g p × (∀ t → Bound (X t))
-  realised (advance g s) (x , A) = realised g x , λ t → code h (A t)
+  realised (advance g s) (x , A) = realised g x , λ t → snd (A t)
   boundary (advance {d} g s) (p , X) (v , k) =
     isNTypeΣ (suc h) (boundary g _ (merge-closed g p X v k)) (λ t → k (restr d p X t))
   merge-closed (advance {d} g s) (p , X) Y (v , k) l =

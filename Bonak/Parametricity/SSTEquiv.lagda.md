@@ -10,8 +10,7 @@ module Bonak.Parametricity.SSTEquiv where
 
 open import Bonak.Lib.Prelude
 open import Bonak.Lib.Prefix
-open import Bonak.Lib.Truncation
-  using (isSet⊤; hset; Dom; isSetDom; hgpd; GDom; isGroupoidDom)
+open import Bonak.Lib.Truncation using (isSet⊤)
 open import Bonak.Parametricity.Universe using (Universe; Code; El; TypeUniverse; HTypeUniverse)
 open Snoc
 open import Bonak.Lib.LeProp
@@ -872,38 +871,16 @@ module Forget where
       (λ n x → line (commutes n initialRefinement x)))
 ```
 
-## Codes at each truncation height
-
-At heights zero and one the history stores a set or groupoid record. The ν-type stores a pair of the underlying type and its truncation proof. Both conversions preserve the underlying type by computation. At all higher heights the codes coincide.
-
-```agda
-boundedCodes : ∀ h → Limits.Iso (Code (HTypeUniverse (suc h))) (Raw.Code (Raw.bounded h))
-boundedCodes zero = Limits.iso
-  (λ c → hset (fst c) (snd c)) (λ c → Dom c , isSetDom c)
-  (λ _ → refl) (λ _ → refl)
-boundedCodes (suc zero) = Limits.iso
-  (λ c → hgpd (fst c) (snd c)) (λ c → GDom c , isGroupoidDom c)
-  (λ _ → refl) (λ _ → refl)
-boundedCodes (suc (suc h)) = identityIso
-
-boundedEl : ∀ h c →
-  Raw.El (Raw.bounded h) (Limits.to (boundedCodes h) c) ≡ El (HTypeUniverse (suc h)) c
-boundedEl zero c = refl
-boundedEl (suc zero) c = refl
-boundedEl (suc (suc h)) c = refl
-```
-
 ## Equivalence and equality
 
-For any universe `V`, `ForUniverse.comparisonEquiv V` compares the tower with the [inverse limit](/Bonak/Lib/Limits.lagda.md#a-map-of-inverse-sequences) using the same codes. For unrestricted fillers we then forget the codes. For a truncation height $h$ we use `boundedCodes h` in the same comparison. In both cases univalence gives a path whose transport agrees with the forward map.
+For any universe `V`, `ForUniverse.comparisonEquiv V` compares the tower with the [inverse limit](/Bonak/Lib/Limits.lagda.md#a-map-of-inverse-sequences) using the same codes. For unrestricted fillers we then forget the codes. For a truncation height $h$ the universe is `HTypeUniverse (suc h)`, whose classifier is `bounded h`. In both cases univalence gives a path whose transport agrees with the forward map.
 
 ```agda
 module Compare (l : Leibniz) where
   module ForUniverse (V : Universe) =
     Sequence l V (classifierOf V) identityIso (λ _ → refl)
   module S = ForUniverse TypeUniverse
-  module Bounded (h : ℕ) =
-    Sequence l (HTypeUniverse (suc h)) (Raw.bounded h) (boundedCodes h) (boundedEl h)
+  module Bounded (h : ℕ) = ForUniverse (HTypeUniverse (suc h))
 
   reference : S.T.νTypes ≃ Raw.SST
   reference = compEquiv S.reference Forget.unrestricted

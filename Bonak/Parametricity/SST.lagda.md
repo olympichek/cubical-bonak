@@ -7,8 +7,7 @@ We use [inductive identities](/Bonak/Lib/Identity.lagda.md) for transport in a h
 ```agda
 module Bonak.Parametricity.SST where
 
-open import Bonak.Lib.Prelude using (lzero)
-open import Bonak.Lib.Truncation using (HSet; HGpd; Dom; GDom; isNType)
+open import Bonak.Lib.Truncation using (isNType)
 import Bonak.Lib.Limits as Limits
 open import Bonak.Lib.Identity public using (ℕ; zero; suc; Σ; _,_; fst; snd;
   _≡_; refl; subst; ap; sym; _∙_)
@@ -119,7 +118,7 @@ SST = Limits.Limit (λ n → HistoryAt n initial) (λ n → truncate n initial)
 
 The rest of this page defines `SST≤ h`, the semi-simplicial types whose colours and fillers are truncated at height $h$. Such a history has the same shape and the same naturality squares as before. Only its families of types change: each becomes a family of codes for truncated types.
 
-A `Classifier` is a type of codes together with the small type that each code stands for. The codes of `bounded h` are the types of height $h$. Height zero means sets and height one means groupoids, given by the records [`HSet` and `HGpd`](/Bonak/Lib/Truncation.lagda.md#types-of-sets-and-groupoids) that the ν-set and ν-groupoid towers also use. From height two on, a code is a type paired with a proof of `isNType`. This predicate counts from propositions at zero, so the proof is at index $h + 1$.
+A `Classifier` is a type of codes together with the small type that each code stands for. A code of `bounded h` is a small type paired with a proof that it has height $h$. Height zero means sets and height one means groupoids. The predicate `isNType` counts from propositions at zero, so the proof is at index $h + 1$.
 
 ```agda
 record Classifier : Set₂ where
@@ -130,9 +129,7 @@ record Classifier : Set₂ where
 open Classifier public
 
 bounded : ℕ → Classifier
-bounded zero = classifier (HSet lzero) Dom
-bounded (suc zero) = classifier (HGpd lzero) GDom
-bounded (suc (suc h)) = classifier (Σ Set (isNType (suc (suc (suc h))))) fst
+bounded h = classifier (Σ Set (isNType (suc h))) fst
 ```
 
 A `Refinement` of a state is a type of coded prefixes with a map `erase` to the prefixes of that state. Initially a coded prefix is a code for the type of colours. Each `extend` adds a family of codes indexed by the boundaries of the erased prefix, and `erase` decodes that family. Boundaries, maps and naturality squares are thus those of the underlying history, whatever the bound.
