@@ -103,12 +103,12 @@ module Classifier (n : ℕ) (D : Pre n) where
     (compEquiv (equiv (classify M))
       (Σ-cong-equiv-snd (λ X → equivΠCod λ _ → matching 0 n D tt leR-refl)))
 
-  comparison : encode ≡ viaShell .fst
-  comparison i F = spacePath (encode F) (viaShell .fst F) (pack 0 n D (toFil D F) tt)
+  encode≡viaShell : encode ≡ viaShell .fst
+  encode≡viaShell i F = spacePath (encode F) (viaShell .fst F) (pack 0 n D (toFil D F) tt)
     (λ x → sym (pack-law 0 n D (toFil D F) tt leR-refl x)) i
 
   extension : isEquiv encode
-  extension = subst isEquiv (sym comparison) (viaShell .snd)
+  extension = subst isEquiv (sym encode≡viaShell) (viaShell .snd)
 ```
 
 ## The data needed for one extension

@@ -1543,8 +1543,8 @@ Describe both observations as [coinductive systems](/Bonak/Lib/Coinduction.lagda
   item (right x i) = item x
   tail (right x i) = right (tail x) i
 
-  comparisonEquiv : X.νTypes ≃ D.νTypes
-  comparisonEquiv = compEquiv (equiv (iso write read left right))
+  νTypes≃Computed : X.νTypes ≃ D.νTypes
+  νTypes≃Computed = compEquiv (equiv (iso write read left right))
     (pathToEquiv (sym (cong Run (sameSystem (match 0 tt* tt* refl)))))
 ```
 
@@ -1553,16 +1553,15 @@ Describe both observations as [coinductive systems](/Bonak/Lib/Coinduction.lagda
 For any universe and any type of labels in it, the stored choices can be removed under the Leibniz principle. The statement covers both `νTypes T` and `νhTypes h T`, which are the instances for the universe of all small types and for the types of height `h`. The equality uses univalence.
 
 ```agda
-module Proof (l : Leibniz) (V : Class) (T : Class.Universe V) where
+module Compare (l : Leibniz) (V : Class) (T : Class.Universe V) where
   module D = Computed V (preimage l)
   module X = Nu.Over.Tower V T
-  module Compare = Comparison V (preimage l) T
 
   contract : (n : ℕ) (d : X.PreAt n) → isContr (X.CohAt n d)
   contract n d = CanonicalChoices.contract V (preimage l) (X.store n d , X.current n d)
 
   νTypes≃Computed : X.νTypes ≃ D.Tower.νTypes T
-  νTypes≃Computed = Compare.comparisonEquiv
+  νTypes≃Computed = Comparison.νTypes≃Computed V (preimage l) T
 
   νTypes≡Computed : X.νTypes ≡ D.Tower.νTypes T
   νTypes≡Computed = ua νTypes≃Computed

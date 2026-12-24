@@ -223,6 +223,6 @@ module Positive {n : ℕ} (p k : ℕ) (D : Pre (n +3)) (d : Base p (k +3) D) whe
     (compEquiv (Σ-cong-equiv-snd (λ t → equiv (swapIso t)))
       (Σ-cong-equiv-fst {B = Swaps p (k +1) D d} (equiv joinIso)))
 
-  splitEquiv : Pairs ≃ Split
-  splitEquiv = split , precomposesToId→Equiv split (assemble .fst) refl (assemble .snd)
+  Pairs≃Split : Pairs ≃ Split
+  Pairs≃Split = split , precomposesToId→Equiv split (assemble .fst) refl (assemble .snd)
 ```

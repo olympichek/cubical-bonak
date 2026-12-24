@@ -102,8 +102,8 @@ module SetComparison (law : SplitLeibniz) (L : HType 0) where
   item (write-read r i) = item r
   tail (write-read r i) = write-read (tail r) i
 
-  runEquiv : Run (tree {zero} tt*) ≃ νSets
-  runEquiv = equiv (iso read write write-read read-write)
+  Run≃νSets : Run (tree {zero} tt*) ≃ νSets
+  Run≃νSets = equiv (iso read write write-read read-write)
 
   Links : {n : ℕ} → U.Pre L n → V.Pre n → Set₁
   Joined : {n : ℕ} → U.Pre L n → V.Pre n → Set₁
@@ -279,8 +279,8 @@ Transport the reference filling along the path of hexagon boundaries. The final 
       (relate (a , relate (extendFamily `⊤ Dom hunit HDom refl n (λ k i → frame-path k 0 a i)
         {E = x} {G = λ z → pack (y z)} (λ i z → h i z .fst))))
 
-  comparisonEquiv : A.νTypes ≃ V.νSets
-  comparisonEquiv = compareRuns (match {zero} tt* tt* (relate tt*)) runEquiv
+  Computed≃νSets : A.νTypes ≃ V.νSets
+  Computed≃νSets = compareRuns (match {zero} tt* tt* (relate tt*)) Run≃νSets
 ```
 
 ## Groupoids
@@ -319,8 +319,8 @@ module GroupoidComparison (law : SplitLeibniz) (L : HType 1) where
   item (write-read r i) = item r
   tail (write-read r i) = write-read (tail r) i
 
-  runEquiv : Run (tree {zero} tt*) ≃ νGpds
-  runEquiv = equiv (iso read write write-read read-write)
+  Run≃νGpds : Run (tree {zero} tt*) ≃ νGpds
+  Run≃νGpds = equiv (iso read write write-read read-write)
 
   Links : {n : ℕ} → U.Pre L n → V.Pre n → Set₁
   Joined : {n : ℕ} → U.Pre L n → V.Pre n → Set₁
@@ -492,8 +492,8 @@ The final filling here is the recursively computed `coh2-frame`. Uniqueness of a
       (relate (a , relate (extendFamily `⊤ Dom gunit GDom refl n (λ k i → frame-path k 0 a i)
         {E = x} {G = λ z → pack (y z)} (λ i z → h i z .fst))))
 
-  comparisonEquiv : A.νTypes ≃ V.νGpds
-  comparisonEquiv = compareRuns (match {zero} tt* tt* (relate tt*)) runEquiv
+  Computed≃νGpds : A.νTypes ≃ V.νGpds
+  Computed≃νGpds = compareRuns (match {zero} tt* tt* (relate tt*)) Run≃νGpds
 ```
 
 ## Equivalences and equalities
@@ -506,12 +506,12 @@ module Compare (l : Leibniz) where
   open Bonak.Truncations.νGpd using (νGpds)
 
   νhTypes₀≃νSets : (T : HType 0) → Nu.νhTypes 0 T ≃ νSets (fst T)
-  νhTypes₀≃νSets T = compEquiv (Faces.Proof.νTypes≃Computed l (HTypes 0) T)
-    (SetComparison.comparisonEquiv (preimage l) T)
+  νhTypes₀≃νSets T = compEquiv (Faces.Compare.νTypes≃Computed l (HTypes 0) T)
+    (SetComparison.Computed≃νSets (preimage l) T)
 
   νhTypes₁≃νGpds : (T : HType 1) → Nu.νhTypes 1 T ≃ νGpds (fst T)
-  νhTypes₁≃νGpds T = compEquiv (Faces.Proof.νTypes≃Computed l (HTypes 1) T)
-    (GroupoidComparison.comparisonEquiv (preimage l) T)
+  νhTypes₁≃νGpds T = compEquiv (Faces.Compare.νTypes≃Computed l (HTypes 1) T)
+    (GroupoidComparison.Computed≃νGpds (preimage l) T)
 
   νhTypes₀≡νSets : (T : HType 0) → Nu.νhTypes 0 T ≡ νSets (fst T)
   νhTypes₀≡νSets T = ua (νhTypes₀≃νSets T)

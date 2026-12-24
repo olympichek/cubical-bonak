@@ -178,7 +178,7 @@ By the Leibniz principle the stream stored at each step is unique, so we may ass
 
 ```agda
     module X = νTypes ⊤
-    open Faces.Proof l AllTypes (⊤ , tt) using (insert)
+    open Faces.Compare l AllTypes (⊤ , tt) using (insert)
 
     codes : {B : Set} → Iso (B → Set) (B → Universe)
     codes = iso (λ F x → F x , tt) (λ F x → fst (F x)) (λ _ → refl) (λ _ → refl)

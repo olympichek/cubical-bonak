@@ -285,8 +285,8 @@ module Two (p : ℕ) (D : Pre (n +2)) (d : Base p 2 D) where
     ((λ q h a → f (q +1) h a .fst) , λ q h a b → e q h 0 tt a b) ,
     λ q h a → f (q +1) h a .snd
 
-  splitEquiv : Boundary p 2 D d ≃ Expanded
-  splitEquiv = split , precomposesToId→Equiv split (restore .fst) refl (restore .snd)
+  Boundary≃Expanded : Boundary p 2 D d ≃ Expanded
+  Boundary≃Expanded = split , precomposesToId→Equiv split (restore .fst) refl (restore .snd)
 
   two : StepType p 1 D d ≃ Boundary p 2 D d
   two = compEquiv
@@ -325,7 +325,7 @@ private
       (x .snd .snd) (y .snd .snd) i
     where
     t : (x .fst , x .snd .fst) ≡ (y .fst , y .snd .fst)
-    t = inject (Positive.splitEquiv p k D d) e
+    t = inject (Positive.Pairs≃Split p k D d) e
 
 unroll-extract : (p k : ℕ) (D : Pre (n +1)) (E : Fil D)
                  (d : Base p (k +1) D) .(h : k ≤ n) (x : Paint p (k +1) D E d)
@@ -334,7 +334,7 @@ unroll-extract : (p k : ℕ) (D : Pre (n +1)) (E : Fil D)
                ≡ extract p (k +1) D E d x
 unroll-extract p zero D E d h x = One.one p D d .Iso.right (extract p 1 D E d x)
 unroll-extract {zero} p (suc k) D E d ()
-unroll-extract {suc n} p 1 D E d h x = inject (Two.splitEquiv p D d) refl
+unroll-extract {suc n} p 1 D E d h x = inject (Two.Boundary≃Expanded p D d) refl
 unroll-extract {1} p (k +2) D E d ()
 unroll-extract {n +2} p 2 D E d h x = agree p 0 D d refl
 unroll-extract {2} p (k +3) D E d ()

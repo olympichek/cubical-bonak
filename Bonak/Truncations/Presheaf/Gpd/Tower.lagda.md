@@ -96,14 +96,14 @@ matchView 2 D = equiv (iso (λ { (f , e) → f , e , tt })
 matchView (n +3) D = idEquiv _
 
 extension : (n : ℕ) (D : PreAt n) → isEquiv (extend n D)
-extension n D = subst isEquiv agrees (comparison .snd)
+extension n D = subst isEquiv agrees (Filler≃Entry .snd)
   where
   module K = Classifier n (toPre n D)
-  comparison : Filler n D ≃ Entry n (view n D)
-  comparison = compEquiv (K.encode , K.extension)
+  Filler≃Entry : Filler n D ≃ Entry n (view n D)
+  Filler≃Entry = compEquiv (K.encode , K.extension)
     (Σ-cong-equiv-snd (λ X → equivΠCod λ _ → matchView n D))
 
-  agrees : comparison .fst ≡ extend n D
+  agrees : Filler≃Entry .fst ≡ extend n D
   agrees = check n D
     where
     check : (m : ℕ) (P : PreAt m)
@@ -203,7 +203,7 @@ The path of entries at stage `n` contains the path of levels, and at the next th
 When the presentation was obtained from a tower, each original filler is a valid choice at its prefix. Comparing those choices with the canonical ones gives a path of towers by guarded corecursion.
 
 ```agda
-module Compare (Y : νGpds) where
+module Roundtrip (Y : νGpds) where
   open Build (read Y)
   open Presented (read Y)
   prefix : (n : ℕ) → PreAt n
@@ -255,6 +255,6 @@ module Compare (Y : νGpds) where
 towerIso : Iso νGpds Presentation
 towerIso .Iso.to = read
 towerIso .Iso.back = Build.tower
-towerIso .Iso.left = Compare.build-read
+towerIso .Iso.left = Roundtrip.build-read
 towerIso .Iso.right = Build.read-build
 ```

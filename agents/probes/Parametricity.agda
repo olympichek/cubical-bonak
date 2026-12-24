@@ -109,9 +109,9 @@ module _ (A : Set) (x y : A) (e : LeibnizEq A x y) where
 module _ (l : Leibniz) where
   generic : (V : Class) (T : Class.Universe V) →
     Over.Tower.νTypes V T ≡ Faces.Computed.Tower.νTypes V (preimage l) T
-  generic = Faces.Proof.νTypes≡Computed l
+  generic = Faces.Compare.νTypes≡Computed l
 
-  generic-ua : ∀ V T → generic V T ≡ ua (Faces.Proof.νTypes≃Computed l V T)
+  generic-ua : ∀ V T → generic V T ≡ ua (Faces.Compare.νTypes≃Computed l V T)
   generic-ua V T = refl
 
   sets : (T : HType 0) → νhTypes 0 T ≡ Bonak.Truncations.νSet.νSets (T .fst)
