@@ -37,7 +37,7 @@ module _ {ℓx ℓy : Level} {X : Set ℓx} {Y : Set ℓy} where
     MoorePathP ((λ i → Q (l i) ≡ R (r i)) ▹ last (λ i → u i ≡ v i)) k (cong S z)
 ```
 
-The final type is `S e ≡ S f`. In a set this type is a proposition, so the path can be closed at `cong S z`. In a groupoid it is a set, so any two hexagons with this boundary agree.
+The final type is `S e ≡ S f`. If this type is a proposition, as in a set, the path can be closed at `cong S z`. In a groupoid it is a set, so any two hexagons with this boundary agree.
 
 ```agda
   module _ {Q R S : Y → X} {a b c d e f : Y}
@@ -45,8 +45,11 @@ The final type is `S e ≡ S f`. In a set this type is a proposition, so the pat
     {k : Q a ≡ R b} {u : Q c ≡ S e} {v : R d ≡ S f}
     where
 
+    isProp→Hexagon : isProp (S e ≡ S f) → Hexagon Q R S l r z k u v
+    isProp→Hexagon h = closeMoorePathP _ k h (cong S z)
+
     isSet→Hexagon : isSet X → Hexagon Q R S l r z k u v
-    isSet→Hexagon h = closeMoorePathP _ k (h (S e) (S f)) (cong S z)
+    isSet→Hexagon h = isProp→Hexagon (h (S e) (S f))
 
     isGroupoid→isPropHexagon : isGroupoid X → isProp (Hexagon Q R S l r z k u v)
     isGroupoid→isPropHexagon h = isNTypeMoorePathP 0 _ k (cong S z) (h (S e) (S f))

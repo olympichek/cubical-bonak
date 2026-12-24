@@ -1,6 +1,6 @@
 # Contractibility of face identities
 
-Under [Leibniz equality](/Bonak/Parametricity/Leibniz.lagda.md), the face identities stored in the [ν-type tower](/Bonak/Parametricity/νType.lagda.md#the-coinductive-tower) form a contractible type at every prefix. The [comparison theorem](#the-comparison-theorem) removes these choices from the entire tower. The key step is to [fill a hexagon of sections](/Bonak/Parametricity/Proofs/SectionHexagon.lagda.md) using rigidity.
+Under [Leibniz equality](/Bonak/Parametricity/Leibniz.lagda.md), the face identities stored in the [ν-type tower](/Bonak/Parametricity/νType.lagda.md#the-coinductive-tower) form a contractible type at every prefix. The [comparison theorem](#the-comparison-theorem) removes these choices from the entire tower. The key step is to [fill a hexagon of sections](#closing-the-global-hexagon) using rigidity.
 
 ```agda
 {-# OPTIONS --no-require-unique-meta-solutions --termination-depth=4 #-}
@@ -23,8 +23,8 @@ import Bonak.Parametricity.Leibniz as Law
 open Law using (Leibniz; SplitLeibniz; preimage; Names; names; N; disc;
   extra; none)
 open import Bonak.Lib.Truncation using (isProp; isProp→PathP; isSet⊤; isSetℕ)
-open import Bonak.Truncations.Coherence.Hexagon using (Hexagon; cohLayerP)
-open import Bonak.Parametricity.Proofs.SectionHexagon using (module SectionHexagon)
+open import Bonak.Truncations.Coherence.Hexagon using (Hexagon; hexagon; isProp→Hexagon;
+  cohLayerP)
 ```
 
 ## The reference equations
@@ -1114,7 +1114,7 @@ Start with no positions at any rank. Each successor adds one layer to the presen
 
 ## Closing the global hexagon
 
-The three names stand for two restrictions and face zero. Their composite is a rigid section. This gives the hexagon for packed frames, and the section equation of the cover transports the result back to every frame.
+The three names stand for two restrictions and face zero. Their composite is a rigid section, so the paths from it to any other section form a proposition. This suffices to [fill the hexagon](/Bonak/Truncations/Coherence/Hexagon.lagda.md#two-ways-to-read-the-rectangle) in the space of sections, even when the fibres have higher paths. Evaluating the diagonal and the two squares gives the hexagon for packed frames, and the section equation of the cover transports the result back to every frame.
 
 ```agda
   Three = extra (extra (names ⊤ isSet⊤))
@@ -1137,16 +1137,23 @@ The three names stand for two restrictions and face zero. Their composite is a r
     X w = Dom (frame (w .fst .fst) p k (E₃ (w .fst)))
     Y : Env J → Set
     Y w = Dom (frame (w .fst .fst) p (k +1) (E₂ (w .fst)))
-    Q R S : (w : Env J) → Y w → X w
-    Q w = restr-frame _ p k (E₂ (w .fst)) q hq (w .snd first)
-    R w = restr-frame _ p k (E₂ (w .fst)) r (hr ↕ hq) (w .snd second)
-    S w = restr-frame _ p k (E₂ (w .fst)) 0 tt (w .snd third)
+    Q R S : ((w : Env J) → Y w) → (w : Env J) → X w
+    Q s w = restr-frame _ p k (E₂ (w .fst)) q hq (w .snd first) (s w)
+    R s w = restr-frame _ p k (E₂ (w .fst)) r (hr ↕ hq) (w .snd second) (s w)
+    S s w = restr-frame _ p k (E₂ (w .fst)) 0 tt (w .snd third) (s w)
 
     x = rf J p (k +2) D 0 tt third d
     y = rf J p (k +2) D (r +1) (hr ↕ ↑ hq) second d
     z = rf J p (k +2) D (q +2) hq first d
 
-    module H = SectionHexagon X Y Q R S
+    e = rf J p (k +1) E₁ (q +1) hq first y
+    rigid = firmF J p k E₃ (rf J p k E₂ 0 tt third e)
+      (keepF J p k E₂ (hard E₂) 0 tt third e
+        (keepF J p (k +1) E₁ (hard E₁) (q +1) hq first y
+          (keepF J p (k +2) D (hard D) (r +1) (hr ↕ ↑ hq) second d
+            (source J))))
+
+    H : Hexagon Q R S
       {a = rf J p (k +1) E₁ r (hr ↕ ↑ hq) second x}
       {b = rf J p (k +1) E₁ (q +1) hq first x}
       {c = rf J p (k +1) E₁ 0 tt third y}
@@ -1165,13 +1172,7 @@ The three names stand for two restrictions and face zero. Their composite is a r
                  (w .snd first) (w .snd third) (y w) i)
       (λ i w → coh-frame _ p k (E₁ (w .fst)) r (hr ↕ hq) 0 tt
                  (w .snd second) (w .snd third) (z w) i)
-
-    e = rf J p (k +1) E₁ (q +1) hq first y
-    rigid = firmF J p k E₃ (rf J p k E₂ 0 tt third e)
-      (keepF J p k E₂ (hard E₂) 0 tt third e
-        (keepF J p (k +1) E₁ (hard E₁) (q +1) hq first y
-          (keepF J p (k +2) D (hard D) (r +1) (hr ↕ ↑ hq) second d
-            (source J))))
+    H = isProp→Hexagon {Q = Q} {R = R} {S = S} (pathProp rigid)
 
     Hex : (T : Universe) (D₃ : Pre T (n +3)) → (N Three → Dom T) →
       Dom (frame T p (k +3) D₃) → Set
@@ -1193,7 +1194,11 @@ The three names stand for two restrictions and face zero. Their composite is a r
       (u : N Three → Dom T) → Hex T D₃ u w
     fill T D₃ w u =
       subst (Hex T D₃ u) (v .snd .snd .snd .fst T D₃ w)
-        (H.fillAt rigid ((T , D₃ , v .snd .snd .fst T D₃ w) , u))
+        (at ((T , D₃ , v .snd .snd .fst T D₃ w) , u))
+      where
+      at : (w : Env J) → Hex (w .fst .fst) (w .fst .snd .fst) (w .snd) (d w)
+      at w = hexagon (λ i j → H .snd .fst i j w) (λ j → H .fst j w)
+        (λ i j → H .snd .snd i j w)
 
   labs : {A : Set} → A → A → A → N Three → A
   labs ε ω θ (inl (inl _)) = ε
