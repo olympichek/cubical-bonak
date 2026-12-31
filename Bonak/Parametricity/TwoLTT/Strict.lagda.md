@@ -7,7 +7,8 @@ Two-level type theory adds an outer layer of strict types to the inner theory. I
 module Bonak.Parametricity.TwoLTT.Strict where
 
 open import Bonak.Lib.Prelude
-open import Bonak.Lib.Identity using () renaming (_≡_ to _≡ᵉ_; refl to same; subst to cast)
+open import Bonak.Lib.Identity using ()
+  renaming (_≡_ to _≡ᵉ_; refl to same; subst to substᵉ)
 ```
 
 ## Strict equality
@@ -85,9 +86,9 @@ data IsPath {A : Set} {x : A} : {y : A} → x ≡ᵉ y → SSet where
 path-isPath : {A : Set} {x y : A} (e : x == y) → IsPath (path e)
 path-isPath eq = isPath
 
-cast-strict : {A : Set} (P : A → Set) {x y : A} {a : x ≡ᵉ y} →
-              IsPath a → (u : P x) → cast P a u ≅ u
-cast-strict P isPath u = heq
+substᵉ-strict : {A : Set} (P : A → Set) {x y : A} {a : x ≡ᵉ y} →
+                IsPath a → (u : P x) → substᵉ P a u ≅ u
+substᵉ-strict P isPath u = heq
 
 backwards : {A : Set} {x y : A} {a : x ≡ᵉ y} → IsPath a → y == x
 backwards isPath = eq

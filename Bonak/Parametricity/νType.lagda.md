@@ -22,7 +22,7 @@ open import Bonak.Lib.Prelude
 open import Bonak.Lib.Prefix
 open Snoc public
 open import Bonak.Lib.LeProp
-open import Bonak.Lib.Identity using () renaming (_≡_ to _≡ᵉ_; subst to cast)
+open import Bonak.Lib.Identity using () renaming (_≡_ to _≡ᵉ_; subst to substᵉ)
 open import Bonak.Parametricity.Universe public
 open import Bonak.Lib.Coinduction using (module Chain)
 
@@ -158,7 +158,7 @@ Restricting a layer transports along the identity at `r = 0`.
 ```agda
   restr-layer {n = zero} p k c a D q Hq ε d l = tt
   restr-layer {n = suc n} {S , s} {t} p k c a D q Hq ε d l ω =
-    cast (λ x → Dom (painting p k s (D .pre .pre) (D .pre .fil) x))
+    substᵉ (λ x → Dom (painting p k s (D .pre .pre) (D .pre .fil) x))
       (a k q Hq 0 tt _ D ε ω d)
       (restr-painting p k t (D .pre) (D .fil) q Hq ε _ (l ω))
 ```

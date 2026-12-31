@@ -132,7 +132,7 @@ strict-frame n g (shift σ) q Hq r Hr (c , a) (h ,ˢ i) T D ε ω (d , l) =
        (strict-layer n g σ q Hq r Hr c h a i T D ε ω d l)
 
 strict-painting n g u i σ q Hq z Hr T D E ε ω d (l , e) =
-  revᴴ (cast-strict _ (i σ q Hq z tt T D ε ω d) _)
+  revᴴ (substᵉ-strict _ (i σ q Hq z tt T D ε ω d) _)
 strict-painting n g u i σ z Hq (s r) ()
 strict-painting n g u i {k = z} σ (s q) ()
 strict-painting n {s₀ = s₀} g u i {p} {s k} σ (s q) Hq (s r) Hr T D E ε ω d (l , e) =
@@ -152,16 +152,16 @@ strict-layer (s n) {S , s₋} {s₀} {t} ((g ,ˢ g₀) ,ˢ gₜ) {p} {k} σ q Hq
       (restr-frame (num p) (num k) (past s₀ (num p)) (D .pre .pre) 0 tt θ x))}
     (strict-frame (s n) ((g ,ˢ g₀) ,ˢ gₜ) σ (s q) Hq (s r) Hr c h T D ε ω d)
     λ θ →
-    cast-strict _ (gₜ σ⁻ q Hq z tt T (D .pre) ε θ _) _
+    substᵉ-strict _ (gₜ σ⁻ q Hq z tt T (D .pre) ε θ _) _
     ▷ conᴴ (restr-painting (num p) (num k) s₀ (D .pre .pre) (D .pre .fil) (num q) Hq ε)
         (backwards (i r (Hr ↕ ↑ Hq) z tt T D ω θ d))
-        (cast-strict _ (i r (Hr ↕ ↑ Hq) z tt T D ω θ d) _)
+        (substᵉ-strict _ (i r (Hr ↕ ↑ Hq) z tt T D ω θ d) _)
     ▷ strict-painting n (g ,ˢ g₀) t gₜ σ⁻ q Hq r Hr T (D .pre) (D .fil) ε ω _ (l θ)
-    ▷ revᴴ (cast-strict _ (gₜ σ⁻ r (Hr ↕ Hq) z tt T (D .pre) ω θ _) _
+    ▷ revᴴ (substᵉ-strict _ (gₜ σ⁻ r (Hr ↕ Hq) z tt T (D .pre) ω θ _) _
       ▷ conᴴ (restr-painting (num p) (num k) s₀ (D .pre .pre) (D .pre .fil) (num r)
                 (Hr ↕ Hq) ω)
           (backwards (i (s q) Hq z tt T D ε θ d))
-          (cast-strict _ (i (s q) Hq z tt T D ε θ d) _))
+          (substᵉ-strict _ (i (s q) Hq z tt T D ε θ d) _))
   where σ⁻ = drop σ
 ```
 
